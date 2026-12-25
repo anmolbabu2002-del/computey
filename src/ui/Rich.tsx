@@ -24,7 +24,7 @@ type N = { k: 't'; v: string } | { k: 'frac'; a: N[]; b: N[] } | { k: 'sqrt'; a:
   | { k: 'scr'; lo?: N[]; hi?: N[] } | { k: 'col'; c: string; a: N[] };
 const SYM: Record<string, string> = {
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eps: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', psi: 'ψ', omega: 'ω', xi: 'ξ', chi: 'χ', kappa: 'κ', zeta: 'ζ',
-  Sigma: 'Σ', Delta: 'Δ', Phi: 'Φ', Theta: 'Θ', Lambda: 'Λ', Omega: 'Ω', dot: '·', times: '×', div: '÷', le: '≤', ge: '≥', ne: '≠', approx: '≈', in: '∈', to: '→', inf: '∞', d: '∂', grad: '∇', pm: '±', sim: '∼', prop: '∝',
+  Sigma: 'Σ', Delta: 'Δ', Phi: 'Φ', Theta: 'Θ', Lambda: 'Λ', Omega: 'Ω', dot: '·', times: '×', div: '÷', le: '≤', ge: '≥', ne: '≠', approx: '≈', in: '∈', to: '→', from: '←', inf: '∞', d: '∂', grad: '∇', pm: '±', sim: '∼', prop: '∝',
   cup: '∪', cap: '∩', T: 'ᵀ', all: '∀', had: '⊙', cat: '⊕', norm: '‖', dots: '…', R: 'ℝ', E: '𝔼', inv: '⁻¹', lt: '<', gt: '>', sp: ' ', iff: '⇔', imp: '⇒', bar1: '|', star: '★', not: '¬',
 };
 const BIG: Record<string, string> = { sum: 'Σ', prod: 'Π', int: '∫', max: 'max', min: 'min', argmax: 'argmax', argmin: 'argmin', lim: 'lim' };

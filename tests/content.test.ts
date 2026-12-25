@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CONCEPTS, LESSONS, WORLDS } from '../src/content';
+import { CONCEPT, CONCEPTS, LESSONS, WORLDS } from '../src/content';
 import type { Step, Visual } from '../src/content/dsl';
 import { GENS } from '../src/content/gens';
 import { defQuestion } from '../src/engine/session';
@@ -45,6 +45,7 @@ function vis(id: string, v?: Visual) {
 }
 function check(s: Step) {
   const id = s.id!;
+  if (s.c && !CONCEPT[s.c]) say(id, `unknown idea ${s.c}`);
   if ('v' in s) vis(id, s.v);
   if ('why' in s) text(id, s.why, 260, 'why');
   if ('q' in s && s.q !== undefined) text(id, s.q, 270, 'question');

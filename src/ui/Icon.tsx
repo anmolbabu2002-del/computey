@@ -6,7 +6,7 @@ export type IconName =
   | 'shield' | 'target' | 'gear' | 'back' | 'play' | 'sound' | 'snow' | 'cart' | 'clock' | 'search' | 'bulb' | 'chart'
   | 'map' | 'refresh' | 'case' | 'doc' | 'code' | 'crown' | 'gift' | 'robot' | 'spark' | 'next' | 'flag' | 'home' | 'user'
   | 'chest' | 'chestOpen' | 'medal' | 'sigma' | 'dice' | 'slope' | 'matrix' | 'forge' | 'castle' | 'neuron' | 'eye' | 'chat'
-  | 'rocket' | 'brush' | 'atom' | 'scale' | 'power' | 'swords' | 'moon' | 'infinity' | 'pencil' | 'list';
+  | 'rocket' | 'brush' | 'atom' | 'scale' | 'power' | 'swords' | 'moon' | 'infinity' | 'pencil' | 'list' | 'tree';
 
 const S = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
 
@@ -18,6 +18,7 @@ export function Icon({ n, s = 24, c = '#22323B', c2 = '#FFFFFF' }: { n: IconName
 function draw(n: IconName, c: string, w: string): React.ReactNode {
   const line = (d: string, sw = 2.6) => <Path d={d} stroke={c} strokeWidth={sw} {...S} />;
   switch (n) {
+    case 'tree': return <><Rect x="10.3" y="15" width="3.4" height="7.5" rx="1.4" fill={c} /><Path d="M12 1.500l6 7.500h-3l4.800 7.500H4.200L9 9H6z" fill={c} stroke={c} strokeWidth={1.500} strokeLinejoin="round" /><Path d="M12 6l1.800 2.600M12 12.500l2.400 2.200" stroke={w} strokeWidth={1.400} {...S} opacity={0.6} /></>;
     case 'heart': return <><Path d="M12 21C5 16 2.2 12.300 2.200 8.300 2.200 5.200 4.600 3 7.400 3c1.900 0 3.600 1 4.600 2.600C13 4 14.700 3 16.600 3c2.800 0 5.200 2.200 5.200 5.300 0 4-2.800 7.700-9.800 12.700z" fill={c} /><Path d="M6 8.300C6 7 6.800 6.200 7.900 6.200" stroke={w} strokeWidth={1.8} {...S} opacity={0.75} /></>;
     case 'gem': return <><Path d="M7 3h10l5 6.500L12 22 2 9.500z" fill={c} /><Path d="M7 3l2.500 6.500L12 22 2 9.500h20L14.500 9.500 17 3" fill={w} opacity={0.18} /><Path d="M8 5.200h4.500L10.800 9H5.200z" fill={w} opacity={0.65} /></>;
     case 'flame': return <><Path d="M12.300 1.500c.7 3.600 7.700 6.600 7.700 13A8 8 0 0 1 12 22.500a8 8 0 0 1-8-8c0-3 1.500-5 2.900-6.600.4 1.500 1.100 2.400 2.100 2.900-.3-4 1-7.300 3.300-9.300z" fill={c} /><Path d="M12.200 11.500c.4 2 3.500 3.200 3.500 6a3.700 3.700 0 0 1-7.400 0c0-1.800 1-2.700 1.700-3.500.3.700.6 1 1.100 1.200-.1-1.500.300-2.800 1.100-3.700z" fill="#FFD84A" /></>;
