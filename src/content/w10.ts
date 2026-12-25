@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net } from './dsl';
+import * as M2 from './more2';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
 export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural networks from single neurons', color: '#6236C6', icon: 'neuron', boss: 'The Vanisher', seed: 10 }, [
@@ -206,6 +207,8 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       order('Debug like a pro', ['Look at the data', 'Check the first loss', 'Overfit one batch', 'Train on everything', 'Tune and regularise'], 'Small steps. Each one proves something works.'),
       on('Mixed precision', tf('Mixed precision keeps a 32-bit copy for the small, delicate updates.', true, 'Tiny steps would vanish in 16-bit numbers.')),
     ]),
+    M2.metric,
+    M2.strangenets,
   ]),
   unit('Real tools', 'PyTorch, for real.', [
     L('PyTorch tensors', 'NumPy with superpowers', [

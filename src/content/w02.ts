@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, lab, gen, flow, emo, cmp, table, bars, plot, big, fx, vennV } from './dsl';
+import * as M1 from './more1';
 
 export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school maths you need, made friendly', color: '#1B93E6', icon: 'sigma', boss: 'Count Confusion', seed: 2 }, [
   unit('Numbers That Matter', 'From minus signs to logarithms', [
@@ -122,6 +123,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
       match([['Sigmoid', 'Smooth S from 0 to 1'], ['Step', 'Sudden jump'], ['ReLU', 'Flat, then a ramp']], 'Match name to shape'),
       gen('relu'),
     ]),
+    M1.circles,
   ]),
   unit('Math Shorthand', 'Read formulas like sentences', [
     L('Sigma: add them all', 'That scary Σ is just a plus sign with ambition', [
@@ -154,6 +156,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
       match([['∈', 'is in'], ['∩', 'both'], ['∪', 'either'], ['ℝ', 'all real numbers'], ['∀', 'for every']], 'Decode the symbols'),
       mc('What does x ∈ ℝ mean?', ['x is any real number', 'x is a robot', 'x is a whole number'], 'ℝ is the set of all real numbers: decimals, negatives, everything on the line.'),
     ]),
+    M1.counting,
     L('Distance and biggest', 'Absolute value, max and argmax', [
       learn('Absolute value', 'How far a number is from zero, ignoring the sign.', 'Bars mean “drop the minus sign”. |−6| = 6 and |6| = 6.\n\nGreat for measuring **how wrong** a guess was, whichever way.', fx('|-6| = 6')),
       gen('abs'),

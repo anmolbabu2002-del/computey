@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable, private and safe AI', color: '#0F766E', icon: 'scale', boss: 'The Black Box', seed: 17 }, [
   unit('Fair play', 'When models treat people differently.', [
@@ -121,6 +122,7 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Backdoor', mc('Why is a backdoor hard to find?', ['The model behaves normally in tests', 'It’s very large', 'It’s painted black'], 'Only the secret trigger wakes it up.')),
       on('Data poisoning', sort('When does the attack happen?', { 'Before training': ['Poisoned photos', 'Planting a backdoor'], 'After training': ['Noise on a picture', 'Sticker on a sign'] }, 'Protect both ends: your data, and your inputs.')),
     ]),
+    M2.takeback,
   ]),
   unit('Safe and sound', 'Know your limits.', [
     L('I’m not sure', 'Uncertainty and conformal prediction', [

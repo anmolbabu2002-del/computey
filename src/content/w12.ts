@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting words to transformers', color: '#1FA37A', icon: 'chat', boss: 'The Babbler', seed: 12 }, [
   unit('Words into numbers', 'Make text countable.', [
@@ -51,6 +52,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       on('Perplexity', mc('Model A has perplexity 25, model B has 60. Which predicts better?', ['A', 'B', 'Can’t tell'], 'Fewer effective choices, less confusion.')),
       on('Language model', tf('A large language model is trained on the same basic task: predict the next token.', true, 'Same task, vastly better memory and a trillion words of practice.')),
     ]),
+    M2.tidytext,
   ]),
   unit('Meaning on a map', 'Words that know their neighbours.', [
     L('Word embeddings', 'A map of meaning', [
@@ -234,5 +236,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       on('Extractive question answering', tf('An extractive system can only answer with words from the text.', true, 'It points, it doesn’t write.')),
       on('Sentiment analysis', mc('“I expected a masterpiece. I was wrong.” What’s the sentiment?', ['Negative', 'Positive', 'Neutral'], 'Counting positive words would get this wrong. Context wins.')),
     ]),
+    M2.tags,
+    M2.sound,
   ]),
 ]);

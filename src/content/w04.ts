@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, net, stack, emo } from './dsl';
+import * as M1 from './more1';
 
 export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear algebra inside every model', color: '#8656F0', icon: 'matrix', boss: 'Count Matrix', seed: 4 }, [
   unit('Arrows', 'Lists of numbers that point somewhere.', [
@@ -156,6 +157,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       num('What is the rank of [[1, 2], [2, 4]]?', 1, 'Row 2 is twice row 1. Only one real direction.'),
       mc('Your table has “price in dollars” and “price in cents”. What’s wrong?', ['The columns are dependent', 'The rank is too high', 'The table is symmetric'], 'Redundant columns confuse linear models. Drop one.'),
     ]),
+    M1.nullspace,
     L('Least squares', 'The best answer when none is perfect', [
       say('100 dots, one line', 'A line can’t pass through every dot. The system has **no exact solution**.\n\nSo we ask for the next best thing: miss by as little as possible.', plot({ pts: [[1, 1.6], [2, 1.9], [3, 3.4], [4, 3.6], [5, 5.2]], f: [x => .88 * x + .5], x: [0, 6], y: [0, 6], res: true })),
       learn('Least squares', 'The solution with the smallest total squared error.', 'Square each miss, add them up, make that as small as possible. Over 200 years old and still everywhere.', fx('@min_{w} @normXw − y@norm^{2}')),
@@ -203,5 +205,6 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       tf('SVD only works for square matrices.', false, 'It works for every matrix. That’s what makes it so useful.'),
       code('Take it apart in NumPy', 'U, s, Vt = np.linalg.[[svd]](A)\nS = np.diag(s[:k])\nA2 = U[:, :k] [[@]] S @ Vt[:k]', ['eig', '*', 'inv'], 'Keep only the first k parts and you have a rank-k copy.'),
     ]),
+    M1.takeapart,
   ]),
 ]);

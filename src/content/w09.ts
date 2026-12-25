@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, tree, graph } from './dsl';
+import * as M1 from './more1';
 
 const step: [number, number][] = [[0, 1], [.5, 1.3], [1, .8], [1.5, 1.1], [2, 3], [2.5, 3.3], [3, 2.8], [3.5, 3.1], [4, 1.9], [4.5, 2.2], [5, 1.7], [5.5, 2.1], [6, 4], [6.5, 4.4], [7, 3.8], [7.5, 4.1]];
 const stepT: [number, number][] = [[.25, 1], [.75, 1.1], [1.25, 1.1], [1.7, 1.2], [2.25, 3], [2.75, 3], [3.25, 3.1], [3.7, 3], [4.25, 2], [4.75, 2], [5.25, 2], [5.7, 1.9], [6.25, 4.1], [6.75, 4], [7.25, 4]];
@@ -222,6 +223,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       lab('outlier', 'You’re the isolation forest. Tap the **two** points that are easiest to isolate.', { pts: [[2, 2], [2.3, 2.5], [2.6, 2.1], [1.8, 2.6], [2.2, 1.7], [2.7, 2.7], [1.9, 2.2], [5.3, 4.8], [.4, 5.2]], bad: [7, 8], x: [0, 6], y: [0, 6] }, 'One straight cut each and they’re alone.'),
       mc('A credit card is used in Paris and, 10 minutes later, in Tokyo. What kind of anomaly is this?', ['Odd because of the context', 'A large amount', 'A typing error'], 'Each payment looks normal on its own. **Together** they’re impossible.'),
     ]),
+    M1.unmixing,
   ]),
   unit('Time and taste', 'Forecasting and recommending.', [
     L('Time series', 'Yesterday, today, tomorrow', [
@@ -250,6 +252,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       mc('Your forecast has an error of 8%. The naive forecast has 7%. What now?', ['Your model isn’t worth using yet', 'Ship it', 'Ignore the naive forecast'], 'If you can’t beat “same as yesterday”, simplify.'),
       on('ARIMA', tf('Boosted trees with lag features are a strong rival to ARIMA.', true, 'They’ve won large forecasting competitions, especially with many related series.')),
     ]),
+    M1.hidden,
     L('Recommenders', 'You might also like…', [
       learn('Recommender system', 'Predicts which items a person will like.', 'What to watch, buy, hear, read. Recommenders quietly choose **much of what you see**.', emo('🎬', '🎧', '🛒', '❤️')),
       learn('Collaborative filtering', 'People who agreed before will probably agree again.', 'You and Ana love the same five films. Ana loves a sixth. **You’ll probably like it too.** No need to know what it’s about!', heat([[5, 4, 0, 1], [5, 5, 4, 1], [1, 1, 5, 4]], ['You', 'Ana', 'Bo'], ['Alien', 'Dune', 'Up', 'Cars'])),

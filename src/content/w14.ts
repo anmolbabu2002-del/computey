@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 const bell = (m: number, s: number, a = 1) => (x: number) => a * Math.exp(-((x - m) ** 2) / (2 * s * s));
 export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that create images, sound and more', color: '#D6409F', icon: 'brush', boss: 'The Forger', seed: 14 }, [
@@ -81,6 +82,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('Exact likelihood', mc('Which model can’t tell you how probable a photo is?', ['GAN', 'Normalising flow', 'Autoregressive model'], 'It only knows how to make them.')),
       sort('Fast or slow to generate?', { 'One step': ['GAN', 'VAE'], 'Many steps': ['Autoregressive', 'Diffusion'] }, 'Quality often takes time.'),
     ]),
+    M2.energy,
     L('Diffusion', 'From snow to picture', [
       say('Ink in water', 'A drop of ink spreads until the water is grey. **Now imagine playing the film backwards.** Grey water becomes a perfect drop of ink. That’s the idea!', emo('💧', '🌫️', '⏪', '✨')),
       learn('Forward process', 'Adding a little noise again and again until only noise is left.', 'The easy direction. Take a photo, add a bit of snow, 1,000 times. **Nothing to learn here.**', flow('photo', 'some noise', 'more noise', 'pure noise')),
@@ -107,6 +109,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('ControlNet', mc('You want five characters in the same pose. What do you use?', ['ControlNet with a pose', 'A longer prompt', 'Higher guidance'], 'Show, don’t tell.')),
       on('Text conditioning', mc('Which mechanism lets the picture “read” your prompt?', ['Cross-attention', 'Max pooling', 'Bagging'], 'The picture asks (Q), the text answers (K, V).')),
     ]),
+    M2.remix,
     L('Faster and beyond', 'Flow matching, video and music', [
       learn('Few-step sampling', 'Needing only 1 to 8 steps instead of hundreds.', 'Better solvers take **larger strides**. Distilled models go from noise to picture in a few jumps.', bars([['DDPM', 1000], ['DDIM', 50], ['distilled', 4]], { unit: ' steps' })),
       num('Each step takes 0.05 s. How many seconds does it take with 50 steps?', 2.5, '50 × 0.05 = 2.5 s. With 4 steps: 0.2 s, nearly instant!', { unit: 's' }),

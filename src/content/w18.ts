@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topics, deep theory and your career', color: '#7C2D92', icon: 'atom', boss: 'The Unknown', seed: 18 }, [
   unit('Beyond the basics', 'Special tools for special problems.', [
@@ -52,6 +53,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       learn('Natural experiment', 'Nature or politics made a nearly random split for you.', 'A new law applies on one side of a border only. **Compare neighbours** on both sides. No lab needed!', emo('🏘️', '🚧', '🏘️')),
       on('Natural experiment', mc('Smoking can’t be tested by forcing people to smoke. What do researchers do?', ['Compare natural experiments', 'Give up on the question', 'Guess'], 'Ethics limits what you may try. Clever statistics fills the gap.')),
     ]),
+    M2.games,
   ]),
   unit('Learn with less', 'Few labels, fast adaptation.', [
     L('Just a few examples', 'Few-shot and meta-learning', [
@@ -119,6 +121,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       learn('Lottery ticket hypothesis', 'Inside a big network hides a small one that could do it all alone.', 'A big network is like buying **lots of lottery tickets**. One of them wins. You could throw the others away!', emo('🎟️', '🎟️', '🏆', '🎟️')),
       on('Lottery ticket hypothesis', num('A network has 1,000,000 weights, and the winning ticket has 10% of them. How many weights is that?', 100000, 'And it can learn just as well from its original start.')),
     ]),
+    M2.distances,
     L('Physics and more', 'Science with machine learning', [
       learn('Physics-informed network', 'A network whose loss includes a law of physics.', 'Few measurements, but you know the **law**. So punish the network whenever it breaks the law. Needs much less data!', fx('loss = data + @lambda@dot|law@sp broken|^{2}')),
       on('Physics-informed network', mc('A network predicts heat flow and invents energy from nowhere. What helps?', ['Add the law of energy to the loss', 'More layers', 'A new colour scale'], 'Built-in knowledge replaces data.')),
@@ -132,6 +135,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Surrogate model', tf('You should check the best designs from a surrogate with the real simulation.', true, 'It’s an approximation. Trust, but verify.')),
       match([['AlphaFold', 'Biology'], ['GraphCast', 'Weather'], ['AlphaGeometry', 'Mathematics'], ['GNoME', 'New materials']], 'Match AI and science'),
     ]),
+    M2.tomorrow,
   ]),
   unit('Your turn', 'Become the expert.', [
     L('Read a paper', 'Without crying', [

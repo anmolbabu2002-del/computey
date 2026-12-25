@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying: reinforcement learning', color: '#B7791F', icon: 'robot', boss: 'The Greedy One', seed: 15 }, [
   unit('Life of an agent', 'States, actions and rewards.', [
@@ -79,6 +80,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Upper confidence bound', num('Option A: average 6 + bonus 0.5. Option B: average 5 + bonus 2. What’s the highest score?', 7, 'B: 5 + 2 = 7. The unknown deserves a try.')),
       on('Multi-armed bandit', mc('A website shows different headlines and quickly shifts visitors to the best. What is this?', ['A bandit', 'A k-means', 'A GAN'], 'Like an A/B test that adapts while it runs.')),
     ]),
+    M2.curious,
     L('Learn from every step', 'Monte Carlo and TD', [
       learn('Monte Carlo learning', 'Play to the end, then update values with the real return.', 'Finish the **whole game**, look at the score, then judge every move you made.', flow('play to the end', 'count points', 'update all')),
       num('Three games from the same state gave returns 4, 6 and 8. What’s the Monte Carlo estimate of its value?', 6, 'The average: 18 ÷ 3.'),
@@ -144,6 +146,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Actor–critic', sort('Which algorithm fits?', { 'DQN': ['Atari with 6 buttons'], 'PPO': ['Tuning a chatbot', 'Fast simulators'], 'SAC': ['A real robot arm, little data'] }, 'Off-policy SAC reuses each precious experience.')),
       on('Actor–critic', tf('In actor–critic methods, two things are learned at the same time.', true, 'What to do, and how good things are.')),
     ]),
+    M2.fineprint,
     L('AlphaGo and world models', 'Thinking ahead', [
       learn('Monte Carlo tree search', 'Looks ahead by simulating many promising lines of play.', '“If I go there, they go there…” Follow **promising** paths more often, others less. Then make the best move.', graph([['now', .1, .5], ['A', .45, .15], ['B', .45, .5], ['C', .45, .85], ['B1', .85, .35], ['B2', .85, .65]], [[0, 1], [0, 2], [0, 3], [2, 4], [2, 5]], { dir: true, hot: [0, 2, 5] })),
       order('The four phases of the search', ['Select a promising branch', 'Expand it by one move', 'Evaluate the position', 'Pass the result back up'], 'Thousands of times per move.'),

@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo } from './dsl';
+import * as M1 from './more1';
 
 const bowl = (x: number) => x * x;
 export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and optimisation: how learning happens', color: '#FF7F1F', icon: 'slope', boss: 'Sir Descent-a-Lot', seed: 5 }, [
@@ -14,6 +15,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       mc('The derivative at a point is −3. What does the curve do there?', ['Goes down as x grows', 'Goes up as x grows', 'Stays flat'], 'Negative slope means downhill to the right.'),
       lab('tangent', 'Find the place where the slope is **2**.', { f: (x: number) => x * x, x: [-2, 3], y: [-1, 8], init: -1, goal: 2, tol: .16, goalText: 'Find slope 2' }, 'For x², the slope at x is 2x. So slope 2 happens at x = 1.'),
     ]),
+    M1.limits,
     L('Slope shortcuts', 'Rules that save hours', [
       learn('Power rule', 'The slope of xⁿ is n·xⁿ⁻¹: bring the power down, take one off.', 'No need to zoom in every time. Bring the power **down to the front**, then make it one smaller.', fx("x^{@o{3}}  @to  @o{3}x^{2}")),
       match([['x²', '2x'], ['x³', '3x²'], ['x', '1'], ['7', '0']], 'Match each function to its derivative'),
@@ -169,5 +171,6 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       code('Make softmax safe', 'z = z - z.[[max]]()\np = np.[[exp]](z)\np = p / p.sum()', ['min', 'log', 'mean'], 'After subtracting, the largest exponent is 0, and e⁰ = 1.'),
       tf('Adding log-probabilities is safer than multiplying probabilities.', true, '0.1 multiplied 400 times becomes exactly 0 in a computer. Adding logs works fine.'),
     ]),
+    M1.smarter,
   ]),
 ]);

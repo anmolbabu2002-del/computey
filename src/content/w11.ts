@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix } from './dsl';
+import * as M2 from './more2';
 
 const V = [[0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0]];
 const EDGE = [[0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1]];
@@ -155,6 +156,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       learn('Promptable segmentation', 'Click on something and the model outlines it, whatever it is.', '**Segment Anything** learned from a billion masks. Click, and it cuts out things it has no name for.', emo('👆', '✂️', '🖼️')),
       on('Promptable segmentation', mc('What’s new about Segment Anything?', ['It outlines things it can’t name', 'It only works for photos of cats', 'It needs no computer'], 'A foundation model for cutting things out.')),
     ]),
+    M2.pixelmagic,
   ]),
   unit('Modern vision', 'Transformers, language and trust.', [
     L('Vision transformers', 'A photo is a sentence', [
@@ -223,6 +225,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       learn('OCR', 'Reading text in images.', '**Optical character recognition**: receipts, street signs, old letters. Find the text, then read it.', flow('Photo', 'Find text', 'Read it')),
       on('OCR', mc('You want an app that reads receipts. Which steps?', ['Find text regions, then read them', 'Classify the whole photo', 'Cluster the pixels'], 'Detection first, then recognition.')),
     ]),
+    M2.oldvision,
   ]),
 ]);
 function vennLike() { return fx('IoU = @frac{overlap}{union}'); }

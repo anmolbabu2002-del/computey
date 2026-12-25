@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built, tuned and used', color: '#C2410C', icon: 'spark', boss: 'The Hallucinator', seed: 13 }, [
   unit('Growing a giant', 'How a large language model is born.', [
@@ -128,6 +129,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Reasoning model', mc('What’s the price of more thinking?', ['It’s slower and costs more tokens', 'Worse grammar', 'It forgets the question'], 'Many systems therefore choose how hard to think for each question.')),
       on('Reasoning model', tf('The written thinking of a model always shows the true reason for its answer.', false, 'Studies found it sometimes leaves out what really influenced it. Trust, but verify.')),
     ]),
+    M2.freshlab,
   ]),
   unit('Working with LLMs', 'Prompts, search and tools.', [
     L('Prompting well', 'Ask better, get better', [
@@ -181,6 +183,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Least privilege', multi('Which actions should need a human “yes”?', ['Sending money', 'Deleting files', 'Emailing all customers'], ['Reading a public page'], 'Hard to undo? Ask first.')),
       on('Tool use', tf('The language model itself runs the calculator inside its weights.', false, 'It only writes a request. Your program runs it.')),
     ]),
+    M2.plugged,
   ]),
   unit('Serious business', 'Evaluate, protect and serve.', [
     L('How good is it, really?', 'Evaluating LLMs', [

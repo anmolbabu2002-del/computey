@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, tree, vennV, graph } from './dsl';
+import * as M1 from './more1';
 
 const N = (m: number, s: number) => (x: number) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * 2.5066);
 export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, statistics and information', color: '#12B3A6', icon: 'dice', boss: 'Lady Luck', seed: 6 }, [
@@ -36,6 +37,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('99% of people with flu have a fever. You have a fever. How likely is flu?', ['You can’t tell from this alone', '99%', '1%'], 'Many other things cause fevers. You need to know how common each one is.'),
       match([['P(rain)', 'Chance of rain'], ['P(rain | clouds)', 'Rain once you see clouds'], ['P(rain, clouds)', 'Both together'], ['P(not rain)', 'A dry day']], 'Read the notation'),
     ]),
+    M1.joint,
     L('Bayes’ rule', 'The formula for changing your mind', [
       learn('Bayes’ rule', 'Turns P(B given A) into P(A given B) using how common A is.', 'You believe something. You see evidence. **How much should you change your mind?**\n\nThis formula answers that. It’s 250 years old and still brilliant.', fx('P(A|B) = @frac{P(B|A) P(A)}{P(B)}')),
       match([['P(A)', 'Prior: belief before'], ['P(B | A)', 'Likelihood: fit of evidence'], ['P(A | B)', 'Posterior: belief after']], 'Match the piece to its name'),
@@ -99,6 +101,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       learn('Long tail', 'A few huge values stretch far to one side.', 'Incomes, followers, city sizes. Most are small, a few are **gigantic**. The average misleads here.', plot({ f: [x => 1.1 * Math.exp(-x / 1.3)], x: [0, 9], y: [0, 1.2] })),
       mc('For incomes, which “average” describes a typical person better?', ['The median', 'The mean', 'The maximum'], 'One billionaire drags the mean up. The median doesn’t care.'),
     ]),
+    M1.shapes,
     L('Moving together', 'Correlation, and its favourite trap', [
       learn('Covariance', 'Positive when two things rise together, negative when they oppose.', 'Hot days, more ice cream: **positive**. More rain, fewer picnics: **negative**.', cmp(['Positive', ['Temperature', 'Ice cream sales']], ['Negative', ['Rain', 'Picnics']])),
       mc('As study time rises, mistakes fall. What is the covariance?', ['Negative', 'Positive', 'Zero'], 'One up, one down.'),
@@ -167,6 +170,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       multi('How do you protect yourself from p-hacking?', ['Decide the test in advance', 'Correct for many tests', 'Repeat the study'], ['Try until p < 0.05', 'Drop awkward data'], 'Be your own toughest critic.'),
       tf('A tiny p-value means the effect is large.', false, 'With enough data, even a useless 0.01% change is “significant”. Always look at the size too.'),
     ]),
+    M1.whichtest,
     L('A/B testing', 'How apps decide everything', [
       learn('A/B test', 'Show version A to some, B to others, at random. Compare.', 'Green or blue button? Don’t argue. **Split users at random** and let them decide.', flow('Users', 'Random split', 'A or B', 'Compare')),
       mc('Why must the split be random?', ['So the two groups are alike', 'So it costs less money', 'So nobody finds out'], 'Then only the button can explain the difference. This is how you prove **cause**.'),
@@ -224,5 +228,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('Which of these is a Markov chain?', ['A board game moved by dice', 'A story that needs its first chapter', 'A card game where you count cards'], 'On the board, only your current square matters.'),
       tf('A very simple text generator can be a Markov chain over words.', true, 'It picks the next word from the current one. You’ll build one soon!'),
     ]),
+    M1.dice,
+    M1.bounds,
   ]),
 ]);

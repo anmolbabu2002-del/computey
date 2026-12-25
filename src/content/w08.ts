@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import * as M1 from './more1';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
 const wave: [number, number][] = [[0, .4], [1, 1.5], [2, 2.1], [3, 1.6], [4, .7], [5, -.2], [6, -.5], [7, .1], [8, 1.2]];
@@ -49,6 +50,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       tf('A higher degree always gives a lower **training** error.', true, 'More freedom can only fit the training dots better. It says nothing about new dots.'),
       mc('Which degree would you trust most on new data?', ['Lowest validation error', 'Lowest training error', 'The highest degree'], 'Let unseen data decide.'),
     ]),
+    M1.regfamily,
   ]),
   unit('Yes or no?', 'Predict a category.', [
     L('Logistic regression', 'Turn a score into a probability', [
@@ -140,6 +142,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       tf('Temperature scaling changes which class wins.', false, 'Dividing all scores by the same number keeps their order.'),
       mc('When does calibration matter most?', ['When decisions use the probability itself', 'When you only need the top answer', 'Never'], 'Insurance, medicine, betting: the number itself matters.'),
     ]),
+    M1.morescores,
   ]),
   unit('Beat overfitting', 'Learn the pattern, not the noise.', [
     L('Too simple, too wild', 'Underfitting and overfitting', [

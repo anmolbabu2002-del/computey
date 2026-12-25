@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M2 from './more2';
 
 export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models out of the notebook and into the world', color: '#3B6EA8', icon: 'rocket', boss: 'The Outage', seed: 16 }, [
   unit('Before the first line of code', 'Choose the right problem.', [
@@ -63,6 +64,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('ONNX', tf('ONNX lets you run a PyTorch model without having PyTorch installed.', true, 'Smaller and often faster.')),
       on('Container', tf('A container starts the same way on your laptop and in the cloud.', true, 'That’s the point.')),
     ]),
+    M2.cloud,
     L('Faster, please', 'Latency and throughput', [
       learn('Latency and throughput', 'Latency: time for one answer. Throughput: answers per second.', 'A sports car: quick for one person. A bus: slower, but **50 people at once**. Which do you need?', cmp(['Latency', ['ms per request', '🏎️']], ['Throughput', ['requests per s', '🚌']])),
       num('Your server takes 20 ms for a batch of 8 requests. How many requests per second is that?', 400, '50 batches per second × 8 = 400.'),
@@ -126,6 +128,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Streaming', mc('Which feature needs streaming?', ['Payments in the last 60 seconds', 'Date of birth', 'Favourite colour'], 'Tomorrow would be too late.')),
       on('Feature store', tf('Small teams with one model may not need a feature store.', true, 'A tool should solve a problem you really have.')),
     ]),
+    M2.llmops,
   ]),
   unit('Big iron', 'Train across many machines.', [
     L('Inside a GPU', 'Why graphics cards rule AI', [
@@ -165,6 +168,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Fault tolerance', num('You save a checkpoint every 60 minutes. A crash happens at a random moment. How many minutes of work do you lose on average?', 30, 'Half the interval on average.')),
       on('Gradient accumulation', bug('The training is wrong. Which line should not run on every batch?', 'for x, y in dl:\n  f(model(x), y).backward()\n  opt.zero_grad()\n  if ready: opt.step()', 3, '`zero_grad()` wipes the slopes before they add up. Move it after `step()`.')),
     ]),
+    M2.compilers,
     L('Design a whole system', 'Put it all together', [
       say('The big interview question', '“Design YouTube’s recommendations.” No panic! There’s a **map** for this.', emo('🗺️', '🧭', '🏗️')),
       learn('ML system design', 'Planning everything: goal, data, model, serving, monitoring.', 'The model is a small box in the middle. **Around it is 90% of the work.**', stack(['Monitoring', 'Serving', 'Model (small!)', 'Features', 'Data', 'Goal'])),

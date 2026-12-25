@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import * as M1 from './more1';
 
 export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality into fuel for models', color: '#D99700', icon: 'forge', boss: 'The Mess', seed: 7 }, [
   unit('Meet your data', 'Look before you leap.', [
@@ -57,6 +58,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       lab('tapcell', 'One height was typed in **metres**, not cm. Find it.', { head: ['name', 'height', 'weight'], rows: [['Ana', 165, 58], ['Bo', 178, 80], ['Cy', 1.72, 71], ['Di', 181, 77]], bad: [[2, 1]] }, '1.72 is metres. Everyone else is in centimetres.'),
       match([['“ yes”', 'Extra space'], ['31/02/2024', 'Impossible date'], ['“12 kg”', 'Number stored as text'], ['Row 7 = row 8', 'Duplicate']], 'Name that mess'),
     ]),
+    M1.highways,
   ]),
   unit('Shape the features', 'Give models something they can chew.', [
     L('Scaling', 'Put everything on the same ruler', [
