@@ -66,7 +66,7 @@ function Oops({ retry }: { retry: () => void }) {
 }
 
 export default function App() {
-  const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium: require('./assets/fonts/JetBrainsMono_500Medium.ttf'), JetBrainsMono_700Bold: require('./assets/fonts/JetBrainsMono_700Bold.ttf') }); // the same font without joined-up signs: beginners must see == and !=, not ═ and ≠
+  const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium: require('./assets/fonts/JetBrainsMono_500Medium.ttf'), JetBrainsMono_700Bold: require('./assets/fonts/JetBrainsMono_700Bold.ttf'), ComputeySigns: require('./assets/fonts/ComputeySigns.ttf') }); // the same font without joined-up signs: beginners must see == and !=, not ═ and ≠
   const ready = useStore(s => s.ready), onboarded = useStore(s => s.onboarded), th = useTheme(), first = useRef(false), [late, setLate] = useState(false);
   useEffect(() => {
     initAudio();

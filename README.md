@@ -10,7 +10,7 @@ A playful mobile app that starts with “what is a program?” and ends with tra
 ## What’s inside
 
 - **18 worlds, 81 units, 372 lessons, 1,305 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
-- **Lessons that are little games.** You bounce guests at a cat party, sling cannonballs to learn what training is, teach a puppy with treats, lasso aliens into clusters. The first four worlds are hand-made this way: 76 games, one per lesson, no two alike. In the Python world you write real code that really runs. More worlds are on their way.
+- **Lessons that are little games.** You bounce guests at a cat party, sling cannonballs to learn what training is, teach a puppy with treats, lasso aliens into clusters. The first five worlds are hand-made this way: 96 games, one per lesson, no two alike. In the Python world you write real code that really runs. More worlds are on their way.
 - **You can’t get stuck.** Miss something and you see why. Miss it again and the idea is taught once more, then asked in an easier way. A third miss shows the answer and moves on; the idea returns another day. Hands-on activities give hints, can show you how, and never cost a heart.
 - **2,167 hand-written exercises**, plus generators that make new numbers every time.
 - **144 hands-on labs of 59 different kinds.** Fit a line, roll down a loss valley, run k-means and backprop by hand, slide a convolution kernel, tune a decision threshold, train a robot.

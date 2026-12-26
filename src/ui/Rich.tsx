@@ -3,7 +3,7 @@ import { Text, View, StyleProp, TextStyle } from 'react-native';
 import { F, useTheme } from '../theme';
 import Svg, { Path } from 'react-native-svg';
 import { N, parseFx } from './fx';
-import { glyphs } from './glyph';
+import { glyphs, signs } from './glyph';
 
 /** Inline markup: **bold**, *stress*, `code`. */
 export function Rich({ s, size = 17, c, align, style, bold }: { s: string; size?: number; c?: string; align?: 'left' | 'center'; style?: StyleProp<TextStyle>; bold?: string }) {
@@ -11,10 +11,10 @@ export function Rich({ s, size = 17, c, align, style, bold }: { s: string; size?
   const parts = s.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[A-Za-z][^*`\n]{0,60}[A-Za-z.!?]\*)/g).filter(Boolean);
   return (
     <Text maxFontSizeMultiplier={1.3} style={[{ fontFamily: F.r, fontSize: size, lineHeight: size * 1.42, color: c ?? th.ink, textAlign: align }, style]}>
-      {parts.map((p, i) => p.startsWith('**') ? <Text key={i} style={{ fontFamily: F.x, color: bold ?? c ?? th.ink }}>{p.slice(2, -2)}</Text>
+      {parts.map((p, i) => p.startsWith('**') ? <Text key={i} style={{ fontFamily: F.x, color: bold ?? c ?? th.ink }}>{signs(p.slice(2, -2))}</Text>
         : p.startsWith('`') && p.length > 2 ? <Text key={i} style={{ fontFamily: F.mb, fontSize: size * 0.88, color: th.violetInk, backgroundColor: th.violetSoft }}>{'\u00A0' + p.slice(1, -1).replace(/^-/, '\u2011').replace(/ /g, p.length < 16 ? '\u00A0' : ' ') + '\u00A0'}</Text>
           : /^\*[A-Za-z].+\*$/.test(p) ? <Text key={i} style={{ fontFamily: F.x, color: c ?? th.ink }}>{p.slice(1, -1)}</Text>
-            : p)}
+            : signs(p))}
     </Text>
   );
 }

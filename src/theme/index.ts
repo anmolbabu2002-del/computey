@@ -37,7 +37,7 @@ export function useTheme(): Palette {
 export const F = {
   h: 'Fredoka_600SemiBold', hm: 'Fredoka_500Medium',
   r: 'Nunito_600SemiBold', b: 'Nunito_700Bold', x: 'Nunito_800ExtraBold',
-  m: 'JetBrainsMono_500Medium', mb: 'JetBrainsMono_700Bold',
+  m: 'JetBrainsMono_500Medium', mb: 'JetBrainsMono_700Bold', s: 'ComputeySigns',
 } as const;
 
 /** Darken (amt<0) or lighten (amt>0) a hex colour. */

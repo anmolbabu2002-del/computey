@@ -76,6 +76,26 @@ import { Skater } from './w04/skater';
 import { Wings } from './w04/wings';
 import { Burger } from './w04/burger';
 import { Garage } from './w04/garage';
+import { Goat } from './w05/goat';
+import { Ant } from './w05/ant';
+import { Barber } from './w05/barber';
+import { Gears } from './w05/gears';
+import { Park } from './w05/park';
+import { Freeze } from './w05/freeze';
+import { Hike } from './w05/hike';
+import { Snack } from './w05/snack';
+import { Crane } from './w05/crane';
+import { Roller } from './w05/roller';
+import { Charm } from './w05/charm';
+import { Rain } from './w05/rain';
+import { Roll } from './w05/roll';
+import { Stride } from './w05/stride';
+import { Soup } from './w05/soup';
+import { Sled } from './w05/sled';
+import { Road } from './w05/road';
+import { Spy } from './w05/spy';
+import { Golf } from './w05/golf';
+import { Fair } from './w05/fair';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -154,4 +174,24 @@ export const PLAY: Record<string, PlayDef> = {
   'linalg/directions-of-data': { bg: '#D4F0E4', dark: false, bar: '#C2185B', art: ['🦋', 'Data wings'], el: Wings },
   'linalg/svd': { bg: '#FFEBD2', dark: false, bar: '#B8330F', art: ['🍔', 'Matrix burger'], el: Burger },
   'linalg/take-a-matrix-apart': { bg: '#D3DBE1', dark: false, bar: '#C2272D', art: ['🔧', 'Taken apart'], el: Garage },
+  'calc/how-steep-is-it': { bg: '#CBE8F7', dark: false, bar: '#C8321F', art: ['⛰️', 'Hill feeler'], el: Goat },
+  'calc/closer-and-closer': { bg: '#FFDDE4', dark: false, bar: '#C2272D', art: ['🔬', 'Zoomer'], el: Ant },
+  'calc/slope-shortcuts': { bg: '#E9DDF5', dark: false, bar: '#C8203F', art: ['✂️', 'Shortcut'], el: Barber },
+  'calc/the-chain-rule': { bg: '#EFE6D0', dark: false, bar: '#D9480F', art: ['⛓️', 'Chain gang'], el: Gears },
+  'calc/more-slope-rules': { bg: '#C4EDFB', dark: false, bar: '#C2185B', art: ['🧗', 'Rule climber'], el: Park },
+  'calc/partial-derivatives': { bg: '#14305A', dark: true, bar: '#8FE3FF', art: ['🎚️', 'One at a time'], el: Freeze },
+  'calc/the-gradient': { bg: '#DDE8C4', dark: false, bar: '#C8321F', art: ['🧲', 'Uphill pull'], el: Hike },
+  'calc/jacobian-and-hessian': { bg: '#FFE1EA', dark: false, bar: '#D6336C', art: ['🗺️', 'Contour king'], el: Snack },
+  'calc/slopes-of-whole-matrices': { bg: '#FCE3C0', dark: false, bar: '#C8321F', art: ['🏗️', 'Slope builder'], el: Crane },
+  'calc/areas-and-integrals': { bg: '#CFE3F2', dark: false, bar: '#D9480F', art: ['🌊', 'Area filler'], el: Roller },
+  'calc/taylor-s-zoom-lens': { bg: '#FFD99A', dark: false, bar: '#B3261E', art: ['🔍', 'Taylor lens'], el: Charm },
+  'calc/valleys-peaks-and-saddles': { bg: '#33506B', dark: true, bar: '#FFD84A', art: ['🐴', 'Saddle up'], el: Rain },
+  'calc/gradient-descent': { bg: '#2B3A63', dark: true, bar: '#8CF0A8', art: ['🎳', 'Valley roller'], el: Roll },
+  'calc/the-learning-rate': { bg: '#FFEBC2', dark: false, bar: '#C8321F', art: ['👟', 'Right stride'], el: Stride },
+  'calc/stochastic-gradient-descent': { bg: '#FFE0CC', dark: false, bar: '#C8321F', art: ['🍺', 'Wobbly walk'], el: Soup },
+  'calc/momentum': { bg: '#CDE6F7', dark: false, bar: '#C8203F', art: ['🛷', 'Fast sled'], el: Sled },
+  'calc/staying-on-the-road': { bg: '#DDE9EC', dark: false, bar: '#C8321F', art: ['🛣️', 'Lane keeper'], el: Road },
+  'calc/smarter-ways-down': { bg: '#0F1A2B', dark: true, bar: '#5CF0C8', art: ['🦿', 'Smart legs'], el: Spy },
+  'calc/how-far-should-i-step': { bg: '#CFEFF7', dark: false, bar: '#C8321F', art: ['🪜', 'Step picker'], el: Golf },
+  'calc/corners-limits-and-trade-offs': { bg: '#F3E3FA', dark: false, bar: '#D0246B', art: ['🚧', 'Edge walker'], el: Fair },
 };
