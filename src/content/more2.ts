@@ -1,5 +1,5 @@
 /** Lessons added after auditing the curriculum for gaps: deep learning, generative AI, RL, production and research. */
-import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph, net, pix } from './dsl';
+import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph, net, pix, scene } from './dsl';
 
 export const metric = L('Same or different?', 'Metric learning, siamese nets, triplets', [
   say('Unlock your phone', 'Your phone was never trained on **your** face. It saw it once. So it doesn’t ask “who is it?”, but “**is it the same person?**”', emo('📱', '🙂', '🔓')),
@@ -72,7 +72,7 @@ export const tags = L('Tags and trees', 'Grammar for machines', [
   on('Conditional random field', mc('Which sequence would a CRF rule out?', ['O, I, O', 'B, I, O', 'O, B, O'], '“Inside” without a beginning? Impossible.')),
   learn('Dependency parsing', 'Finding which word depends on which.', '“The old man **saw** the dog.” Who saw? The man. Whom? The dog. Arrows from each verb to its players.', graph([['saw', .5, .15], ['man', .2, .55], ['dog', .8, .55], ['old', .1, .92], ['the', .72, .92]], [[0, 1], [0, 2], [1, 3], [2, 4]], { dir: true })),
   on('Dependency parsing', mc('In “The cat chased the mouse”, what’s the root of the tree?', ['chased', 'cat', 'the'], 'Usually the main verb. Everything hangs on it.')),
-  learn('Coreference resolution', 'Working out which words refer to the same thing.', '“Mia called Lea because **she** needed help.” Who’s “she”? Even people hesitate!', emo('👩', '📞', '👩', '❓')),
+  learn('Coreference resolution', 'Working out which words refer to the same thing.', '“Mia called Lea because **she** needed help.” Who’s “she”? Even people hesitate!', scene('attn', { w: ['Mia', 'called', 'Lea', 'because', 'she', 'needed', 'help'], at: 4, to: [.47, .03, .42, .03, 0, .03, .02] })),
   on('Coreference resolution', tf('Attention heads in transformers often learn part of this by themselves.', true, 'Remember the lab with “it”? That was coreference.')),
 ]);
 export const sound = L('Sound and speech', 'From air to words and back', [
@@ -91,7 +91,7 @@ export const sound = L('Sound and speech', 'From air to words and back', [
 ]);
 export const freshlab = L('Fresh from the lab', 'Synthetic data, GRPO, merging, FlashAttention', [
   learn('Synthetic training data (LLM)', 'Text written by a strong model to train another one.', 'Good text is running out. So a strong model writes **textbooks and exercises**, and a filter keeps only the best.', flow('strong model', 'write', 'filter', 'train small model')),
-  learn('Model collapse', 'Quality decays when models are trained again and again on their own output.', 'A copy of a copy of a copy… The rare and unusual **vanishes** first.', emo('🖼️', '📠', '📠', '📠', '⬜')),
+  learn('Model collapse', 'Quality decays when models are trained again and again on their own output.', 'A copy of a copy of a copy… The rare and unusual **vanishes** first.', emo('🖼️', '📠', '📄', '📠', '🌫️')),
   on('Model collapse', mc('How do you prevent it?', ['Always keep real data in the mix', 'Use only generated text', 'Train for longer'], 'And filter the generated text strictly.')),
   on('Synthetic training data (LLM)', tf('Well-filtered synthetic exercises can make small models much better.', true, 'Quality beats quantity, once again.')),
   learn('GRPO', 'Compare a group of answers to the same question; reinforce the better ones.', 'Ask it **8 times**. Which answers are above the group’s average? More of those! No critic network needed.', bars([['answer 1', 1], ['answer 2', 0], ['answer 3', 1], ['answer 4', 0]])),

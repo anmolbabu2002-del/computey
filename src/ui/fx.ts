@@ -5,7 +5,7 @@
 export type N = { k: 't'; v: string } | { k: 'frac'; a: N[]; b: N[] } | { k: 'sqrt'; a: N[] } | { k: 'acc'; m: string; a: N[] } | { k: 'big'; v: string; lo?: N[]; hi?: N[] }
   | { k: 'scr'; lo?: N[]; hi?: N[] } | { k: 'col'; c: string; a: N[] };
 const SYM: Record<string, string> = {
-  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eps: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', psi: 'ψ', omega: 'ω', xi: 'ξ', chi: 'χ', kappa: 'κ', zeta: 'ζ',
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eps: 'ε', epsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', psi: 'ψ', omega: 'ω', xi: 'ξ', chi: 'χ', kappa: 'κ', zeta: 'ζ',
   Sigma: 'Σ', Delta: 'Δ', Phi: 'Φ', Theta: 'Θ', Lambda: 'Λ', Omega: 'Ω', dot: '·', times: '×', div: '÷', le: '≤', ge: '≥', ne: '≠', approx: '≈', in: '∈', to: '→', from: '←', inf: '∞', d: '∂', grad: '∇', pm: '±', sim: '∼', prop: '∝',
   cup: '∪', cap: '∩', T: 'ᵀ', all: '∀', had: '⊙', cat: '⊕', norm: '‖', dots: '…', R: 'ℝ', E: '𝔼', inv: '⁻¹', lt: '<', gt: '>', sp: ' ', iff: '⇔', imp: '⇒', bar1: '|', star: '★', not: '¬',
 };
@@ -26,7 +26,7 @@ export function parseFx(src: string): N[] {
       if (ch === '@') {
         const m = /^@([A-Za-z]+1?)/.exec(src.slice(i));
         if (!m) { text('@'); i++; continue; }
-        const w = known(m[1]); if (!w) throw new Error(`Unknown formula word @${m[1]} in: ${src}`);
+        const w = known(m[1]); if (!w || m[1].length - w.length > 2) throw new Error(`Unknown formula word @${m[1]} in: ${src}`);
         i += w.length + 1;
         if (w === 'frac') o.push({ k: 'frac', a: group(), b: group() });
         else if (w === 'sqrt') o.push({ k: 'sqrt', a: group() });

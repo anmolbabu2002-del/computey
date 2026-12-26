@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { Step } from '../content/dsl';
 import { F, SERIES, useTheme } from '../theme';
 import { buzz, sfx } from '../audio';
@@ -50,12 +50,12 @@ function Body(p: ExProps) {
 }
 
 function Learn({ step: s, color }: { step: Extract<Step, { k: 'learn' }>; color: string }) {
-  const th = useTheme();
+  const th = useTheme(), sw = useWindowDimensions().width;
   return (
     <View style={{ gap: 18, flexGrow: 1 }}>
       <Row g={12} style={{ alignItems: 'flex-end' }}>
         <Mascot size={92} mood={s.term ? 'read' : 'happy'} />
-        <Bubble style={{ flex: 1, marginBottom: 14 }}>{s.term && <Row g={5} style={{ marginBottom: 1 }}><Icon n="spark" s={15} c={th.goldInk} /><T w="x" s={13} c={th.goldInk}>New idea</T></Row>}<T w="h" s={22}>{s.title}</T></Bubble>
+        <Bubble style={{ flex: 1, marginBottom: 14 }}>{s.term && <Row g={5} style={{ marginBottom: 1 }}><Icon n="spark" s={15} c={th.goldInk} /><T w="x" s={13} c={th.goldInk}>New idea</T></Row>}<T w="h" s={Math.min(22, (sw - 180) / (Math.max(...s.title.split(/[\s–-]/).map(x => x.length)) * .62))}>{s.title}</T></Bubble>
       </Row>
       {s.v && <Vis v={s.v} color={color} />}
       {s.body.split('\n\n').map((b, i) => <Pop key={i} d={120 + i * 110} from="up"><Rich s={b} size={18} bold={th.primaryInk} /></Pop>)}

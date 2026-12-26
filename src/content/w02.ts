@@ -1,14 +1,14 @@
-import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, lab, gen, flow, emo, cmp, table, bars, plot, big, fx, vennV } from './dsl';
+import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, lab, gen, flow, emo, cmp, table, bars, plot, big, fx, vennV, scene } from './dsl';
 import * as M1 from './more1';
 
 export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school maths you need, made friendly', color: '#1B93E6', icon: 'sigma', boss: 'Count Confusion', seed: 2 }, [
   unit('Numbers That Matter', 'From minus signs to logarithms', [
     L('The number line', 'Place any number, even negative ones', [
       say('No maths fear here', 'We start from the very beginning and go one tiny step at a time.\n\nIf you know this already, enjoy the easy XP!', emo('🐣', '→', '🐥', '→', '🦅')),
-      learn('Negative number', 'A number less than zero.', 'Numbers live on a line. Right of zero is positive. Left of zero is **negative**.\n\n−5 is colder than −2.', bars([['Monday', 6], ['Tuesday', -4]], { unit: '°' })),
+      learn('Negative number', 'A number less than zero.', 'Numbers live on a line. Right of zero is positive. Left of zero is **negative**.\n\n−5 is colder than −2.', scene('nline', { min: -5, max: 5, marks: [[-5, '−5'], [-2, '−2'], [3, '3']] })),
       lab('numline', 'Put the marker at **−3**', { min: -5, max: 5, target: -3, step: .5, ticks: 10, init: 0, hide: true }, 'Three steps left of zero.'),
       mc('Which is larger?', ['−2', '−7'], '−2 is further right on the line, so it is larger.'),
-      learn('Decimal', 'A number with parts smaller than one, written after a point.', 'Between 0 and 1 there are endless numbers: 0.1, 0.5, 0.73…\n\nML loves decimals. Most model knobs look like 0.0312.', fx('0.5 = @frac{1}{2}')),
+      learn('Decimal', 'A number with parts smaller than one, written after a point.', 'Between 0 and 1 there are endless numbers: 0.1, 0.5, 0.73…\n\nML loves decimals. Most model knobs look like 0.0312.', scene('nline', { min: 0, max: 1, step: .1, marks: [[.5, '½'], [.73, '0.73']] })),
       lab('numline', 'Put the marker at **0.7**', { min: 0, max: 1, target: .7, step: .05, ticks: 10, hide: true, tol: .02 }, 'Seven tenths of the way from 0 to 1.'),
       order('Order from smallest to largest', ['−1.5', '−0.2', '0.05', '0.4', '2'], 'Negatives first, then climb through zero.'),
       tf('0.09 is bigger than 0.2', false, '0.2 is the same as 0.20, and 20 hundredths beats 9 hundredths.'),
@@ -158,7 +158,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
     ]),
     M1.counting,
     L('Distance and biggest', 'Absolute value, max and argmax', [
-      learn('Absolute value', 'How far a number is from zero, ignoring the sign.', 'Bars mean “drop the minus sign”. |−6| = 6 and |6| = 6.\n\nGreat for measuring **how wrong** a guess was, whichever way.', fx('|-6| = 6')),
+      learn('Absolute value', 'How far a number is from zero, ignoring the sign.', 'Bars mean “drop the minus sign”. |−6| = 6 and |6| = 6.\n\nGreat for measuring **how wrong** a guess was, whichever way.', scene('nline', { min: -4, max: 4, marks: [[-3, '3 steps'], [3, '3 steps']] })),
       gen('abs'),
       num('You guessed 12. The truth was 20. How far off, as |guess − truth|?', 8, '|12 − 20| = |−8| = 8.'),
       learn('Argmax', 'The position of the largest value, not the value itself.', '**max** asks “what is the biggest?” **argmax** asks “**where** is it?”\n\nA classifier picks its answer with argmax.', bars([['cat', 12], ['dog', 81], ['fox', 7]], { unit: '%', hot: 1 })),

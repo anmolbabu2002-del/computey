@@ -1,5 +1,5 @@
 /** Second audit: expert topics that were still missing. */
-import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph, net, pix } from './dsl';
+import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph, net, pix, scene } from './dsl';
 
 export const structures = L('Stacks, queues and trees', 'Shapes for storing things', [
   learn('Stack', 'Last in, first out: like a pile of plates.', 'You always take the **top plate**. The undo button works just like that!', stack(['plate 3 (first out)', 'plate 2', 'plate 1'], 0)),
@@ -32,7 +32,7 @@ export const corners = L('Corners, limits and trade-offs', 'Subgradients, Lipsch
   on('Proximal step', num('After the step a weight is 0.3, and you shrink by 0.5 without crossing 0. What’s left?', 0, 'That’s where the clean zeros of lasso come from.')),
   learn('Lipschitz constant', 'The greatest steepness a function can have.', '“Nowhere steeper than **L**.” Then a learning rate below 1/L is guaranteed to be safe (if L limits how fast the gradient changes).', plot({ f: [x => Math.sin(x)], x: [-4, 4], y: [-1.4, 1.4] })),
   on('Lipschitz constant', num('How steep can sin(x) be at most?', 1, 'At its steepest, sine rises with slope 1.')),
-  learn('Conjugate gradient', 'Picks directions that don’t undo earlier progress.', 'Plain descent zigzags. This one says: “**I’m finished in that direction**, never again.” For n unknowns, n steps are enough.', plot({ pts: [[-3, 2], [-.6, .4], [0, 0]], x: [-4, 2], y: [-1, 3] })),
+  learn('Conjugate gradient', 'Picks directions that don’t undo earlier progress.', 'Plain descent zigzags. This one says: “**I’m finished in that direction**, never again.” For n unknowns, n steps are enough.', scene('bowl', { opt: ['gd', 'conj'], names: ['plain descent', 'conjugate'] })),
   on('Conjugate gradient', num('A system has 3 unknowns (exact arithmetic). After how many steps at most is it finished?', 3, 'One step per direction.')),
   learn('Simulated annealing', 'Random search that accepts worse steps often at first and rarely later.', 'Shake the box **hard at first**, then more and more gently. The ball ends up in a deep valley.', emo('📦', '🔥', '→', '❄️')),
   on('Simulated annealing', mc('Why accept worse steps at the start?', ['To escape from small valleys', 'To waste time', 'To use more memory'], 'Without gradients too, for example for timetables.')),
@@ -223,7 +223,7 @@ export const wordvec2 = L('The other word vectors', 'Negative sampling, GloVe, f
   on('Negative sampling', num('1 true neighbour and 5 made-up ones. How many yes/no questions per word pair?', 6, 'Instead of 50,000!')),
   learn('GloVe', 'Word vectors from counting which words appear together in the whole corpus.', 'word2vec reads window by window. GloVe first makes **one big table of counts** and then compresses it.', heat([[0, .8, .1], [.8, 0, .2], [.1, .2, 0]])),
   on('GloVe', mc('Which old friend is this similar to?', ['Matrix factorisation', 'Decision trees', 'k-means'], 'A big table is turned into short vectors.')),
-  learn('fastText', 'Builds word vectors from pieces of the word.', '“unhappiness”: never seen? But **un, happi, ness** are familiar! Great for typos and languages with long words.', flow('un', 'happi', 'ness', 'add up')),
+  learn('fastText', 'Builds word vectors from pieces of the word.', '“unhappiness”: never seen? But **un, happi, ness** are familiar! Great for typos and languages with long words.', scene('chips', { rows: [['unhappiness', ['un', 'happi', 'ness']], ['unfriendliness', ['un', 'friendli', 'ness']]] })),
   on('fastText', mc('A user types “beatiful”. Which method still gets a good vector?', ['fastText', 'word2vec', 'GloVe'], 'Most of the pieces are the same as in “beautiful”.')),
   learn('Embedding bias', 'Word vectors absorb the prejudices of their texts.', '“man is to doctor as woman is to…” Early vectors answered **“nurse”**. They learned that from us.', emo('👩‍⚕️', '👨‍⚕️', '⚖️')),
   on('Embedding bias', tf('Word vectors are neutral, because maths is neutral.', false, 'They mirror the text they were trained on. You’ll learn more on Trust Tower.')),
@@ -277,7 +277,7 @@ export const sdes = L('The maths of diffusion', 'Closed form, SDE, ODE, DDIM', [
   on('Closed-form noising', tf('0.8² + 0.6² = 1, so the overall spread stays the same.', true, 'That’s why the square roots are there. Neat, isn’t it?')),
   learn('Stochastic differential equation', 'An equation for motion with a steady pull and random shaking.', 'A leaf in a stream: **current plus turbulence**. Diffusion is exactly that, with infinitely small steps.', fx('dx = f(x, t) dt + g(t) dw')),
   on('Stochastic differential equation', match([['f(x, t) dt', 'The steady pull'], ['g(t) dw', 'The random shaking'], ['dw', 'A tiny step of Brownian motion']], 'What does each part mean?')),
-  learn('Reverse process', 'The same path backwards, steered by the score.', 'To run time backwards, you need to know only one thing: **the score**, the direction to more likely pictures.', flow('noise', 'score shows the way', 'picture')),
+  learn('Reverse process', 'The same path backwards, steered by the score.', 'To run time backwards, you need to know only one thing: **the score**, the direction to more likely pictures.', scene('noise', { dir: 'remove' })),
   learn('Probability flow ODE', 'A path without randomness that leads to the same distribution.', 'The same journey **without shaking**. The same noise always gives the same picture.', plot({ f: [x => 2 * Math.exp(-x * .5) + .3 * Math.sin(6 * x) * Math.exp(-x * .3), x => 2 * Math.exp(-x * .5)], x: [0, 6], y: [-.4, 2.5], names: ['with randomness', 'without'] })),
   on('Probability flow ODE', mc('What’s that good for?', ['Larger steps, repeatable results', 'More randomness', 'Smaller pictures'], 'DDIM is a well-known method of this kind: 50 steps instead of 1,000.')),
   on('Reverse process', num('1,000 steps shrink to 50. How many times faster is it?', 20, '1,000 ÷ 50.')),
@@ -298,7 +298,7 @@ export const agents2 = L('Even cleverer agents', 'Traces, Dyna, MuZero, safe RL'
 export const traffic = L('Thousands at once', 'Queues, balancing, scaling', [
   learn('Load balancer', 'Spreads incoming requests over several servers.', 'Like the friendly person at the airport: “**Counter 4 is free!**”', flow('requests', 'balancer', 'server 1, 2, 3')),
   on('Load balancer', num('900 requests per second, evenly over 3 servers. How many does each get?', 300, '900 ÷ 3.')),
-  learn('Autoscaling', 'Starting and stopping servers automatically as demand changes.', 'Monday 9 a.m.: 10 servers. Sunday night: one. **You pay only for what you need.**', plot({ f: [x => 3 + 2.5 * Math.sin(x - 1.5)], x: [0, 12.5], y: [0, 6.5], xl: 'time of day', yl: 'servers' })),
+  learn('Autoscaling', 'Starting and stopping servers automatically as demand changes.', 'Monday 9 a.m.: 10 servers. Sunday night: one. **You pay only for what you need.**', plot({ f: [x => 5.5 - 4.5 * Math.cos(x / 24 * 2 * Math.PI - .4)], x: [0, 24], y: [0, 11.5], xl: 'hour', yl: 'servers' })),
   on('Autoscaling', mc('What’s awkward about it with large models?', ['Loading the model takes minutes', 'They’re too small', 'They need no servers'], 'It’s called a **cold start**. So keep one server warm.')),
   learn('Message queue', 'A waiting line between services, so nothing gets lost.', 'The kitchen is overloaded? **The orders hang on the rail** and are worked through one by one.', flow('app', 'queue', 'worker')),
   on('Message queue', sort('Answer at once or put it in the queue?', { 'At once': ['Is this payment fraud?', 'Search suggestions'], 'Queue': ['Turn 500 videos into text', 'Weekly report'] }, 'Is somebody waiting in front of the screen?')),
@@ -326,7 +326,7 @@ export const quasi = L('Compare without an experiment', 'Propensity, differences
   on('Difference-in-differences', num('A goes from 20 to 35. B goes from 18 to 23. What’s the effect?', 10, '15 − 5 = 10. Five would have happened anyway.')),
   learn('Instrumental variable', 'Something that nudges the treatment but affects the result only through it.', 'Does college raise your pay? Clever people go more often… But whoever **lives close to a college** goes more often too, and living there is mostly luck!', flow('distance', 'college', 'pay')),
   on('Instrumental variable', mc('When is an instrument invalid?', ['If it affects the result directly', 'If it’s random', 'If it affects the treatment'], 'If living near a college alone raised pay, the trick would fail.')),
-  learn('Regression discontinuity', 'Compare those just above a cut-off with those just below.', '50 points = scholarship, 49 = none. **Practically the same people**, separated only by luck!', plot({ f: [x => (x < 5 ? 1 + .2 * x : 2 + .2 * x)], x: [0, 10], y: [0, 4.6], xl: 'exam points', yl: 'later income' })),
+  learn('Regression discontinuity', 'Compare those just above a cut-off with those just below.', '50 points = scholarship, 49 = none. **Practically the same people**, separated only by luck!', plot({ f: [x => (x < 50 ? 1 + .02 * x : NaN), x => (x < 50 ? NaN : 2 + .02 * x)], x: [0, 100], y: [0, 4.6], xl: 'exam points', yl: 'later income', names: ['no scholarship', 'scholarship'] })),
   on('Regression discontinuity', num('Just below the cut-off, people earn 2,400. Just above it 2,650. What’s the effect of the scholarship?', 250, 'The jump at the cut-off.')),
   learn('Uplift modelling', 'Predicts whom an action really changes.', 'Some buy anyway. Some never. **Send the voucher only to those who’ll buy because of it.**', table(['', 'buys without', 'buys with'], [['loyal', '✓', '✓'], ['persuadable', '✗', '✓'], ['lost', '✗', '✗']])),
   on('Uplift modelling', num('With a voucher 12% buy, without 9%. How many percentage points is the uplift?', 3, '12 − 9.')),

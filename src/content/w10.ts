@@ -1,4 +1,4 @@
-import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net } from './dsl';
+import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -54,7 +54,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       on('Hidden layer', tf('The training data tells us exactly what each hidden neuron should output.', false, 'Nobody tells them. They find useful in-between ideas by themselves. That’s the magic!')),
     ]),
     L('Going deep', 'Why layers beat width', [
-      learn('Deep network', 'A network with many hidden layers.', 'Early layers see edges. The next see eyes and ears. Later ones see **faces**. Each builds on the last.', flow('Pixels', 'Edges', 'Eyes, ears', 'Face')),
+      learn('Deep network', 'A network with many hidden layers.', 'Early layers see edges. The next see eyes and ears. Later ones see **faces**. Each builds on the last.', scene('signal', { layers: [3, 5, 5, 5, 2], labels: ['edges', 'shapes', 'objects'] })),
       order('From early to late layers in an image network', ['Edges and colours', 'Corners and textures', 'Eyes and wheels', 'Whole faces and cars'], 'Simple parts first, whole things last.'),
       learn('Universal approximation', 'One big enough hidden layer can approximate any continuous function.', 'A famous theorem: in principle, one hidden layer can do **anything**. But it might need an absurd number of neurons.', big('∞?', 'neurons, in one layer')),
       mc('One huge hidden layer could do it all. So why do we go deep?', ['Depth reuses parts and needs fewer neurons', 'One layer is illegal', 'Deep networks need no data'], 'Words from letters, sentences from words: reuse is powerful.'),
@@ -66,7 +66,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       on('Universal approximation', tf('The theorem says such a network exists, not that training will find it.', true, 'A big difference! Finding it is the hard part.')),
     ]),
     L('The forward pass', 'Numbers in, answer out', [
-      learn('Forward pass', 'Running an input through all layers to get the output.', 'Multiply by a matrix, bend, multiply, bend… **That’s all a neural network does** when you use it.', flow('x', 'W₁', 'bend', 'W₂', 'ŷ')),
+      learn('Forward pass', 'Running an input through all layers to get the output.', 'Multiply by a matrix, bend, multiply, bend… **That’s all a neural network does** when you use it.', scene('signal', { layers: [3, 4, 4, 2], labels: ['input', 'prediction'] })),
       lab('gridfill', 'Weights: h₁ = x₁ + x₂, h₂ = x₁ − x₂. Then ReLU. Then out = h₁ + 2h₂.', { head: ['step', 'x = [3, 1]', 'x = [1, 2]'], rows: [['h₁ after ReLU', null, 3], ['h₂ after ReLU', null, null], ['out', 8, null]], ans: [4, 2, 0, 3] }, 'For [1, 2], h₂ = −1 and ReLU turns it into 0. So out = 3 + 0.'),
       gen('matvec'),
       learn('Layer as a matrix', 'All weights of a layer in one matrix; all neurons at once.', 'Don’t loop over neurons. **One matrix multiply** computes the whole layer. That’s why GPUs matter.', fx('h = ReLU(W x + b)')),
@@ -81,7 +81,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
   unit('How it learns', 'The algorithm that changed the world.', [
     L('Backpropagation', 'Who’s to blame?', [
       say('A million knobs', 'The network was wrong. **Which of its million weights is to blame, and by how much?**\n\nTrying each one would take for ever.', emo('🎛️', '🎛️', '🎛️', '😵')),
-      learn('Backpropagation', 'The chain rule run backwards to get every weight’s slope in one sweep.', 'Start at the error. Walk **backwards**. At each step, multiply by the local slope. One sweep gives you *every* slope.', flow('Loss', 'Layer 3', 'Layer 2', 'Layer 1')),
+      learn('Backpropagation', 'The chain rule run backwards to get every weight’s slope in one sweep.', 'Start at the error. Walk **backwards**. At each step, multiply by the local slope. One sweep gives you *every* slope.', scene('signal', { layers: [3, 4, 4, 2], back: true, labels: ['blame arrives', 'error'] })),
       lab('backprop', 'Pass the blame backwards. Fill in each slope.', { chain: [{ n: 'weight', v: 2 }, { n: 'hidden', v: 8, l: 4 }, { n: 'output', v: 24, l: 3 }, { n: 'loss', v: 48, l: 2 }] }, 'Each step just multiplies. Loss moves 24 times as much as this weight!'),
       gen('chain'),
       order('One training step', ['Forward pass: predict', 'Compute the loss', 'Backward pass: get slopes', 'Update the weights'], 'Predict, measure, blame, adjust. Repeat a million times.'),
@@ -139,7 +139,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
   ]),
   unit('Train like a pro', 'Tricks that make deep networks work.', [
     L('Better optimisers', 'Momentum, RMSProp, Adam', [
-      say('Plain SGD is a bit dumb', 'It treats every weight the same and forgets everything it did before. We can do better.', emo('🚶', '→', '🛹', '→', '🚀')),
+      say('Plain SGD is a bit dumb', 'It treats every weight the same and forgets everything it did before. We can do better.', scene('bowl', { opt: ['gd'], lr: .2 })),
       learn('Adaptive learning rate', 'Each weight gets its own step size.', 'Steep directions get **small** steps, flat ones get **big** steps. Everybody moves at a sensible speed.', bars([['steep weight', 1], ['flat weight', 9]])),
       on('Adaptive learning rate', mc('What’s wrong with one learning rate for all weights?', ['Some need big steps, others tiny ones', 'It uses too much memory', 'Nothing'], 'A steep direction would explode while a flat one hardly moves.')),
       learn('RMSProp', 'Divides each step by the recent size of that weight’s slopes.', 'Remember how large your slopes have been. **Divide by that.** Now all steps are about the same size.', fx('step = @frac{@eta}{@sqrt{avg(g^{2})}} g')),

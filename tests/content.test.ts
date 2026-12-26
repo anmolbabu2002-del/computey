@@ -39,6 +39,14 @@ function vis(id: string, v?: Visual) {
   if (v.t === 'flow' && (v.items.length < 2 || v.items.length > 7)) say(id, 'flow length');
   if (v.t === 'bars' && v.rows.length > 7) say(id, 'too many bars');
   if (v.t === 'plot') { v.f?.forEach(f => { const y = f((v.x[0] + v.x[1]) / 2 + .013); if (typeof y !== 'number') say(id, 'plot function'); }); v.pts?.forEach(p => { if (p[0] < v.x[0] || p[0] > v.x[1] || p[1] < v.y[0] || p[1] > v.y[1]) say(id, `point ${p} outside plot`); }); }
+  if (v.t === 'scene') {
+    const p = v.p; if (p.fx) fx(id, p.fx);
+    if (v.s === 'arrows') p.v.forEach((q: any) => { const pts = [[q[0], q[1]], [q[4] ?? 0, q[5] ?? 0]]; if (pts.some(([x, y]) => x < p.x[0] || x > p.x[1] || y < p.y[0] || y > p.y[1])) say(id, 'arrow leaves the picture'); });
+    if (v.s === 'attn' && (p.w.length !== p.to.length || p.to[p.at] !== 0 || Math.abs(p.to.reduce((a: number, b: number) => a + b, 0) - 1) > .011)) say(id, 'attention weights must match the words and add up to 1');
+    if (v.s === 'type') p.seq.forEach(([w, c]: any) => { if (c[0][0] !== w || c.some((x: any, i: number) => i && x[1] > c[i - 1][1]) || c.reduce((a: number, x: any) => a + x[1], 0) > 1) say(id, 'greedy text must take the likeliest word'); });
+    if (v.s === 'region') p.pts.forEach((q: number[]) => { if (Math.abs(q[0]) > 1 || Math.abs(q[1]) > .7) say(id, 'point outside region'); });
+    if (['nline'].includes(v.s)) p.marks.forEach((m: any) => { if (m[0] < p.min || m[0] > p.max) say(id, 'mark off the line'); });
+  }
   if (v.t === 'graph') v.edges.forEach(e => { if (!v.nodes[e[0]] || !v.nodes[e[1]]) say(id, 'graph edge'); });
   if (v.t === 'cmp') [v.a, v.b].forEach(x => { if (x[1].length > 5) say(id, 'cmp too long'); x[1].forEach(y => text(id, y, 70, 'cmp line')); });
 }

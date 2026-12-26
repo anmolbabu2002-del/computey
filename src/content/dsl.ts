@@ -3,6 +3,7 @@
  * there is no template. In choice questions the FIRST option is the right one; options are shuffled on screen.
  */
 import type { IconName } from '../ui/Icon';
+import type { SceneId } from '../visuals/scenes';
 
 export type Pt = [number, number] | [number, number, number];
 export type Visual =
@@ -23,7 +24,8 @@ export type Visual =
   | { t: 'graph'; nodes: [string, number, number][]; edges: [number, number, string?][]; dir?: boolean; hot?: number[] }
   | { t: 'stack'; items: string[]; hot?: number; note?: string }
   | { t: 'big'; n: string; s: string }
-  | { t: 'venn'; a: string; b: string; ab?: string };
+  | { t: 'venn'; a: string; b: string; ab?: string }
+  | { t: 'scene'; s: SceneId; p: any };
 export type TreeNode = { q: string; kids?: [string, TreeNode][] };
 
 export type LabId =
@@ -100,6 +102,10 @@ export const pix = (g: number[][], o: { nums?: boolean; max?: number } = {}): Vi
 export const graph = (nodes: [string, number, number][], edges: [number, number, string?][], o: { dir?: boolean; hot?: number[] } = {}): Visual => ({ t: 'graph', nodes, edges, ...o });
 export const stack = (items: string[], hot?: number, note?: string): Visual => ({ t: 'stack', items, hot, note });
 export const big = (n: string, s: string): Visual => ({ t: 'big', n, s });
+/** A small animated film (src/visuals/scenes.tsx). */
+export const scene = (s: SceneId, p: any = {}): Visual => ({ t: 'scene', s, p });
+/** Score of a k-nearest-neighbour vote (above 0 means class 1), for drawing decision regions. */
+export const nn = (pts: number[][], k: number) => (x: number, y: number) => pts.map(p => [Math.hypot(p[0] - x, p[1] - y), p[2]]).sort((a, b) => a[0] - b[0]).slice(0, k).reduce((s, p) => s + (p[1] ? 1 : -1), 0) / k;
 export const vennV = (a: string, b: string, ab?: string): Visual => ({ t: 'venn', a, b, ab });
 
 // ---- structure

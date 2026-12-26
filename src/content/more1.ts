@@ -1,8 +1,8 @@
 /** Lessons added after auditing the curriculum for gaps: maths, code, statistics and classic ML. */
-import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph } from './dsl';
+import { on, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, graph, scene } from './dsl';
 
 export const circles = L('Circles and waves', 'Meet sine and cosine', [
-  say('Round and round', 'Picture a dot riding on a wheel. Watch only its **height**: up, down, up, down. That’s a wave!', emo('🎡', '→', '🌊')),
+  say('Round and round', 'Picture a dot riding on a wheel. Watch only its **height**: up, down, up, down. That’s a wave!', scene('wheel')),
   learn('Sine and cosine', 'Height and sideways position of a point moving around a circle.', '**Sine** is the height. **Cosine** is how far right. Both swing between −1 and 1 for ever.', plot({ f: [x => Math.sin(x), x => Math.cos(x)], x: [0, 12.6], y: [-1.3, 1.3], names: ['sine', 'cosine'] })),
   mc('What’s the largest value sine can ever have?', ['1', '100', 'There’s no limit'], 'The wheel has a radius of 1. You can’t get any higher.'),
   num('At the start (angle 0) the dot is on the far right. What is cos(0)?', 1, 'As far right as possible: 1. And its height, sin(0), is 0.'),
@@ -86,7 +86,7 @@ export const smarter = L('Smarter ways down', 'Quasi-Newton, duals and checks', 
   num('f(3.1) = 9.61 and f(2.9) = 8.41. What’s the slope at 3 by nudging?', 6, '(9.61 − 8.41) ÷ 0.2 = 6. The formula 2x also says 6. ✓', { tol: .01 }),
   learn('L-BFGS', 'Estimates the curvature from past steps instead of computing it.', 'Newton’s method is great, but the Hessian is far too large. L-BFGS **remembers its last few steps** and guesses the shape of the bowl.', emo('🧠', '👣', '🥣')),
   sort('Which optimiser fits?', { 'L-BFGS': ['1,000 weights, all data at once'], 'SGD or Adam': ['A billion weights', 'Noisy mini-batches'] }, 'L-BFGS is brilliant for small, smooth problems.'),
-  learn('Coordinate descent', 'Improve one variable at a time while the others stand still.', 'Turn one knob to its best, then the next, round and round. This is how **lasso** is often solved.', plot({ pts: [[-3, 2.4], [-3, .8], [-.8, .8], [-.8, .2], [-.1, .2]], x: [-4, 2], y: [-1, 3] })),
+  learn('Coordinate descent', 'Improve one variable at a time while the others stand still.', 'Turn one knob to its best, then the next, round and round. This is how **lasso** is often solved.', scene('bowl', { opt: ['coord'], b: 3, c: 1.35 })),
   mc('In coordinate descent, which way do you move?', ['Along one axis at a time', 'Straight down the slope', 'In a random direction'], 'Like a rook in chess, never diagonally.'),
   learn('Duality', 'Every problem has a mirror problem that can be easier to solve.', 'Biggest fence for your money? Or: **the least money** for this fence? Two views of one problem. SVMs are solved from the mirror side.', emo('🪞', '⚖️')),
   on('Duality', tf('For well-behaved problems, the mirror problem gives the same answer.', true, 'It’s called strong duality.')),

@@ -41,7 +41,7 @@ export function Slider({ v, min, max, step = 1, onChange, label, show, color, di
 }
 export function Stat({ l, v, tone, c }: { l: string; v: string; tone?: 'good' | 'bad'; c?: string }) {
   const th = useTheme(), col = c ?? (tone === 'good' ? th.primaryInk : tone === 'bad' ? th.badInk : th.ink);
-  return <View style={{ flex: 1, borderRadius: 14, backgroundColor: tone === 'good' ? th.primarySoft : tone === 'bad' ? th.badSoft : th.soft, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center' }}><T w="b" s={12.5} c={th.sub} a="center" n={1}>{l}</T><T w="h" s={18} c={col} a="center" n={1}>{v}</T></View>;
+  return <View style={{ flex: 1, borderRadius: 14, backgroundColor: tone === 'good' ? th.primarySoft : tone === 'bad' ? th.badSoft : th.soft, paddingVertical: 8, paddingHorizontal: 3, alignItems: 'center' }}><T w="b" s={12.5} c={th.sub} a="center" n={1}>{l}</T><T w="h" s={18} c={col} a="center" n={1}>{v}</T></View>;
 }
 export function Goal({ s, ok }: { s: string; ok?: boolean }) {
   const th = useTheme();

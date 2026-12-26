@@ -1,4 +1,4 @@
-import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, scene } from './dsl';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -60,7 +60,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       learn('Logistic regression', 'A weighted sum squashed by a sigmoid into a probability.', 'Compute a score like before. Then **squash it** between 0 and 1 with the S-curve.', plot({ f: [x => sig(2.4 * (x - 4))], pts: [[1, 0, 0], [2, 0, 0], [3, 0, 0], [5, 1, 1], [6, 1, 1], [7, 1, 1]], x: [0, 8], y: [-.2, 1.2] })),
       order('What happens to one email?', ['Multiply features by weights', 'Add them up plus the bias', 'Squash with the sigmoid', 'Compare with a threshold'], 'Weighted sum, squash, decide. A single neuron does exactly this.'),
       match([['score −5', 'almost 0'], ['score 0', '0.5'], ['score +5', 'almost 1']], 'Match each score to its probability'),
-      learn('Decision boundary', 'The border where the model switches from no to yes.', 'On one side it says cat. On the other, dog. **The border** is where it’s exactly 50:50.'),
+      learn('Decision boundary', 'The border where the model switches from no to yes.', 'On one side it says cat. On the other, dog. **The border** is where it’s exactly 50:50.', scene('region', { f: (x: number, y: number) => 1.6 * x + .5 * y, pts: [[-.75, .4, 0], [-.5, .05, 0], [-.8, -.3, 0], [-.35, .5, 0], [-.45, -.45, 0], [.45, -.45, 1], [.7, .1, 1], [.35, -.05, 1], [.6, .5, 1], [.8, -.35, 1]], line: [[.219, .7, -.219, -.7]], names: ['class A', 'class B'] })),
       lab('boundary', 'You’re the model. Turn and shift the border to **separate** the two groups.', { pts: [[-.7, .5, 0], [-.5, .1, 0], [-.8, -.2, 0], [-.3, .6, 0], [-.4, -.4, 0], [.5, -.5, 1], [.7, .1, 1], [.3, -.2, 1], [.6, .5, 1], [.8, -.3, 1]], ang: 90, off: 0 }, 'Two numbers for direction, one for shift. That’s all a linear classifier has.'),
       tf('Despite its name, logistic regression is used for classification.', true, 'The name confuses everyone. Now you’re in on the joke.'),
       mc('The model says 0.8 and your threshold is 0.9. What do you predict?', ['No', 'Yes', 'Maybe'], '0.8 doesn’t reach 0.9.'),
@@ -158,8 +158,8 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       on('Underfitting', tf('A straight line on wave-shaped data is underfitting.', true, 'No setting of slope and height can follow a wave.')),
     ]),
     L('Bias and variance', 'The two ways to miss', [
-      learn('Bias (error)', 'Error from wrong assumptions: always missing the same way.', 'Darts all land together, but **left of the centre**. The model is too stubborn.', emo('🎯', '↙️', '↙️', '↙️')),
-      learn('Variance (error)', 'Error from being too sensitive: different data, wildly different model.', 'Darts are scattered **everywhere**. Give it slightly different data and it changes its mind completely.', emo('🎯', '↗️', '↙️', '↘️')),
+      learn('Bias (error)', 'Error from wrong assumptions: always missing the same way.', 'Darts all land together, but **left of the centre**. The model is too stubborn.', scene('darts', { b: [[.62, .12, 'High bias'], [0, .12, 'The dream']] })),
+      learn('Variance (error)', 'Error from being too sensitive: different data, wildly different model.', 'Darts are scattered **everywhere**. Give it slightly different data and it changes its mind completely.', scene('darts', { b: [[0, .48, 'High variance'], [0, .12, 'The dream']] })),
       sort('Bias or variance problem?', { 'High bias': ['A line through a curve', 'Always too low'], 'High variance': ['Degree 15 on 20 dots', 'Changes with each sample'] }, 'Stubborn versus nervous.'),
       learn('Bias–variance trade-off', 'More flexible models have less bias but more variance.', 'Total error = bias² + variance + noise. Make one smaller and the other tends to grow. **Find the bottom of the U.**', plot({ f: [x => 3.4 / (x + .55), x => .13 * x * x, x => 3.4 / (x + .55) + .13 * x * x + .4], x: [0, 6], y: [0, 7], xl: 'flexibility', names: ['bias²', 'variance', 'total'] })),
       num('Bias² is 4, variance is 3 and noise is 1. What’s the total error?', 8, '4 + 3 + 1 = 8.'),
@@ -170,7 +170,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
     ]),
     L('Cross-validation', 'Everyone gets a turn', [
       say('One split can be lucky', 'What if your validation set happens to be the **easy** examples? One split is one roll of the dice.', emo('🎲', '😅')),
-      learn('K-fold cross-validation', 'Split into k parts; each part takes a turn as the validation set.', 'Cut the data into 5 pieces. Train on 4, test on 1. **Rotate** until each piece has had a turn. Then average.', table(['round', '1', '2', '3', '4', '5'], [['A', 'VAL', 'train', 'train', 'train', 'train'], ['B', 'train', 'VAL', 'train', 'train', 'train'], ['C', 'train', 'train', 'VAL', 'train', 'train']])),
+      learn('K-fold cross-validation', 'Split into k parts; each part takes a turn as the validation set.', 'Cut the data into 5 pieces. Train on 4, test on 1. **Rotate** until each piece has had a turn. Then average.', scene('fold')),
       num('In 5-fold cross-validation, how many times do you train the model?', 5, 'Once for each fold.'),
       num('Scores: 80, 82, 84, 86, 88. What is the cross-validation score?', 84, 'The average: 420 ÷ 5 = 84.'),
       learn('Leave-one-out', 'Cross-validation where each fold is a single example.', 'Only 30 patients? Train on 29, test on 1, thirty times. Uses every drop of data, but slow.', fx('k = n')),

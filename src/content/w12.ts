@@ -1,4 +1,4 @@
-import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -46,7 +46,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       gen('bigram'),
       lab('ngram', 'Be a bigram model! Always choose the **most frequent** next word.', { text: 'the cat sat on the mat the cat ate the fish the cat sat on the sofa', start: 'the', len: 6 }, 'It makes sense locally, but soon runs in circles. It has the memory of a goldfish.'),
       mc('Why does a bigram model lose the thread so quickly?', ['It only sees one word back', 'It has too much data', 'It can’t count'], 'It forgot how the sentence began.'),
-      learn('Sparsity problem', 'Most long word combinations never appear in the data.', 'Look 5 words back? With 10,000 words there are 10,000⁵ combinations. You’ll **never see** most of them.', big('10²⁰', 'possible 5-word phrases')),
+      learn('Sparsity problem', 'Most long word combinations never appear in the data.', 'Look 5 words back? With 10,000 words there are 10,000⁵ combinations. You’ll **never see** most of them.', big('10^{20}', 'possible 5-word phrases')),
       on('Sparsity problem', mc('A trigram model has never seen “purple elephant dances”. What chance does it give without a fix?', ['Zero', 'One third', '100%'], 'Never seen means impossible for it. Smoothing helps a bit, neural networks a lot.')),
       learn('Perplexity', 'How confused a language model is: the effective number of choices.', 'Perplexity 10 means: at each word it’s as unsure as if choosing among **10 equally likely** words. Lower is better.', bars([['bigram', 180], ['LSTM', 80], ['transformer', 15]])),
       gen('perplex'),
@@ -58,12 +58,12 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
   unit('Meaning on a map', 'Words that know their neighbours.', [
     L('Word embeddings', 'A map of meaning', [
       say('One-hot is blind', 'In one-hot encoding, “cat” and “kitten” are exactly as different as “cat” and “**bulldozer**”. That can’t be right!', emo('🐱', '≠', '🐈', '?')),
-      learn('Embedding', 'A vector of numbers that captures meaning.', 'Give each word a **place on a map**. Similar words live close together. Real maps have hundreds of dimensions.', table(['word', 'x', 'y'], [['cat', .8, .3], ['kitten', .79, .35], ['truck', -.5, .9]])),
+      learn('Embedding', 'A vector of numbers that captures meaning.', 'Give each word a **place on a map**. Similar words live close together. Real maps have hundreds of dimensions.', scene('map', { w: [['cat', 1.8, 6.4], ['kitten', 3.3, 7.6], ['dog', 3.4, 5.4], ['truck', 7.4, 7.4, 1], ['bus', 8.6, 6, 1], ['Monday', 4.4, 1.2, 2], ['Friday', 6.4, 2, 2]], ring: [[2.8, 6.6, 2, 2.6], [8, 6.8, 1.7, 2.3], [5.4, 1.8, 2.1, 1.9]] })),
       lab('embed', 'Which word is the closest neighbour of **coffee**?', { words: [['coffee', 7, 7], ['tea', 7.7, 6.2], ['cup', 5.4, 8.4], ['truck', 2, 2], ['bus', 2.8, 1.4], ['happy', 1.6, 8]], ans: 'tea', from: 'coffee' }, 'Nobody told the computer that tea is a drink. It worked that out from text.'),
       learn('Distributional hypothesis', 'You know a word by the company it keeps.', '“I drank a hot cup of **glorp**.” You already know what glorp is, roughly! Meaning comes from **neighbours**.', emo('☕', '🗣️', '❓')),
       mc('“The furry zib purred on my lap.” What’s a zib?', ['Something like a cat', 'A vehicle', 'A colour'], 'You used context. So does word2vec.'),
       learn('Word2vec', 'Learns embeddings by predicting a word’s neighbours.', 'A simple game: **given a word, guess its neighbours**. Played over billions of words, good embeddings appear as a by-product.', flow('word', 'vector', 'guess neighbours')),
-      learn('Word arithmetic', 'Directions in the map carry meaning: king − man + woman ≈ queen.', 'The arrow from **man to woman** is the same as from **king to queen**. Meaning became geometry!', fx('king − man + woman @approx queen')),
+      learn('Word arithmetic', 'Directions in the map carry meaning: king − man + woman ≈ queen.', 'The arrow from **man to woman** is the same as from **king to queen**. Meaning became geometry!', scene('map', { w: [['man', 2, 1.6], ['woman', 3, 6.6, 1], ['king', 6.4, 2.6], ['queen', 7.4, 7.6, 1]], link: [[0, 1], [2, 3]], fx: 'king − man + woman @approx queen' })),
       lab('embed', 'Start at **Paris**, go the way from “France” to “Italy”. Where do you land?', { words: [['France', 2, 3], ['Paris', 3, 7], ['Italy', 6, 2.4], ['Rome', 7, 6.4], ['pizza', 8.6, 3.2], ['Oslo', 1, 9]], ans: 'Rome', arrows: [['France', 'Italy']], from: 'Paris' }, 'Paris − France + Italy = Rome. The capital-city direction!'),
       on('Word2vec', tf('Word2vec needs humans to label the meaning of words.', false, 'Plain text is enough. Self-supervised!')),
       on('Embedding', mc('Embeddings learned “doctor” is closer to “he” and “nurse” to “she”. Why?', ['They copied bias from the text', 'It’s a law of nature', 'The GPU was warm'], 'They mirror our texts, prejudice included. You’ll learn to measure and reduce this in Trust Tower.')),
@@ -124,7 +124,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
   unit('The transformer', 'The machine behind modern AI.', [
     L('Attention', 'Every word looks at every word', [
       say('The big one', 'This idea powers ChatGPT, Claude, Gemini, translation, protein folding… Take your time. **You’re ready for it.**', emo('🌟', '👁️', '🌟')),
-      learn('Self-attention', 'Each token gathers information from the tokens that matter to it.', '“The animal didn’t cross the street because **it** was tired.” What is “it”? To know, the word must look at **the others**.', emo('👀', '↔️', '💬')),
+      learn('Self-attention', 'Each token gathers information from the tokens that matter to it.', '“The animal didn’t cross the street because **it** was tired.” What is “it”? To know, the word must look at **the others**.', scene('attn', { w: ['animal', 'didn’t', 'cross', 'because', 'it', 'was', 'tired'], at: 4, to: [.64, .03, .04, .03, 0, .04, .22] })),
       lab('attend', 'What should **it** pay attention to? “The animal didn’t cross because it was tired.”', { words: ['The', 'animal', 'didn’t', 'cross', 'because', 'it', 'was', 'tired'], focus: 5, ans: [1] }, '“It” is the animal. Attention learns to look right there.'),
       lab('attend', 'Change one word: “The trophy didn’t fit in the bag because it was too **small**.” What is “it” now?', { words: ['The', 'trophy', 'didn’t', 'fit', 'in', 'the', 'bag', 'because', 'it', 'was', 'too', 'small'], focus: 8, ans: [6] }, 'Too small: the bag. Too big would be the trophy. That takes real understanding!'),
       order('What each word does in self-attention', ['Score every other word', 'Turn scores into weights (softmax)', 'Mix the words by weight', 'Become a richer version of itself'], 'Score, softmax, mix.'),
@@ -187,7 +187,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
     ]),
     L('The family tree', 'BERT, GPT and T5', [
       learn('Encoder-only model', 'Reads the whole text both ways; good at understanding. Example: BERT.', '**BERT** learns by filling in blanks: “The cat [MASK] on the mat.” It sees left and right.', emo('📖', '🔍')),
-      learn('Decoder-only model', 'Reads left to right and predicts the next token. Example: GPT.', '**GPT** learns by guessing what comes next. So it can **write**. Nearly all chatbots are of this kind.', emo('✍️', '➡️')),
+      learn('Decoder-only model', 'Reads left to right and predicts the next token. Example: GPT.', '**GPT** learns by guessing what comes next. So it can **write**. Nearly all chatbots are of this kind.', scene('type', { a: 'Once upon a', seq: [['time', [['time', .97], ['hill', .01], ['table', .01]]], ['there', [['there', .71], ['in', .12], ['a', .08]]], ['was', [['was', .66], ['lived', .29], ['is', .02]]]] })),
       sort('BERT or GPT?', { 'BERT (encoder)': ['Fill in the blank', 'Looks both ways', 'Sort support tickets'], 'GPT (decoder)': ['Write a story', 'Looks only back'] }, 'Readers and writers.'),
       on('Encoder-only model', mc('You need to tag names of people and places in finished texts. Which fits?', ['An encoder like BERT', 'A coin', 'Only a decoder'], 'The full sentence is there, so look both ways.')),
       learn('Encoder–decoder model', 'Reads with one half, writes with the other. Example: T5.', 'The original 2017 design. **T5** turns everything into text to text: “translate: …”, “summarise: …”.', flow('Read', 'Encoder', 'Decoder', 'Write')),
@@ -201,7 +201,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
   unit('Speak well', 'Choosing words and grading text.', [
     L('Choosing the next word', 'Greedy, beams and dice', [
       say('The model gives chances', 'It doesn’t give you a word. It gives **50,000 probabilities**. Someone still has to choose!', bars([['blue', .5], ['clear', .3], ['falling', .15], ['cheese', .001]], { max: 1 })),
-      learn('Greedy decoding', 'Always take the most likely token.', 'Safe and predictable. Also **boring**, and it easily gets stuck in loops, in loops, in loops.', emo('🥇', '🥇', '🥇')),
+      learn('Greedy decoding', 'Always take the most likely token.', 'Safe and predictable. Also **boring**, and it easily gets stuck in loops, in loops, in loops.', scene('type', { a: 'The cat sat on', seq: [['the', [['the', .62], ['a', .21], ['my', .09]]], ['mat', [['mat', .48], ['sofa', .3], ['moon', .02]]]] })),
       lab('decode', 'Greedy can miss the best sentence! Find the pair with the highest **total** probability (multiply).', { start: 'The', opts: [{ w: 'nice', p: .5, next: [{ w: 'woman', p: .4 }, { w: 'house', p: .3 }] }, { w: 'dog', p: .4, next: [{ w: 'barks', p: .9 }, { w: 'runs', p: .05 }] }] }, 'Greedy starts with “nice” (0.5) and ends at 0.20. “dog barks” gives 0.4 × 0.9 = 0.36!'),
       learn('Beam search', 'Keeps the few best partial sentences and extends them all.', 'Don’t bet on a single path. Keep the **top 5** alive, extend them, and keep the best 5 again.', graph([['The', .1, .5], ['nice', .45, .2], ['dog', .45, .8], ['barks', .85, .8], ['woman', .85, .2]], [[0, 1, '.5'], [0, 2, '.4'], [2, 3, '.9'], [1, 4, '.4']], { dir: true, hot: [2, 3] })),
       on('Beam search', sort('Beam search or sampling?', { 'Beam search': ['Translation', 'Speech to text'], 'Sampling': ['Stories', 'Chat'] }, 'One right answer: beam. Creativity: dice.')),

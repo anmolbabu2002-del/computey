@@ -1,4 +1,4 @@
-import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo } from './dsl';
+import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, scene } from './dsl';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -11,7 +11,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       say('But curves keep changing', 'A straight line has one steepness. A **curve** is steep here and flat there.\n\nSo we ask: how steep is it at **this exact point**?', plot({ f: [x => .25 * x * x], x: [0, 5], y: [0, 6] })),
       learn('Tangent line', 'A line that just touches a curve and shares its slope there.', 'Zoom in on any smooth curve and it looks straight. That straight line is the **tangent**.', plot({ f: [x => .25 * x * x, x => 1 * (x - 2) + 1], x: [0, 5], y: [-1, 6], pts: [[2, 1]] })),
       lab('tangent', 'Slide along the hill until the slope is **0**: the very top.', { f: (x: number) => 4 - .5 * (x - 1) ** 2, x: [-2, 4], y: [-1, 5], init: -1.4, goal: 0, tol: .08, goalText: 'Find slope 0' }, 'At the top of a hill, the ground is flat for a moment. Remember this one!'),
-      learn('Derivative', 'The slope of a curve at one exact point.', 'That slope has a famous name: the **derivative**. It answers: “If I nudge x a tiny bit, how much does y move?”', fx("f@sp'(x) @approx @frac{f(x + h) − f(x)}{h}")),
+      learn('Derivative', 'The slope of a curve at one exact point.', 'That slope has a famous name: the **derivative**. It answers: “If I nudge x a tiny bit, how much does y move?”', scene('tangent', { f: (x: number) => .5 * x * x + .3, at: 1, gap: 2.4, x: [-.6, 4], y: [-1, 7], fx: "f@sp'(x) @approx @frac{f(x + h) − f(x)}{h}" })),
       num('f(2) = 4 and f(2.01) = 4.04. Roughly what is the derivative at 2?', 4, '0.04 ÷ 0.01 = 4.'),
       mc('The derivative at a point is −3. What does the curve do there?', ['Goes down as x grows', 'Goes up as x grows', 'Stays flat'], 'Negative slope means downhill to the right.'),
       lab('tangent', 'Find the place where the slope is **2**.', { f: (x: number) => x * x, x: [-2, 3], y: [-1, 8], init: -1, goal: 2, tol: .16, goalText: 'Find slope 2' }, 'For x², the slope at x is 2x. So slope 2 happens at x = 1.'),
@@ -66,7 +66,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       learn('Gradient', 'All partial derivatives in one vector. It points straight uphill.', 'Collect every partial derivative into a list. That vector is the **gradient**, written ∇.\n\nIt always points in the **steepest uphill** direction.', fx('@gradf = [@frac{@df}{@dx}, @frac{@df}{@dy}]')),
       num('f = x² + y². At (3, 1), what is the first number of the gradient?', 6, '∂f/∂x = 2x = 6.'),
       lab('contour', 'Each ring is one height, like a hiking map. Which arrow points **uphill**?', { a: 1, b: 1, at: [1.2, 1.2], ask: 'up' }, 'Straight across the rings, towards higher ground.'),
-      learn('Contour map', 'Rings that join points of equal height, seen from above.', 'You’re looking **down** on a valley. Rings close together mean steep. Far apart means gentle.', emo('🏔️', '→', '🗺️')),
+      learn('Contour map', 'Rings that join points of equal height, seen from above.', 'You’re looking **down** on a valley. Rings close together mean steep. Far apart means gentle.', scene('bowl', { opt: [], b: 3 })),
       lab('contour', 'This valley is stretched. Which arrow points steepest **downhill**?', { a: .5, b: 2, at: [-1.6, 1], ask: 'down' }, 'At a right angle to the ring. In a stretched valley, that isn’t straight at the centre!'),
       mc('A gradient always crosses the contour rings…', ['At a right angle', 'Along the ring', 'At random angles'], 'Along a ring, the height doesn’t change at all.'),
       fill('To make the loss smaller, step in the direction of the [[negative]] gradient.', ['positive', 'largest'], 'The gradient goes uphill. We want down.'),
@@ -76,7 +76,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
     L('Jacobian and Hessian', 'Two scary names, two simple tables', [
       learn('Jacobian', 'A table of slopes: every output against every input.', 'Many inputs **and** many outputs? Put all the slopes in a table. One row per output, one column per input.', mats([[2, 0, 1], [1, 3, 0]])),
       mc('A layer takes 3 inputs and gives 2 outputs. What shape is its Jacobian?', ['2 × 3', '3 × 2', '3 × 3'], 'Rows are outputs, columns are inputs.'),
-      learn('Second derivative', 'The slope of the slope: how the curve bends.', 'Speed is how fast you move. **Acceleration** is how fast your speed changes. That’s a second derivative.', table(['', 'Position', 'Speed', 'Acceleration'], [['is', 'f', 'f′', 'f″']])),
+      learn('Second derivative', 'The slope of the slope: how the curve bends.', 'Speed is how fast you move. **Acceleration** is how fast your speed changes. That’s a second derivative.', table(['Curve', 'Its slope', 'Slope of the slope'], [['f', 'f′', 'f″'], ['position', 'speed', 'acceleration']])),
       num('f = x³. What is f″ at x = 2?', 12, 'f′ = 3x², then f″ = 6x. At 2 that’s 12.'),
       sort('What does the second derivative tell you?', { 'f″ > 0': ['Bends up like a smile', 'Flat spot is a valley'], 'f″ < 0': ['Bends down like a frown', 'Flat spot is a peak'] }, 'Smile: valley. Frown: peak.'),
       learn('Hessian', 'The table of all second derivatives: the shape of the bowl.', 'With many knobs, bending has many directions. The **Hessian** holds them all.', mats([[2, 0], [0, 28]])),
@@ -86,7 +86,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
     ]),
     M3.matcalc,
     L('Areas and integrals', 'Adding up infinitely many slivers', [
-      learn('Integral', 'The area under a curve: a sum of infinitely thin slices.', 'How far did you travel if your speed kept changing? **Add up tiny slices** of time.\n\nThat’s an integral.', fx('@int_{a}^{b} f(x) dx')),
+      learn('Integral', 'The area under a curve: a sum of infinitely thin slices.', 'How far did you travel if your speed kept changing? **Add up tiny slices** of time.\n\nThat’s an integral.', scene('slices', { f: (x: number) => 1.2 + Math.sin(x) + .25 * x, x: [0, 6], y: [0, 4], a: .5, b: 5.5, fx: '@int_{a}^{b} f(x) dx' })),
       lab('area', 'Use enough rectangles to get within **3%** of the true area.', { f: (x: number) => .3 * x * x + .5, x: [0, 4], y: [0, 6], a: 0, b: 4, err: 3 }, 'More slices, better answer. An integral is what you get with infinitely many.'),
       mc('What happens as the rectangles get thinner?', ['The total gets closer to the true area', 'The total grows for ever', 'Nothing'], 'The gaps shrink to nothing.'),
       num('A car goes a steady 50 km/h for 3 hours. What is the area under its speed graph?', 150, 'A rectangle: 50 × 3 = 150 km. Area is distance!'),
@@ -97,12 +97,12 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       tf('Computers usually solve hard integrals by adding up many samples.', true, 'It’s called Monte Carlo. You’ll meet it in Chance Canyon.'),
     ]),
     L('Taylor’s zoom lens', 'Replace a hard curve with an easy one', [
-      learn('Linear approximation', 'Near a point, a curve is almost its tangent line.', 'Zoom in enough and everything looks straight. So for **tiny steps**, just use the slope.', fx("f(x + h) @approx f(x) + h f@sp'(x)")),
+      learn('Linear approximation', 'Near a point, a curve is almost its tangent line.', 'Zoom in enough and everything looks straight. So for **tiny steps**, just use the slope.', plot({ f: [x => Math.sin(x) + 1.5, x => Math.sin(1) + 1.5 + Math.cos(1) * (x - 1)], x: [-1, 4], y: [0, 4], names: ['curve', 'straight line'], marks: [{ x: 1, y: Math.sin(1) + 1.5, s: 'x' }] })),
       num('f(5) = 100 and f′(5) = 8. Estimate f(5.5).', 104, '100 + 0.5 × 8 = 104.'),
       learn('Taylor series', 'Rebuilding a function from its slopes at one point.', 'Add the slope, then the bend, then the bend of the bend… Each term hugs the curve **further out**.', plot({ f: [x => Math.sin(x), x => x, x => x - x ** 3 / 6], x: [-4, 4], y: [-2.5, 2.5], names: ['sin x', '1 term', '2 terms'] })),
       order('Better and better approximations', ['Just the height', 'Height and slope', 'Height, slope and bend'], 'Each extra term makes the copy good over a wider range.'),
       mc('Why does gradient descent take small steps?', ['The slope is only right nearby', 'Large steps cost more money', 'Computers can’t take large steps'], 'Straight-line thinking breaks down far away.'),
-      learn('Newton’s method', 'Uses slope and bend to jump straight towards the bottom.', 'Know the slope **and** the bend? Fit a bowl and jump to its bottom. Super fast, but the bend is too expensive for big models.', fx("x @to x − @frac{f@sp'(x)}{f@sp''(x)}")),
+      learn('Newton’s method', 'Uses slope and bend to jump straight towards the bottom.', 'Know the slope **and** the bend? Fit a bowl and jump to its bottom. Super fast, but the bend is too expensive for big models.', scene('bowl', { opt: ['gd', 'newton'], b: 6, names: ['plain descent', 'Newton'], fx: "x @to x − @frac{f@sp'(x)}{f@sp''(x)}" })),
       num('f′ = 6 and f″ = 2 at x = 10. Where does Newton’s method jump?', 7, '10 − 6/2 = 7.'),
       tf('Newton’s method reaches the bottom of a perfect parabola in one jump.', true, 'It fits a bowl, and the function *is* a bowl.'),
     ]),
@@ -120,7 +120,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       tf('For a convex loss, a local minimum is also the global one.', true, 'There’s only one valley. You can’t get stuck.'),
     ]),
     L('Gradient descent', 'The most important algorithm in ML', [
-      learn('Gradient descent', 'Feel the slope, step downhill, repeat.', 'You’re on a foggy mountain. You can’t see the valley, but your **feet can feel the slope**.\n\nTake a step down. Feel again. Repeat.', fx('w @to w − @eta @times slope')),
+      learn('Gradient descent', 'Feel the slope, step downhill, repeat.', 'You’re on a foggy mountain. You can’t see the valley, but your **feet can feel the slope**.\n\nTake a step down. Feel again. Repeat.', scene('roll', { lrs: [.17], steps: 10, fx: 'w → w − @eta @times slope' })),
       order('One step of gradient descent', ['Compute the loss', 'Compute the gradient', 'Step the opposite way', 'Repeat'], 'Do this a million times and you’ve trained a neural network.'),
       gen('gdstep'),
       lab('descent', 'Get the ball to the bottom. Press **Step** until it settles.', { f: (x: number) => .5 * x * x, x: [-5, 5], y: [-.5, 11], x0: -4.2, goal: 0, tol: .25, lrs: [.1, .3, .5], li: 1, max: 14 }, 'Notice the steps shrink on their own: the slope gets gentler near the bottom.'),
@@ -130,7 +130,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       bug('The loss keeps going **up**. Which line is wrong?', 'w = 0.0\nfor i in range(100):\n    g = slope(w)\n    w = w + 0.1 * g', 4, 'Plus goes uphill! It must be minus.'),
     ]),
     L('The learning rate', 'Not too big, not too small', [
-      learn('Learning rate', 'How big a step to take each time. Written η (eta).', 'Too small: you’ll be walking all year. Too big: you leap over the valley and **bounce out**.', cmp(['Too small', ['Painfully slow']], ['Too big', ['Bounces', 'Or explodes']])),
+      learn('Learning rate', 'How big a step to take each time. Written η (eta).', 'Too small: you’ll be walking all year. Too big: you leap over the valley and **bounce out**.', scene('roll', { lrs: [.03, .3, 1.06], names: ['Too small', 'Just right', 'Too big'], steps: 9 })),
       lab('descent', 'This starting speed is **too slow**. Pick a better learning rate and reach the bottom within 12 steps.', { f: (x: number) => .5 * x * x, x: [-5, 5], y: [-.5, 12], x0: 4.3, goal: 0, tol: .2, lrs: [.02, .1, .5, 1.6, 2.2], li: 0, max: 12 }, '0.5 glides down. 1.6 zigzags. 2.2 flies out of the valley!'),
       match([['Loss barely moves', 'Too small'], ['Loss falls, then levels off', 'Just right'], ['Loss jumps up and down', 'A bit too big'], ['Loss becomes NaN', 'Far too big']], 'Diagnose the learning rate'),
       mc('Your loss goes 2.3, 5.1, 40, NaN. What do you try first?', ['A 10× smaller learning rate', 'A 10× bigger learning rate', 'More layers'], 'That’s an explosion. Turn it down.'),
@@ -144,7 +144,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       mc('You want to know if the soup needs salt. What do you do?', ['Taste one spoonful', 'Eat the whole pot'], 'A small sample tells you enough to act. The same trick works for slopes!'),
       learn('Mini-batch', 'A small random handful of examples used for one step.', 'So we cheat. Look at **64 random examples**, estimate the slope, and step. A good guess now beats a perfect answer tomorrow.', flow('Shuffle', 'Take 64', 'Step', 'Next 64')),
       mc('Why use a mini-batch instead of all the data?', ['Each step is far cheaper', 'It gives the exact slope', 'It needs no labels'], 'You trade a little accuracy per step for thousands more steps.'),
-      learn('SGD', 'Gradient descent using small random batches.', '**S**tochastic just means random. The path wobbles like a tired hiker, but it still goes down, and much sooner.', plot({ f: [x => 4 * Math.exp(-x / 2.4) + .3 + .22 * Math.sin(9 * x) * Math.exp(-x / 6)], x: [0, 9], y: [0, 5], xl: 'steps', yl: 'loss' })),
+      learn('SGD', 'Gradient descent using small random batches.', '**S**tochastic just means random. The path wobbles like a tired hiker, but it still goes down, and much sooner.', scene('bowl', { opt: ['gd', 'sgd'], lr: .09, names: ['all the data', 'random batches'] })),
       gen('steps'),
       learn('Epoch', 'One full pass through all the training data.', 'When every example has been seen once, that’s one **epoch**. Models often train for many.', fx('steps = @frac{examples}{batch@sp size}')),
       gen('steps'),
@@ -155,9 +155,9 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
   ]),
   unit('Roll like a pro', 'Momentum, limits and smarter routes.', [
     L('Momentum', 'Let the ball keep its speed', [
-      learn('Zigzag problem', 'In a narrow valley, plain steps bounce between the walls.', 'Steep walls, gentle floor. The slope mostly points at the **other wall**, so you zigzag instead of moving forwards.', mats([[1, 0], [0, 28]])),
+      learn('Zigzag problem', 'In a narrow valley, plain steps bounce between the walls.', 'Steep walls, gentle floor. The slope mostly points at the **other wall**, so you zigzag instead of moving forwards.', scene('bowl', { opt: ['gd'], lr: .2 })),
       mc('Why does plain gradient descent zigzag in a narrow valley?', ['The steepest way points at the wall', 'The step count is odd', 'The valley is too flat'], 'Steepest downhill isn’t the same as “towards the minimum”.'),
-      learn('Momentum', 'Keep part of the last step’s speed, so you roll smoothly.', 'A heavy ball doesn’t change direction for every bump. It **remembers** where it was going.', fx('v @to @betav + g ,  w @to w − @etav')),
+      learn('Momentum', 'Keep part of the last step’s speed, so you roll smoothly.', 'A heavy ball doesn’t change direction for every bump. It **remembers** where it was going.', scene('bowl', { opt: ['gd', 'momentum'], names: ['plain', 'with momentum'], fx: 'v → @betav + g ,  w → w − @etav' })),
       num('β = 0.9, old speed 10, new gradient 1. What is the new speed?', 10, '0.9 × 10 + 1 = 10.'),
       lab('race', 'Three optimisers, one narrow valley. Watch the race, then pick who ended **closest to the middle**.', { ans: 'Momentum' }, 'The zigzags cancel out, and the forward pushes add up.'),
       sort('What happens to each part of the motion?', { 'Cancels out': ['Left, right, left, right', 'Bouncing off the walls'], 'Builds up': ['Forward, forward, forward', 'The gentle valley floor'] }, 'That’s the whole trick.'),

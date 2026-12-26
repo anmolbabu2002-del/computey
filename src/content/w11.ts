@@ -1,4 +1,4 @@
-import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix } from './dsl';
+import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -21,7 +21,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Pixel', tf('Dividing pixel values by 255 puts them between 0 and 1.', true, 'Networks like small numbers. Nearly every image pipeline does this.')),
     ]),
     L('The sliding window', 'Convolution, by hand', [
-      learn('Convolution', 'Slide a small grid of weights over the image; multiply and add at each spot.', 'A tiny **magnifying glass** slides over the picture. At each place it asks: “Do I see my pattern here?”', emo('🔍', '➡️', '🖼️')),
+      learn('Convolution', 'Slide a small grid of weights over the image; multiply and add at each spot.', 'A tiny **magnifying glass** slides over the picture. At each place it asks: “Do I see my pattern here?”', scene('conv', { nums: true, g: [[0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1]], k: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] })),
       order('One convolution step', ['Place the window on the image', 'Multiply pixels by weights', 'Add everything up', 'Slide to the next spot'], 'Multiply, add, slide. Over and over.'),
       learn('Kernel', 'The small grid of weights that slides over the image.', 'Usually **3 × 3**. Nine numbers. They decide which pattern the kernel looks for.', heat(kv, undefined, undefined, true)),
       lab('conv', 'Compute one step: multiply each pixel by the weight below it, then add.', { img: EDGE, ker: kv, at: [1, 2], mode: 'conv', k: 3 }, 'Dark on the left, bright on the right: a strong signal. This kernel finds **vertical edges**!'),
@@ -45,9 +45,9 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
     ]),
     L('Padding and stride', 'Control the size', [
       say('The edge problem', 'A 3 × 3 kernel can’t be centred on a border pixel. So the output **shrinks** a little with each layer.', table(['in', 'kernel', 'out'], [['6 × 6', '3 × 3', '4 × 4'], ['5 × 5', '3 × 3', '3 × 3']])),
-      learn('Padding', 'A frame of zeros around the image so the size stays the same.', 'Put a **frame** around the picture. Now the kernel can reach the corners, and nothing shrinks.', pix([[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]])),
+      learn('Padding', 'A frame of zeros around the image so the size stays the same.', 'Put a **frame** around the picture. Now the kernel can reach the corners, and nothing shrinks.', scene('conv', { pad: true, g: [[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 1], [0, 0, 1, 1]], k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] })),
       mc('Which padding keeps the size with a 3 × 3 kernel?', ['1', '0', '3'], 'One extra pixel on each side makes up for it.'),
-      learn('Stride', 'How far the kernel jumps at each step.', 'Stride 1: every spot. Stride 2: **skip every other one**, so the output is half as wide and half as tall.', cmp(['Stride 1', ['Same size']], ['Stride 2', ['Half size', '4× fewer numbers']])),
+      learn('Stride', 'How far the kernel jumps at each step.', 'Stride 1: every spot. Stride 2: **skip every other one**, so the output is half as wide and half as tall.', scene('conv', { s: 2, k: [[1, 1], [1, 1]], g: [[1, 1, 0, 0, 1, 1], [1, 1, 0, 0, 1, 1], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [1, 0, 0, 1, 1, 0], [0, 1, 1, 0, 0, 1]] })),
       learn('Output size formula', '(input − kernel + 2 × padding) ÷ stride + 1', 'You’ll use this one all the time when building CNNs.', fx('@frac{n − k + 2p}{s} + 1')),
       gen('convsize'),
       gen('convsize'),
@@ -56,7 +56,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Stride', mc('You want to shrink a 64 × 64 map to 32 × 32. What can you do?', ['Use stride 2', 'Use padding 2', 'Use a 1 × 1 kernel'], 'Stride 2 halves each side.')),
     ]),
     L('Pooling', 'Zoom out, keep the best', [
-      learn('Max pooling', 'Keeps only the largest value in each small block.', 'In each 2 × 2 block, keep only the **strongest signal**. “Was there an ear around here? Yes!” The exact spot doesn’t matter.', mats([[1, 5, 2, 0], [3, 2, 1, 4], [0, 1, 7, 2], [2, 6, 3, 1]], '→', [[5, 4], [6, 7]])),
+      learn('Max pooling', 'Keeps only the largest value in each small block.', 'In each 2 × 2 block, keep only the **strongest signal**. “Was there an ear around here? Yes!” The exact spot doesn’t matter.', scene('conv', { mode: 'max', nums: true, s: 2, k: 2, g: [[1, 5, 2, 0], [3, 2, 1, 4], [0, 1, 7, 2], [2, 6, 3, 1]] })),
       gen('maxpool'),
       lab('conv', 'Do one max-pooling step on this block.', { img: [[2, 8, 1, 0], [4, 3, 5, 2], [0, 1, 9, 6], [7, 2, 3, 4]], at: [0, 0], mode: 'max', k: 2 }, 'Just the largest of the four.'),
       num('A 32 × 32 map goes through 2 × 2 max pooling. How wide is it now?', 16, 'Half in each direction.'),
@@ -191,7 +191,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
   unit('See further', 'Words meet pictures, time and space.', [
     L('CLIP', 'When pictures meet words', [
       learn('CLIP', 'A model that puts images and text into the same space.', '400 million photos with captions. Learn that **this photo** and **this sentence** belong together. Now pictures and words share one map!', emo('🖼️', '🗺️', '💬')),
-      lab('embed', 'CLIP puts photos and words on one map. Which **word** is nearest to the beach photo?', { words: [['📷 beach', 7.4, 7], ['sunny sea', 8, 7.6], ['office desk', 2, 2.4], ['snowy forest', 2.4, 8], ['traffic jam', 7.6, 1.6]], ans: 'sunny sea', from: '📷 beach' }, 'Close on the map means a similar meaning, even between a photo and a sentence.'),
+      lab('embed', 'CLIP puts photos and words on one map. Which **word** is nearest to the beach photo?', { words: [['📷 beach', 7.4, 5.4], ['sunny sea', 7.9, 7.3], ['office desk', 2, 2.4], ['snowy forest', 2.4, 8], ['traffic jam', 7.6, 1.6]], ans: 'sunny sea', from: '📷 beach' }, 'Close on the map means a similar meaning, even between a photo and a sentence.'),
       learn('Zero-shot classification', 'Classifying into categories never trained on, by describing them in words.', 'No training! Just write “a photo of a **zebra**”, “a photo of a **bus**”, and see which sentence is nearest.', bars([['a photo of a zebra', .93], ['a photo of a horse', .06], ['a photo of a bus', .01]], { max: 1 })),
       order('Zero-shot classify a photo', ['Write a sentence for each class', 'Turn the sentences into vectors', 'Turn the photo into a vector', 'Pick the nearest sentence'], 'New classes for free: just write another sentence.'),
       gen('norm'),

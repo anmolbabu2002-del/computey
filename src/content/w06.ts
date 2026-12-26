@@ -1,4 +1,4 @@
-import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, tree, vennV, graph } from './dsl';
+import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, tree, vennV, graph, scene } from './dsl';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -48,7 +48,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       lab('bayesgrid', '100 people. **5** are ill. The test catches 80% of them, but also flags 10% of the healthy. You test positive. How likely are you to be ill?', { base: 5, sens: .8, fpr: .1, tol: 8, nA: 'ill', nB: 'healthy', nT: 'tests positive' }, '4 true alarms and about 10 false ones. So 4 out of 14: under a third!'),
       num('10 ill people test positive and 90 healthy people test positive. You’re positive. What percent chance are you ill?', 10, '10 out of 100 positives are really ill: 10%.', { unit: '%' }),
       mc('What makes most positives false, even with a good test?', ['The thing is rare', 'The test is old', 'The prior is 100%'], 'A small error rate on a huge healthy crowd is still many people.'),
-      lab('bayesgrid', '**40** of 100 emails are spam. “Winner” appears in 75% of spam and 5% of normal mail. You see “winner”. How likely is spam?', { base: 40, sens: .75, fpr: .05, tol: 7, nA: 'spam', nB: 'normal', nT: 'says “winner”' }, '30 spam against 3 normal: about 91%. A common thing plus strong evidence means you can be confident.'),
+      lab('bayesgrid', '**40** of 100 emails are spam. “Winner” appears in 75% of spam and 5% of normal mail. You see “winner”. How likely is spam?', { base: 40, sens: .75, fpr: .05, tol: 7, who: 'emails', nA: 'spam', nB: 'normal', nT: 'says “winner”' }, '30 spam against 3 normal: about 91%. A common thing plus strong evidence means you can be confident.'),
       fill('Bayes’ rule updates a [[prior]] with evidence to give a [[posterior]].', ['matrix', 'gradient'], 'Before and after.'),
     ]),
   ]),
@@ -65,7 +65,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       tf('The expected value of a fair die is 3.5, which you can never actually roll.', true, 'It’s an average, not a prediction of one roll.'),
     ]),
     L('Spread', 'Same average, very different story', [
-      say('Two archers', 'Both hit the centre **on average**. One is always close. The other sprays arrows everywhere.\n\nThe average can’t tell them apart!', emo('🎯', '🏹')),
+      say('Two archers', 'Both hit the centre **on average**. One is always close. The other sprays arrows everywhere.\n\nThe average can’t tell them apart!', scene('darts', { b: [[0, .13, 'Always close'], [0, .5, 'All over']] })),
       learn('Variance', 'The average squared distance from the mean.', 'How far do values usually land from the middle? Square each distance, then average.', fx('Var = @frac{1}{n}@sum(x_{i} − @mu)^{2}')),
       gen('variance'),
       learn('Standard deviation', 'The square root of the variance, in the original units.', 'Variance of heights is in *square* centimetres. Weird! Take the root and you’re back to **centimetres**. It’s written σ.', fx('@sigma = @sqrt{Var}')),
@@ -139,13 +139,13 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       learn('Sampling bias', 'When the sample doesn’t look like the population.', 'Asking people at a gym how fit the country is? You’ll be **very** wrong, however many you ask.', emo('🏋️', '🏋️', '🏋️', '≠', '🌍')),
       mc('In WWII, returning planes had bullet holes in the wings. Where should you add armour?', ['Where there are no holes', 'On the wings', 'Nowhere'], 'Planes hit in the engine never came back! This is **survivorship bias**.'),
       multi('Which samples are biased?', ['A phone poll at noon on a workday', 'Reviews from people who bothered to write', 'Selfies as “all human faces”'], ['Names drawn at random from a full list'], 'Ask who is missing from your data.'),
-      learn('Law of large numbers', 'The more you sample, the closer the average gets to the truth.', 'Ten flips: maybe 70% heads. Ten thousand flips: **very** close to 50%.', plot({ f: [x => .5 + .3 * Math.sin(3 * x) / (1 + x), () => .5], x: [0, 14], y: [0, 1], xl: 'number of flips', yl: 'share of heads' })),
+      learn('Law of large numbers', 'The more you sample, the closer the average gets to the truth.', 'Ten flips: maybe 70% heads. Ten thousand flips: **very** close to 50%.', scene('lln')),
       tf('A huge biased sample beats a small random one.', false, 'A famous 1936 poll asked over 2 million people and got the US election badly wrong. More data doesn’t fix bias.'),
       mc('A shop has a 5.0 rating from 2 reviews. Another has 4.7 from 3,000. Which do you trust?', ['4.7 from 3,000', '5.0 from 2', 'Neither tells you anything'], 'Small samples swing wildly.'),
     ]),
     L('The central limit theorem', 'Why bells are everywhere', [
       say('A bit of magic', 'Roll one die: flat. Roll **six dice and average them**: suddenly, a bell!\n\nIt happens with almost anything you average.', emo('🎲', '🎲', '🎲', '→', '🔔')),
-      learn('Central limit theorem', 'Averages of many samples form a bell curve, whatever you started with.', 'One of the most beautiful facts in maths. Averages of many independent things become **normal**.'),
+      learn('Central limit theorem', 'Averages of many samples form a bell curve, whatever you started with.', 'One of the most beautiful facts in maths. Averages of many independent things become **normal**.', scene('clt', { n: 5 })),
       lab('sampler', 'Each roll averages **6 dice**. Collect at least 100 averages and watch the shape.', { kind: 'mean', k: 6, need: 100, noun: 'averages' }, 'Flat dice, bell-shaped averages. That’s the theorem in action.'),
       mc('Which will look like a bell?', ['The averages of 50 dice', 'Single die rolls', 'Single coin flips'], 'It’s about averages, not single values.'),
       learn('Standard error', 'How much an average would wobble if you repeated the study.', 'Bigger samples wobble less, but slowly: to halve the wobble you need **four times** the data.', fx('SE = @frac{@sigma}{@sqrt{n}}')),

@@ -1,4 +1,4 @@
-import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -19,7 +19,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
     ]),
     L('Squeeze and redraw', 'Autoencoders', [
       learn('Autoencoder', 'Squeezes data into a small code and rebuilds it.', 'Describe a face over the phone in **10 numbers**. A friend redraws it. To do this well, you must know what matters!', flow('Picture', 'Encoder', 'small code', 'Decoder', 'Picture')),
-      learn('Latent space', 'The space of small codes, where each point is a possible picture.', 'A secret **map of faces**. Walk to the right: smiles get bigger. Walk up: hair gets darker.', emo('😐', '→', '🙂', '→', '😄')),
+      learn('Latent space', 'The space of small codes, where each point is a possible picture.', 'A secret **map of faces**. Walk to the right: smiles get bigger. Walk up: hair gets darker.', scene('faces')),
       lab('latent', 'You’re inside the latent space! Move the sliders until your face matches the target.', { goal: [2, 1, 3] }, 'Three numbers, countless faces. Real models use a few hundred.'),
       mc('Why must the code be **small**?', ['Otherwise it could just copy the picture', 'Small is cheaper to print', 'Big codes are illegal'], 'Squeezing forces it to find what matters.'),
       learn('Reconstruction loss', 'How different the rebuilt picture is from the original.', 'No labels needed! The picture **is its own answer**. Compare pixel by pixel.', fx('loss = |x − @hat{x}|^{2}')),
@@ -38,7 +38,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       learn('Reparameterisation trick', 'Write a random sample as mean + spread × noise so slopes can flow.', 'You can’t take the slope of a dice roll. So move the dice **outside**: roll once, then stretch and shift the result.', fx('z = @mu + @sigma @dot @epsilon')),
       num('μ = 2, σ = 0.5 and the random noise ε = 2. What is z?', 3, '2 + 0.5 × 2 = 3.'),
       on('Reparameterisation trick', mc('Why is this trick needed?', ['Slopes can’t pass through a random draw', 'Random numbers are slow', 'It saves memory'], 'Now μ and σ get slopes, and the randomness is just an input.')),
-      learn('Latent interpolation', 'Walking in a straight line between two codes to morph one picture into another.', 'Start at you, end at your friend. In between: **faces that are a bit of both**.', emo('👩', '→', '🧑', '→', '👨')),
+      learn('Latent interpolation', 'Walking in a straight line between two codes to morph one picture into another.', 'Start at you, end at your friend. In between: **faces that are a bit of both**.', scene('faces', { rows: 1 })),
       on('Latent interpolation', num('Code A is [0, 4], code B is [2, 0]. What’s the first number of the point halfway?', 1, '(0 + 2) ÷ 2 = 1. (The second would be 2.)')),
       on('Variational autoencoder', mc('What’s the typical weakness of VAE pictures?', ['They look a bit blurry', 'They’re all black', 'They take a year'], 'It averages over possibilities, and averages are soft.')),
     ]),
@@ -87,7 +87,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
     M2.energy,
     L('Diffusion', 'From snow to picture', [
       say('Ink in water', 'A drop of ink spreads until the water is grey. **Now imagine playing the film backwards.** Grey water becomes a perfect drop of ink. That’s the idea!', emo('💧', '🌫️', '⏪', '✨')),
-      learn('Forward process', 'Adding a little noise again and again until only noise is left.', 'The easy direction. Take a photo, add a bit of snow, 1,000 times. **Nothing to learn here.**', flow('photo', 'some noise', 'more noise', 'pure noise')),
+      learn('Forward process', 'Adding a little noise again and again until only noise is left.', 'The easy direction. Take a photo, add a bit of snow, 1,000 times. **Nothing to learn here.**', scene('noise', { dir: 'add' })),
       lab('noise', 'Slide through time! Stop where the picture is **nearly gone** but not quite: between 60 and 75% noise.', { goal: (t: number) => { const n = Math.sin(t * Math.PI / 200) ** 2 * 100; return n >= 60 && n <= 75; }, goalText: 'Between 60% and 75% noise', t0: 0 }, 'The network will learn to undo each of these little steps.'),
       learn('Denoising network', 'A network that predicts the noise in a noisy picture.', 'Show it a snowy picture and ask: “**Which part is snow?**” Subtract its answer. The picture is a bit clearer.', flow('noisy picture', 'guess the noise', 'subtract')),
       on('Denoising network', mc('What does the network learn to predict?', ['The noise that was added', 'The label of the photo', 'The next word'], 'Then you subtract it. The loss is simply the squared error of the guessed noise!')),

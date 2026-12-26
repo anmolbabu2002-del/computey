@@ -12,7 +12,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       learn('Delayed reward', 'The reward comes long after the action that earned it.', 'You win a chess game after 60 moves. **Which move won it?** This is the hard part of reinforcement learning.', emo('♟️', '⏳', '⏳', '🏆')),
       on('Delayed reward', mc('What is the “credit assignment problem”?', ['Which past action deserves the reward?', 'Who pays for the computer?', 'How to count points?'], 'One win, sixty moves. Who gets the credit?')),
       learn('Episode', 'One complete run from start to finish.', 'One chess game. One maze run. Then **reset** and try again.', flow('start', 'step', 'step', 'goal', 'reset')),
-      lab('gridworld', 'Give each square an arrow that leads the robot to the star. Avoid the pit!', { g: { w: 4, h: 3, start: 8, goal: 3, walls: [5], pits: [6] } }, 'That set of arrows is called a **policy**. You’ve just written one by hand.'),
+      lab('gridworld', 'Give each square an arrow that leads the robot to the flag. Avoid the pit!', { g: { w: 4, h: 3, start: 8, goal: 3, walls: [5], pits: [6] } }, 'That set of arrows is called a **policy**. You’ve just written one by hand.'),
       on('Episode', tf('Unlike in supervised learning, nobody tells the agent the correct action.', true, 'It only learns how well things went.')),
       on('Agent and environment', mc('Which problem fits reinforcement learning?', ['A robot learning to walk', 'Sorting emails by known labels', 'Finding the average age'], 'Actions, feedback and consequences over time.')),
     ]),
