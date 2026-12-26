@@ -68,7 +68,7 @@ const toneOf = (picked: boolean, right: boolean, locked: boolean): Tone => (!loc
 
 function Choice({ step: s, seed, locked, report }: ExProps<'mc'>) {
   const th = useTheme(), opts = useMemo(() => shuffle(s.a.map((x, i) => ({ x, ok: i === 0 })), rngOf(seed)), [s, seed]), [sel, setSel] = useState(-1);
-  const grid = opts.length === 4 && opts.every(o => o.x.length <= 13), mono = s.v?.t === 'code' && opts.every(o => o.x.length < 34);
+  const grid = opts.length === 4 && opts.every(o => o.x.length <= 13), mono = s.v?.t === 'code' && opts.every(o => o.x.length < 34 && !/[a-z]{2,} [a-z]{2,} [a-z]{2,}/i.test(o.x));
   return (
     <View style={{ gap: 11, flexDirection: grid ? 'row' : 'column', flexWrap: grid ? 'wrap' : 'nowrap', marginTop: 'auto' }}>
       {opts.map((o, i) => { const tone = toneOf(sel === i, o.ok, locked); return (

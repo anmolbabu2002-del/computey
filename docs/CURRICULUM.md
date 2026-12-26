@@ -1,6 +1,6 @@
 # The full curriculum
 
-Everything Computey teaches, in order: **18 worlds, 81 units, 362 lessons, 1268 concepts, 2106 hand-written exercises** (139 of them hands-on labs), plus generated ones that change every time.
+Everything Computey teaches, in order: **18 worlds, 81 units, 372 lessons, 1305 concepts, 2167 hand-written exercises** (144 of them hands-on labs), plus generated ones that change every time.
 
 This file is generated from the app’s content. To update it, run `npm run curriculum`.
 
@@ -9,21 +9,21 @@ This file is generated from the app’s content. To update it, run `npm run curr
 | 1 | [Boot Up](#1-boot-up) | What machine learning really is | 12 | 25 |
 | 2 | [Number Sense](#2-number-sense) | All the school maths you need, made friendly | 18 | 42 |
 | 3 | [Code Camp](#3-code-camp) | Python, NumPy and Pandas from the first line | 24 | 67 |
-| 4 | [Vector Valley](#4-vector-valley) | The linear algebra inside every model | 20 | 58 |
-| 5 | [Slope Summit](#5-slope-summit) | Calculus and optimisation: how learning happens | 19 | 55 |
+| 4 | [Vector Valley](#4-vector-valley) | The linear algebra inside every model | 22 | 66 |
+| 5 | [Slope Summit](#5-slope-summit) | Calculus and optimisation: how learning happens | 20 | 59 |
 | 6 | [Chance Canyon](#6-chance-canyon) | Probability, statistics and information | 30 | 114 |
 | 7 | [Data Forge](#7-data-forge) | Turn messy reality into fuel for models | 18 | 62 |
 | 8 | [Classic Kingdom](#8-classic-kingdom) | Regression, classification and honest scores | 23 | 77 |
 | 9 | [Algorithm Forest](#9-algorithm-forest) | Neighbours, trees, clusters and more | 26 | 97 |
-| 10 | [Neuron City](#10-neuron-city) | Build neural networks from single neurons | 25 | 76 |
-| 11 | [Vision Bay](#11-vision-bay) | Teach computers to see | 20 | 73 |
+| 10 | [Neuron City](#10-neuron-city) | Build neural networks from single neurons | 26 | 79 |
+| 11 | [Vision Bay](#11-vision-bay) | Teach computers to see | 21 | 77 |
 | 12 | [Language Lagoon](#12-language-lagoon) | From counting words to transformers | 23 | 89 |
 | 13 | [LLM Lab](#13-llm-lab) | How chatbots are built, tuned and used | 22 | 93 |
 | 14 | [Dream Studio](#14-dream-studio) | Machines that create images, sound and more | 14 | 57 |
 | 15 | [Reward Ridge](#15-reward-ridge) | Learn by trying: reinforcement learning | 16 | 64 |
-| 16 | [Ship It Station](#16-ship-it-station) | Take models out of the notebook and into the world | 18 | 75 |
-| 17 | [Trust Tower](#17-trust-tower) | Fair, explainable, private and safe AI | 15 | 61 |
-| 18 | [The Frontier](#18-the-frontier) | Research topics, deep theory and your career | 19 | 83 |
+| 16 | [Ship It Station](#16-ship-it-station) | Take models out of the notebook and into the world | 19 | 78 |
+| 17 | [Trust Tower](#17-trust-tower) | Fair, explainable, private and safe AI | 16 | 65 |
+| 18 | [The Frontier](#18-the-frontier) | Research topics, deep theory and your career | 22 | 94 |
 
 ## 1 Boot Up
 
@@ -216,6 +216,8 @@ What a matrix really wants to do.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Eigenvectors | Arrows that refuse to turn | Eigenvector, Eigenvalue, Trace |
+| Jump a hundred steps | Diagonalisation and matrix powers | Diagonal matrix, Diagonalisation, Matrix power, Spectral theorem |
+| Numbers that turn | Complex numbers, gently | Imaginary unit, Complex number, Euler’s formula, Phase |
 | Directions of data | Find the way your data spreads | Covariance matrix, Principal direction, Positive semi-definite |
 | SVD | Take any matrix apart | SVD, Singular value, Low-rank approximation |
 | Take a matrix apart | Decompositions and stability | LU decomposition, QR decomposition, Cholesky decomposition, Condition number, Frobenius norm |
@@ -269,6 +271,7 @@ Momentum, limits and smarter routes.
 | Momentum | Let the ball keep its speed | Zigzag problem, Momentum |
 | Staying on the road | Constraints and numbers that explode | Constraint, Lagrange multiplier, Overflow, Log-sum-exp trick |
 | Smarter ways down | Quasi-Newton, duals and checks | Gradient check, L-BFGS, Coordinate descent, Duality, KKT conditions |
+| How far should I step? | Line search and trust regions | Line search, Backtracking, Armijo condition, Trust-region method |
 | Corners, limits and trade-offs | Subgradients, Lipschitz, Pareto | Subgradient, Proximal step, Lipschitz constant, Conjugate gradient, Simulated annealing, Pareto front |
 
 ## 6 Chance Canyon
@@ -598,6 +601,7 @@ PyTorch, for real.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | PyTorch tensors | NumPy with superpowers | PyTorch, Device, Dataset and DataLoader |
+| One line for any product | Einsum and named axes | Einsum, Batched product, Einops |
 | Your first network | Build it in 10 lines | nn.Module, CrossEntropyLoss expects logits |
 | Save, load, reuse | And the wider toolbox | Checkpoint, State dict, Pretrained model |
 | The framework family | TensorFlow, Keras, JAX and hubs | TensorFlow, Keras, JAX, Model hub |
@@ -659,6 +663,7 @@ Words meet pictures, time and space.
 | CLIP | When pictures meet words | CLIP, Zero-shot classification |
 | What did it look at? | Seeing inside a network | Saliency map, Grad-CAM, Shortcut learning, Distribution shift (vision) |
 | Video, 3D and beyond | Seeing in motion and depth | Optical flow, 3D convolution, Pose estimation, Depth estimation, NeRF and Gaussian splatting, OCR |
+| Clouds of points | LiDAR, voxels and PointNet | Point cloud, LiDAR, Voxel, PointNet |
 | Eyes before deep learning | Corners, geometry and two eyes | Keypoint, SIFT, Homography, Stereo vision, Object tracking |
 
 ## 12 Language Lagoon
@@ -926,6 +931,7 @@ Train across many machines.
 | Share the work | Data and model parallelism | Data parallelism, All-reduce, Model parallelism, Pipeline parallelism, Tensor parallelism |
 | Memory tricks | Fit the giant in | Gradient accumulation, Activation checkpointing, Sharded optimiser (ZeRO), Fault tolerance |
 | Squeeze out the last drop | Compilers and hardware tricks | Graph compiler, Operator fusion, Quantisation-aware training, Structured sparsity, Profiler |
+| Tune small, train big | µP: settings that scale | Hyperparameter transfer, µP, Coordinate check |
 | Design a whole system | Put it all together | ML system design, Back-of-envelope estimate, Total cost, Technical debt |
 
 ## 17 Trust Tower
@@ -974,6 +980,7 @@ Know your limits.
 | The alignment problem | Make it want what we want | AI alignment, Goodhart’s law, Outer and inner alignment, Scalable oversight, Corrigibility |
 | Watch clever models closely | Deception, evaluations, control | Deceptive alignment, Sandbagging, Dangerous capability evaluation, AI control, Privacy law |
 | Rules and records | Model cards, laws and energy | Model card, Datasheet, Risk-based regulation, Accountability, Carbon footprint |
+| Whose data is it? | Copyright, memory and consent | Copyright, Regurgitation, Data provenance, Opt-out |
 
 ## 18 The Frontier
 
@@ -992,6 +999,7 @@ Special tools for special problems.
 | Cause and effect | Causal inference | Intervention, Causal graph, Simpson’s paradox, Treatment effect, Natural experiment |
 | Compare without an experiment | Propensity, differences, instruments | Propensity score, Difference-in-differences, Instrumental variable, Regression discontinuity, Uplift modelling |
 | Games and regret | Nash, minimax and online learning | Nash equilibrium, Minimax, Online learning, Regret |
+| Deep learning on tables | Embeddings, TabPFN and honest odds | Tabular deep learning, Entity embedding, Feature tokeniser, Prior-fitted network |
 
 ### Learn with less
 
@@ -1009,10 +1017,12 @@ The theory of learning.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
+| Is it always true? | Counterexamples and proofs | Counterexample, Proof, Proof by induction, Proof by contradiction |
 | Can it be learned at all? | PAC and VC dimension | PAC learning, Shattering, VC dimension, Generalisation bound |
 | Deep learning puzzles | Double descent and grokking | Double descent, Grokking, Implicit regularisation, Neural tangent kernel, Lottery ticket hypothesis |
 | Deep ideas in one line | Transport, compression, capacity | Optimal transport, Minimum description length, Information bottleneck, Rademacher complexity |
 | Physics and more | Science with machine learning | Physics-informed network, Protein folding, Equivariance, Neural operator, Surrogate model |
+| Layers that melt | Neural ODEs | Differential equation, Euler’s method, Neural ODE |
 | Machines of tomorrow | Symbols, spikes, qubits and bodies | Neuro-symbolic AI, Spiking neural network, Quantum machine learning, Embodied AI, Vision-language-action model |
 
 ### Your turn

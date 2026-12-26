@@ -1,6 +1,7 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
+import * as M4 from './more4';
 
 export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topics, deep theory and your career', color: '#7C2D92', icon: 'atom', boss: 'The Unknown', seed: 18 }, [
   unit('Beyond the basics', 'Special tools for special problems.', [
@@ -57,6 +58,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
     ]),
     M3.quasi,
     M2.games,
+    M4.tables,
   ]),
   unit('Learn with less', 'Few labels, fast adaptation.', [
     L('Just a few examples', 'Few-shot and meta-learning', [
@@ -99,6 +101,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
     ]),
   ]),
   unit('Why does it work?', 'The theory of learning.', [
+    M4.proofs,
     L('Can it be learned at all?', 'PAC and VC dimension', [
       learn('PAC learning', 'Probably approximately correct: with enough data, a small error with high probability.', 'You can’t promise “perfect, always”. But: “**probably** (95%) **approximately** (at most 5% error) correct”.', fx('P(error @le @epsilon) @ge 1 − @delta')),
       on('PAC learning', match([['Probably', 'With high chance (1 − δ)'], ['Approximately', 'Error at most ε'], ['Correct', 'On new data']], 'Take the name apart')),
@@ -138,6 +141,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Surrogate model', tf('You should check the best designs from a surrogate with the real simulation.', true, 'It’s an approximation. Trust, but verify.')),
       match([['AlphaFold', 'Biology'], ['GraphCast', 'Weather'], ['AlphaGeometry', 'Mathematics'], ['GNoME', 'New materials']], 'Match AI and science'),
     ]),
+    M4.flowtime,
     M2.tomorrow,
   ]),
   unit('Your turn', 'Become the expert.', [

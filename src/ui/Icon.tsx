@@ -12,7 +12,7 @@ const S = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as c
 
 /** Every icon is drawn here so the app has no icon-font dependency. `c` main colour, `c2` detail colour. */
 export function Icon({ n, s = 24, c = '#22323B', c2 = '#FFFFFF' }: { n: IconName; s?: number; c?: string; c2?: string }) {
-  return <Svg width={s} height={s} viewBox="0 0 24 24">{draw(n, c, c2)}</Svg>;
+  return <Svg width={s} height={s} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>{draw(n, c, c2)}</Svg>;
 }
 
 function draw(n: IconName, c: string, w: string): React.ReactNode {

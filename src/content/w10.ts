@@ -1,6 +1,7 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
+import * as M4 from './more4';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
 export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural networks from single neurons', color: '#6236C6', icon: 'neuron', boss: 'The Vanisher', seed: 10 }, [
@@ -228,6 +229,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       on('PyTorch', tf('PyTorch tensors and NumPy arrays can be converted into each other.', true, '`torch.from_numpy(a)` and `t.numpy()`.')),
       on('Device', mc('Why put tensors on a GPU?', ['It multiplies in parallel', 'It has more disk space', 'It shows better colours'], 'Built for games, perfect for matrices.')),
     ]),
+    M4.einsum,
     L('Your first network', 'Build it in 10 lines', [
       learn('nn.Module', 'The PyTorch class every network is built from.', 'Two parts: **`__init__`** lists the layers, **`forward`** says how data flows through them.', py('class Net(nn.Module):\n  def __init__(self):\n    super().__init__()\n    self.a = nn.Linear(784, 128)\n    self.b = nn.Linear(128, 10)\n  def forward(self, x):\n    return self.b(relu(self.a(x)))')),
       code('Fill in the sizes. 784 pixels in, 10 digits out.', 'self.a = nn.Linear([[784]], 128)\nself.b = nn.Linear(128, [[10]])', ['28', '1', '256'], 'The 128 must match in the middle.'),

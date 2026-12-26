@@ -130,7 +130,7 @@ export function Player() {
 }
 function Refill({ onDone, onReview, onQuit }: { onDone: () => void; onReview: () => void; onQuit: () => void }) {
   const th = useTheme(), gems = useStore(s => s.gems), s = useStore.getState(), known = Object.keys(s.mem).length;
-  return <View style={{ alignSelf: 'stretch', gap: 9 }}><Btn label={`Refill for 30 gems (you have ${gems})`} icon="gem" color={th.blue} disabled={gems < 30} onPress={() => { if (s.buy(30, () => ({ hearts: MAX_HEARTS }))) onDone(); }} />{known > 2 && <Btn label="Do a memory workout: +2 hearts" icon="brain" color={th.violet} onPress={onReview} />}<Btn ghost label="Turn off hearts and keep going" onPress={() => { s.setting({ hearts: false }); onDone(); }} /><Pressable accessibilityRole="button" onPress={onQuit} style={{ minHeight: 42, alignItems: 'center', justifyContent: 'center' }}><T w="h" s={15} c={th.sub}>Stop for now</T></Pressable></View>;
+  return <View style={{ alignSelf: 'stretch', gap: 9 }}><Btn label={`Refill for 30 gems (you have ${gems})`} icon="gem" color={th.blue} disabled={gems < 30} onPress={() => { if (s.buy(30, () => ({ hearts: MAX_HEARTS }))) onDone(); }} />{known > 2 && <Btn label="Memory workout: +2 hearts" icon="brain" color={th.violet} onPress={onReview} />}<Btn ghost label="Turn off hearts and keep going" onPress={() => { s.setting({ hearts: false }); onDone(); }} /><Pressable accessibilityRole="button" onPress={onQuit} style={{ minHeight: 42, alignItems: 'center', justifyContent: 'center' }}><T w="h" s={15} c={th.sub}>Stop for now</T></Pressable></View>;
 }
 function ComboFlash({ s, onDone }: { s: string; onDone: () => void }) {
   const a = useRef(new Animated.Value(0)).current;

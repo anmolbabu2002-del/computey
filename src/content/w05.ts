@@ -1,6 +1,7 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, scene } from './dsl';
 import * as M3 from './more3';
 import * as M1 from './more1';
+import * as M4 from './more4';
 
 const bowl = (x: number) => x * x;
 export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and optimisation: how learning happens', color: '#FF7F1F', icon: 'slope', boss: 'Sir Descent-a-Lot', seed: 5 }, [
@@ -176,6 +177,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       tf('Adding log-probabilities is safer than multiplying probabilities.', true, '0.1 multiplied 400 times becomes exactly 0 in a computer. Adding logs works fine.'),
     ]),
     M1.smarter,
+    M4.stepsize,
     M3.corners,
   ]),
 ]);

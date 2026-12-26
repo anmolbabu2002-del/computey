@@ -1,6 +1,7 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
+import * as M4 from './more4';
 
 export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models out of the notebook and into the world', color: '#3B6EA8', icon: 'rocket', boss: 'The Outage', seed: 16 }, [
   unit('Before the first line of code', 'Choose the right problem.', [
@@ -171,6 +172,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Gradient accumulation', bug('The training is wrong. Which line should not run on every batch?', 'for x, y in dl:\n  f(model(x), y).backward()\n  opt.zero_grad()\n  if ready: opt.step()', 3, '`zero_grad()` wipes the slopes before they add up. Move it after `step()`.')),
     ]),
     M2.compilers,
+    M4.tunesmall,
     L('Design a whole system', 'Put it all together', [
       say('The big interview question', '“Design YouTube’s recommendations.” No panic! There’s a **map** for this.', emo('🗺️', '🧭', '🏗️')),
       learn('ML system design', 'Planning everything: goal, data, model, serving, monitoring.', 'The model is a small box in the middle. **Around it is 90% of the work.**', stack(['Monitoring', 'Serving', 'Model (small!)', 'Features', 'Data', 'Goal'])),

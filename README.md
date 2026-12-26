@@ -9,9 +9,9 @@ A playful mobile app that starts with “what is a program?” and ends with tra
 
 ## What’s inside
 
-- **18 worlds, 81 units, 362 lessons, 1,268 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
-- **2,106 hand-written exercises**, plus generators that make new numbers every time. No template: each lesson is built around its own topic.
-- **139 hands-on labs of 59 different kinds.** Fit a line, roll down a loss valley, run k-means and backprop by hand, slide a convolution kernel, tune a decision threshold, train a robot.
+- **18 worlds, 81 units, 372 lessons, 1,305 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
+- **2,167 hand-written exercises**, plus generators that make new numbers every time. No template: each lesson is built around its own topic.
+- **144 hands-on labs of 59 different kinds.** Fit a line, roll down a loss valley, run k-means and backprop by hand, slide a convolution kernel, tune a decision threshold, train a robot.
 - **Animated pictures** drawn for the idea they explain, in light and dark mode.
 - **Playgrounds** with real algorithms running on your phone: a neural net builder, a digit reader (97% accurate, trained on real handwriting), Q-learning, a tiny language model and more.
 - **Become employable:** 14 portfolio projects, 30 key papers with reading guides, 40 interview questions and a formula vault.

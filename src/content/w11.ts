@@ -1,6 +1,7 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix, scene } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
+import * as M4 from './more4';
 
 const V = [[0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0]];
 const EDGE = [[0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1]];
@@ -229,6 +230,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       learn('OCR', 'Reading text in images.', '**Optical character recognition**: receipts, street signs, old letters. Find the text, then read it.', flow('Photo', 'Find text', 'Read it')),
       on('OCR', mc('You want an app that reads receipts. Which steps?', ['Find text regions, then read them', 'Classify the whole photo', 'Cluster the pixels'], 'Detection first, then recognition.')),
     ]),
+    M4.points,
     M2.oldvision,
   ]),
 ]);

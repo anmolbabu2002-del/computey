@@ -14,7 +14,7 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 
 | Path | What |
 |---|---|
-| `src/content/w01.ts` … `w18.ts`, `more1.ts` … `more3.ts` | The curriculum, one file per world plus lessons merged in later |
+| `src/content/w01.ts` … `w18.ts`, `more1.ts` … `more4.ts` | The curriculum, one file per world plus lessons merged in later |
 | `src/content/dsl.ts` | The little language lessons are written in (`learn`, `mc`, `num`, `lab`, …) |
 | `src/content/gens.ts` | Question generators: fresh numbers every time |
 | `src/engine/memory.ts` | The spaced-repetition model (FSRS) |

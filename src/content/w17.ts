@@ -1,6 +1,7 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
 import * as M3 from './more3';
 import * as M2 from './more2';
+import * as M4 from './more4';
 
 export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable, private and safe AI', color: '#0F766E', icon: 'scale', boss: 'The Black Box', seed: 17 }, [
   unit('Fair play', 'When models treat people differently.', [
@@ -168,5 +169,6 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Carbon footprint', multi('How do you reduce it?', ['Reuse a pretrained model', 'Use clean electricity', 'Choose the smallest model that works'], ['Train everything from scratch'], 'Often also cheaper and faster.')),
       on('Accountability', order('Release responsibly', ['Define who could be harmed', 'Test for each group', 'Write down the limits', 'Give people a way to object', 'Keep watching'], 'Being good at ML includes being good **to people**.')),
     ]),
+    M4.whose,
   ]),
 ]);

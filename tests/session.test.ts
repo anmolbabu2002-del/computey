@@ -99,7 +99,7 @@ test('the path opens step by step, and the gates hold', () => {
  * A simulated learner forgets exactly as the forgetting curve says and studies three lessons a day.
  */
 test('simulation: a full run through all lessons ends with strong memory of everything', () => {
-  const r = rngOf(2026), mem: Record<string, Mem> = {}, asked: number[] = []; let now = T0, li = 0, sinceQuiz = 0, day = 0, right = 0, total = 0, noReview = 0;
+  const r = rngOf(2026), mem: Record<string, Mem> = {}, asked: number[] = []; const morning: number[] = [], before: number[] = []; let now = T0, li = 0, sinceQuiz = 0, day = 0, right = 0, total = 0, noReview = 0;
   const born: Record<string, number> = {};
   const answer = (items: Item[]) => {
     const by: Record<string, boolean[]> = {}; asked[day] = (asked[day] ?? 0) + items.filter(i => i.step.k !== 'learn').length;
@@ -107,8 +107,10 @@ test('simulation: a full run through all lessons ends with strong memory of ever
     for (const c in by) { const bad = by[c].filter(x => !x).length, g = bad === 0 ? 3 : bad / by[c].length <= .34 ? 2 : 1; mem[c] = mem[c] ? review(mem[c], g, now) : firstMemory(g, now); born[c] ??= now; }
   };
   while (li < LESSONS.length && day < 400) {
+    morning.push(rusty(mem, now).length);
     for (let k = 0; k < 3 && li < LESSONS.length; k++) {
       for (let guard = 0; guard < 12; guard++) { const g = gateFor({ done: {}, bosses: {}, exams: {}, skipped: {}, mem, sinceQuiz }, now); if (!g) break; answer(g === 'rust' ? buildReview(snap(mem), 14, now, now) : buildQuiz(snap(mem), now, now)); if (g === 'quiz') sinceQuiz = 0; now += 6 * 60000; }
+      before.push(rusty(mem, now).length);
       const l = LESSONS[li++]; answer(buildLesson(l, snap(mem), now, now)); l.concepts.forEach(c => { mem[c] ??= firstMemory(3, now); born[c] ??= now; }); sinceQuiz++; now += 6 * 60000;
       const u = UNITS.find(x => x.lessons.at(-1) === l); if (u) { answer(buildBoss(u, snap(mem), now, now)); now += 6 * 60000; }
     }
@@ -119,5 +121,6 @@ test('simulation: a full run through all lessons ends with strong memory of ever
   console.log(`# ${day} days, ${ids.length} ideas: ${(avg * 100).toFixed(1)}% remembered (${(noReview * 100).toFixed(1)}% without reviews), ${rusty(mem, now).length} rusty, ${(asked.reduce((a, b) => a + b, 0) / day).toFixed(0)} questions a day, ${(right / total * 100).toFixed(0)}% of old ideas answered correctly`);
   assert.equal(ids.length, CONCEPTS.length);
   assert.ok(avg > .85, `average recall ${avg}`);
-  assert.ok(rusty(mem, now).length <= RUST_LIMIT + 14);
+  assert.ok(Math.max(...before) < RUST_LIMIT, 'no new lesson ever starts on top of too many faded ideas');
+  assert.ok(Math.max(...morning) < ids.length * .03, 'even on the worst morning, fewer than 3% of all ideas have faded');
 });

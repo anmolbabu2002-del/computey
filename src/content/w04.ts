@@ -1,5 +1,6 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, net, stack, emo, scene } from './dsl';
 import * as M1 from './more1';
+import * as M4 from './more4';
 
 export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear algebra inside every model', color: '#8656F0', icon: 'matrix', boss: 'Count Matrix', seed: 4 }, [
   unit('Arrows', 'Lists of numbers that point somewhere.', [
@@ -183,6 +184,8 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       learn('Trace', 'The sum of a square matrix’s diagonal, equal to the sum of its eigenvalues.', 'Add up the diagonal. Surprise: that’s also the **sum of all eigenvalues**.', mats([[2, 1], [1, 2]])),
       gen('trace'),
     ]),
+    M4.diagonal,
+    M4.turning,
     L('Directions of data', 'Find the way your data spreads', [
       learn('Covariance matrix', 'A table of how every pair of features moves together.', 'Which features rise together? The **covariance matrix** holds every pair at once. The diagonal holds each one’s own spread.', heat([[4, 3], [3, 5]], ['height', 'weight'], ['height', 'weight'])),
       mc('The height–weight entry is large and positive. What does it mean?', ['Taller people tend to weigh more', 'Everyone is tall', 'Height causes weight'], 'They move together. It doesn’t say why.'),
