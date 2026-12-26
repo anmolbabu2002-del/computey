@@ -42,12 +42,14 @@ export const Back = ({ W, H, children }: { W: number; H: number; children: React
 
 /** Tells the host how tall the headline is, so messages always land right below it. */
 export const SayBox = React.createContext<(bottom: number) => void>(() => {});
-/** One short line, spoken word by word. **Bold** words glow. */
+/** Keeps short sums like 2 × 3 = 6 on one line. */
+const glue = (s: string) => { const f = (t: string) => t.replace(/(^|[\s(*])(\S{1,4}) ([−×=+·⊙]) (?=\S{1,4}(\s|[.,?!*)]|$))/g, '$1$2\u00a0$3\u00a0'); return f(f(s)); };
+/** One short line, spoken word by word. **Bold** words glow, `code` is typed in the code font. */
 export function Say({ s, c = '#fff', hi = '#FFD84A', size: want = 22, top = 2 }: { s: string; c?: string; hi?: string; size?: number; top?: number }) {
   const size = useWindowDimensions().width < 350 ? Math.min(want, 19) : want;
-  const ws = useMemo(() => { let b = false; return s.split(/(\*\*|\s+)/).filter(x => x).flatMap(x => { if (x === '**') { b = !b; return []; } return [{ x: /^\s+$/.test(x) ? ' ' : x, b }]; }); }, [s]), [n, setN] = useState(0), tell = React.useContext(SayBox);
+  const ws = useMemo(() => { let b = false, m = false; return glue(s).split(/(\*\*|`|[ \n]+)/).filter(x => x).flatMap(x => { if (x === '`') { m = !m; return []; } if (x === '**' && !m) { b = !b; return []; } return [{ x: /^[ \n]+$/.test(x) ? ' ' : x, b, m }]; }); }, [s]), [n, setN] = useState(0), tell = React.useContext(SayBox);
   useEffect(() => { setN(0); const i = setInterval(() => setN(k => { if (k >= ws.length) clearInterval(i); return k + 2; }), 48); return () => clearInterval(i); }, [ws]);
-  return <View pointerEvents="none" accessibilityLiveRegion="polite" onLayout={e => tell(top + e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 18, right: 18, top, minHeight: 60, alignItems: 'center', justifyContent: 'center', zIndex: 20 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: F.h, fontSize: size, lineHeight: size * 1.27, textAlign: 'center', color: c }}>{ws.map((w, i) => <Text key={i} style={{ color: i > n ? 'transparent' : w.b ? hi : c }}>{glyphs(w.x, size)}</Text>)}</Text></View>;
+  return <View pointerEvents="none" accessibilityLiveRegion="polite" onLayout={e => tell(top + e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 18, right: 18, top, minHeight: 60, alignItems: 'center', justifyContent: 'center', zIndex: 20 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: F.h, fontSize: size, lineHeight: size * 1.27, textAlign: 'center', color: c }}>{ws.map((w, i) => <Text key={i} style={{ color: i > n ? 'transparent' : w.b || w.m ? hi : c, ...(w.m ? { fontFamily: F.mb, fontSize: size * .86 } : null) }}>{w.m ? w.x : glyphs(w.x, size)}</Text>)}</Text></View>;
 }
 export const Go = ({ s, on, c = '#12A862', ink, dis, icon, id = 'go' }: { s: string; on: () => void; c?: string; ink?: string; dis?: boolean; icon?: IconName; id?: string }) => <View style={{ position: 'absolute', left: 20, right: 20, bottom: 16, zIndex: 30 }}><Pop from="up"><Btn testID={id} label={s} color={c} ink={ink} disabled={dis} icon={icon} onPress={on} /></Pop></View>;
 

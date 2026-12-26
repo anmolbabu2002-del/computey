@@ -54,6 +54,28 @@ import { Wizard } from './w03/wizard';
 import { Cafe4 } from './w03/cafe';
 import { Workshop } from './w03/workshop';
 import { Bath } from './w03/bath';
+import { Archer } from './w04/archer';
+import { Sail } from './w04/sail';
+import { Taxi } from './w04/taxi';
+import { Penguin } from './w04/penguin';
+import { Disco } from './w04/disco';
+import { Vampire } from './w04/vampire';
+import { Choco } from './w04/choco';
+import { Smoothie } from './w04/smoothie';
+import { Factory } from './w04/factory';
+import { Mirrors } from './w04/mirror';
+import { Ice } from './w04/ice';
+import { Vault } from './w04/vault';
+import { Sheep } from './w04/sheep';
+import { Rover } from './w04/rover';
+import { Hole } from './w04/hole';
+import { Springs } from './w04/springs';
+import { Compass } from './w04/compass';
+import { Roo } from './w04/roo';
+import { Skater } from './w04/skater';
+import { Wings } from './w04/wings';
+import { Burger } from './w04/burger';
+import { Garage } from './w04/garage';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -110,4 +132,26 @@ export const PLAY: Record<string, PlayDef> = {
   'code/stacks-queues-and-trees': { bg: '#FFE7BF', dark: false, bar: '#D9472B', art: ['🥞', 'Pancake stack'], el: Cafe4 },
   'code/the-coder-s-toolbox': { bg: '#E8CFA0', dark: false, bar: '#F28C28', art: ['🧰', 'Toolbox'], el: Workshop },
   'code/clean-code-tests-debugging': { bg: '#C9EDF2', dark: false, bar: '#0E7D94', art: ['🧼', 'Squeaky clean'], el: Bath },
+  'linalg/what-is-a-vector': { bg: '#1F4D36', dark: true, bar: '#FFD84A', art: ['🏹', 'Arrow maker'], el: Archer },
+  'linalg/add-subtract-stretch': { bg: '#1B7FAE', dark: true, bar: '#FFD84A', art: ['⛵', 'Wind rider'], el: Sail },
+  'linalg/how-long-is-an-arrow': { bg: '#E3ECCB', dark: false, bar: '#C2272D', art: ['📏', 'Ruler royal'], el: Taxi },
+  'linalg/the-dot-product': { bg: '#D5DCFF', dark: false, bar: '#C2185B', art: ['🤝', 'Dot handshake'], el: Penguin },
+  'linalg/cosine-similarity': { bg: '#1B0F3B', dark: true, bar: '#F0529C', art: ['🎵', 'Same tune'], el: Disco },
+  'linalg/shadows-and-right-angles': { bg: '#4A2250', dark: true, bar: '#FFB25A', art: ['🌇', 'Long shadow'], el: Vampire },
+  'linalg/matrices': { bg: '#F6DFC2', dark: false, bar: '#7A3E1D', art: ['🍫', 'Chocolate grid'], el: Choco },
+  'linalg/matrix-times-vector': { bg: '#CDF2D6', dark: false, bar: '#C2274E', art: ['🥤', 'Smoothie mixer'], el: Smoothie },
+  'linalg/matrix-multiplication': { bg: '#2A3541', dark: true, bar: '#FFC233', art: ['🏭', 'Double factory'], el: Factory },
+  'linalg/matrices-move-space': { bg: '#FBE6B0', dark: false, bar: '#6A2C91', art: ['🪁', 'Shape shifter'], el: Mirrors },
+  'linalg/tensors': { bg: '#123A5C', dark: true, bar: '#7FE0FF', art: ['🧊', 'Cube stack'], el: Ice },
+  'linalg/systems-and-inverses': { bg: '#33263B', dark: true, bar: '#FFCB47', art: ['🔐', 'Undo key'], el: Vault },
+  'linalg/determinants': { bg: '#CDEBFA', dark: false, bar: '#3F8A2A', art: ['📐', 'Area keeper'], el: Sheep },
+  'linalg/span-basis-and-rank': { bg: '#A8472E', dark: true, bar: '#FFE08A', art: ['🛤️', 'Two rails'], el: Rover },
+  'linalg/lost-directions-new-axes': { bg: '#0C0620', dark: true, bar: '#B48CFF', art: ['🕳️', 'Black hole'], el: Hole },
+  'linalg/least-squares': { bg: '#1D4E6B', dark: true, bar: '#FFD84A', art: ['🎯', 'Closest shot'], el: Springs },
+  'linalg/eigenvectors': { bg: '#DCEBF5', dark: false, bar: '#C2272D', art: ['🧭', 'True north'], el: Compass },
+  'linalg/jump-a-hundred-steps': { bg: '#FFE0A8', dark: false, bar: '#B8330F', art: ['🦘', 'Hundred hops'], el: Roo },
+  'linalg/numbers-that-turn': { bg: '#CFEBF8', dark: false, bar: '#C2185B', art: ['🌀', 'Spinner'], el: Skater },
+  'linalg/directions-of-data': { bg: '#D4F0E4', dark: false, bar: '#C2185B', art: ['🦋', 'Data wings'], el: Wings },
+  'linalg/svd': { bg: '#FFEBD2', dark: false, bar: '#B8330F', art: ['🍔', 'Matrix burger'], el: Burger },
+  'linalg/take-a-matrix-apart': { bg: '#D3DBE1', dark: false, bar: '#C2272D', art: ['🔧', 'Taken apart'], el: Garage },
 };
