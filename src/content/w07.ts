@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality into fuel for models', color: '#D99700', icon: 'forge', boss: 'The Mess', seed: 7 }, [
@@ -84,6 +85,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       learn('Target encoding', 'Replace a category with the average target for that category.', 'Replace “Paris” with **the average price in Paris**. Powerful, but it can leak the answer. Compute it inside cross-validation.', table(['city', 'avg price'], [['Paris', 610], ['Lyon', 340]])),
       mc('What’s the danger of target encoding?', ['It can leak the answer', 'It makes too many columns', 'It only works for numbers'], 'A city with a single house would reveal that house’s price exactly!'),
     ]),
+    M3.hashing,
     L('Feature engineering', 'The art of making clues', [
       learn('Feature engineering', 'Creating new, more helpful features from the ones you have.', 'Great features beat fancy models. Give the model a **better clue** and even a simple one shines.', flow('Raw data', 'Your idea', 'Better clue')),
       match([['Birth date', 'Age'], ['Price and area', 'Price per m²'], ['Timestamp', 'Is it a weekend?'], ['Two locations', 'Distance between them']], 'Turn raw data into a clue'),

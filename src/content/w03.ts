@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, tree, time, emo, big, mats, stack } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pandas from the first line', color: '#F0529C', icon: 'code', boss: 'The Bug Swarm', seed: 3 }, [
@@ -191,6 +192,8 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
       multi('What makes a chart honest?', ['Labelled axes', 'A clear title', 'Bars that start at zero'], ['A 3D effect', 'A hidden scale'], 'Help the reader, don’t trick them.'),
     ]),
     M1.files,
+  ]),
+  unit('Think fast', 'Speed, memory and clever algorithms.', [
     L('How fast is it?', 'Big-O without the fear', [
       learn('Big-O notation', 'How running time grows as the data grows.', 'Don’t count seconds. Ask: if the data gets **10× bigger**, how much slower is it?', table(['Name', '10× data'], [['O(1)', 'same time'], ['O(n)', '10× slower'], ['O(n²)', '100× slower']])),
       plotQ(),
@@ -203,6 +206,7 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
       num('A model has 1,000 million parameters at 4 bytes each. How many gigabytes is that? (1,000 million bytes = 1 GB)', 4, '1,000 million × 4 = 4,000 million bytes = 4 GB.', { unit: 'GB' }),
     ]),
     M1.algos,
+    M3.structures,
     L('The coder’s toolbox', 'Notebook, terminal, Git', [
       learn('Notebook', 'A document that mixes code, results and notes.', '**Jupyter** and **Google Colab** run code in small cells, with the result right below. Great for exploring.', flow('Write a cell', 'Run it', 'See the result')),
       tf('Running notebook cells out of order can give confusing results.', true, 'Old variables hang around. Use “Restart and run all” before trusting a notebook.'),

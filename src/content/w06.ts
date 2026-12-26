@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, tree, vennV, graph } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 const N = (m: number, s: number) => (x: number) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * 2.5066);
@@ -102,6 +103,9 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('For incomes, which “average” describes a typical person better?', ['The median', 'The mean', 'The maximum'], 'One billionaire drags the mean up. The median doesn’t care.'),
     ]),
     M1.shapes,
+    M3.tails,
+  ]),
+  unit('Things in pairs', 'What rises and falls together, and what comes out of it.', [
     L('Moving together', 'Correlation, and its favourite trap', [
       learn('Covariance', 'Positive when two things rise together, negative when they oppose.', 'Hot days, more ice cream: **positive**. More rain, fewer picnics: **negative**.', cmp(['Positive', ['Temperature', 'Ice cream sales']], ['Negative', ['Rain', 'Picnics']])),
       mc('As study time rises, mistakes fall. What is the covariance?', ['Negative', 'Positive', 'Zero'], 'One up, one down.'),
@@ -114,6 +118,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('Kids with bigger feet read better. What’s the confounder?', ['Age', 'Shoe brand', 'Eye colour'], 'Older kids have bigger feet *and* read better.'),
       tf('Correlation 0 means two things are completely unrelated.', false, 'r only sees straight lines. A perfect U-shape can have r = 0.', plot({ f: [x => x * x], x: [-3, 3], y: [0, 9] })),
     ]),
+    M3.correlations,
   ]),
   unit('Learning from samples', 'Know a lot from a little.', [
     L('Middle ground', 'Mean, median and friends', [
@@ -148,6 +153,8 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       num('You have 500 samples and want half the error. How many do you need in total?', 2000, 'Four times as many: 4 × 500.'),
       tf('Doubling your data halves the error.', false, 'It shrinks by √2, so to about 71%. Accuracy gets expensive!'),
     ]),
+  ]),
+  unit('Prove it', 'Is it real, or was it luck?', [
     L('How sure are you?', 'Confidence intervals and the bootstrap', [
       learn('Confidence interval', 'A range that shows how uncertain an estimate is.', '“Accuracy is 87%” hides something. “**87%, give or take 3**” is honest.', fx('estimate @pm 1.96 @times SE')),
       num('The estimate is 50 and the standard error is 2. What’s the top of the 95% interval? (use ±2 SE)', 54, '50 + 2 × 2 = 54.'),
@@ -181,6 +188,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('A video app maximises minutes watched. Which guardrail makes sense?', ['User complaints', 'The number of servers', 'Button colour'], 'People can be glued to a screen and unhappy.'),
       order('Run a trustworthy A/B test', ['Pick one main metric', 'Work out how many users', 'Split at random', 'Wait until the end', 'Check guardrails and decide'], 'Boring and careful wins.'),
     ]),
+    M3.abpro,
   ]),
   unit('Guessing and surprise', 'Where statistics becomes machine learning.', [
     L('Maximum likelihood', 'The idea behind almost every loss', [
@@ -194,6 +202,9 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('Which gives the more sensible answer after seeing only 2 flips?', ['MAP, because it uses a prior', 'Maximum likelihood', 'Both are equally good'], 'With little data, prior knowledge helps. With lots of data, the two agree.'),
       tf('A prior that says “weights are probably small” leads to regularisation.', true, 'A bell-shaped prior on the weights gives exactly the L2 penalty. Everything connects!'),
     ]),
+    M3.fisher,
+  ]),
+  unit('Measure surprise', 'Bits, codes and clever dice.', [
     L('Entropy', 'Measure surprise', [
       learn('Information', 'Rare events carry more: minus log of the probability.', '“The sun rose.” Yawn. “It snowed in the Sahara.” **Whoa!** Rare news carries more information.', fx('info = −log_{2} P')),
       num('How many bits of information does one fair coin flip give? (−log₂ 0.5)', 1, 'One yes/no question: 1 bit.'),
@@ -216,6 +227,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       num('Cross-entropy is 1.9 and the entropy of the truth is 1.5. What is the KL divergence?', .4, '1.9 − 1.5 = 0.4.'),
       fill('Minimising cross-entropy is the same as maximising the [[likelihood]] of the [[true]] labels.', ['entropy', 'random'], 'Two names, one idea.'),
     ]),
+    M3.divergences,
     L('Shared information', 'And why sampling beats algebra', [
       learn('Mutual information', 'How much knowing one thing tells you about another.', 'Seeing clouds tells you something about rain. Seeing a red car doesn’t. **Mutual information** measures it, even for curved relationships.', fx('I(X;Y) = H(X) − H(X|Y)')),
       num('Your uncertainty about rain is 1 bit. After seeing the sky it’s 0.3 bits. How much did you learn?', .7, '1 − 0.3 = 0.7 bits.'),
@@ -229,6 +241,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       tf('A very simple text generator can be a Markov chain over words.', true, 'It picks the next word from the current one. You’ll build one soon!'),
     ]),
     M1.dice,
+    M3.walks,
     M1.bounds,
   ]),
 ]);

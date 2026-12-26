@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models out of the notebook and into the world', color: '#3B6EA8', icon: 'rocket', boss: 'The Outage', seed: 16 }, [
@@ -52,6 +53,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('API', mc('Your phone app uses a model on a server. What does it need?', ['An internet connection', 'A GPU in the phone', 'The training data'], 'No network, no answer. Unless the model lives on the phone!')),
       on('Online prediction', tf('Online prediction can use what the user did one second ago.', true, 'Fresh data is its superpower.')),
     ]),
+    M3.traffic,
     L('It works on my machine', 'Docker and CI/CD', [
       learn('Container', 'A package holding a program with everything it needs to run.', '“It works on my machine!” Fine, then **we ship your machine**. Docker packs code, libraries and settings in one box.', emo('📦', '🚢', '🌍')),
       code('A Dockerfile for a model', '[[FROM]] python:3.12-slim\nCOPY . /app\n[[RUN]] pip install -r /app/req.txt\nCMD ["python", "/app/serve.py"]', ['START', 'MAKE', 'GIT'], 'A recipe: base, copy, install, start.'),

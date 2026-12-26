@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 const V = [[0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 0, 0]];
@@ -185,6 +186,9 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Self-supervised learning', tf('Self-supervised learning is useful because labels are expensive.', true, 'There are billions of photos and only a few with good labels.')),
       on('Contrastive learning', mc('What are the “negatives” in contrastive learning?', ['Different images to push away', 'Dark photos', 'Wrong labels'], 'Without them everything could collapse into one point.')),
     ]),
+    M3.selfsup,
+  ]),
+  unit('See further', 'Words meet pictures, time and space.', [
     L('CLIP', 'When pictures meet words', [
       learn('CLIP', 'A model that puts images and text into the same space.', '400 million photos with captions. Learn that **this photo** and **this sentence** belong together. Now pictures and words share one map!', emo('🖼️', '🗺️', '💬')),
       lab('embed', 'CLIP puts photos and words on one map. Which **word** is nearest to the beach photo?', { words: [['📷 beach', 7.4, 7], ['sunny sea', 8, 7.6], ['office desk', 2, 2.4], ['snowy forest', 2.4, 8], ['traffic jam', 7.6, 1.6]], ans: 'sunny sea', from: '📷 beach' }, 'Close on the map means a similar meaning, even between a photo and a sentence.'),

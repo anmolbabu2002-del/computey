@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying: reinforcement learning', color: '#B7791F', icon: 'robot', boss: 'The Greedy One', seed: 15 }, [
@@ -133,6 +134,8 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Policy gradient', sort('Value-based or policy-based?', { 'Value-based': ['DQN', 'Picks the highest Q'], 'Policy-based': ['REINFORCE', 'Outputs action chances'] }, 'And the best of both? See the next lesson!')),
       on('Policy gradient', tf('Policy gradients can learn random strategies such as in rock, paper, scissors.', true, 'They output probabilities. A pure Q-learner always plays the same.')),
     ]),
+  ]),
+  unit('Masters of the game', 'From Go champions to real robots.', [
     L('Actor and critic', 'PPO and SAC', [
       learn('Actor–critic', 'The actor chooses actions, the critic judges them.', 'An **actor** on stage and a **critic** in the audience. The critic says: “better than I expected!” The actor adapts.', flow('Actor: act', 'World', 'Critic: judge', 'both learn')),
       match([['Actor', 'The policy'], ['Critic', 'The value function'], ['Advantage', 'Better than expected?']], 'Match the roles'),
@@ -159,6 +162,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('World model', tf('If the world model is wrong, the agent may learn tricks that fail in reality.', true, 'It exploits the mistakes in its dream.')),
       on('Monte Carlo tree search', mc('Which search balances trying new branches with following good ones?', ['Monte Carlo tree search', 'Alphabetical search', 'Random search'], 'Explore and exploit, this time inside the head.')),
     ]),
+    M3.agents2,
     L('Out in the real world', 'Imitation, safety and many agents', [
       learn('Imitation learning', 'Copying an expert’s behaviour from examples.', 'Don’t start with crashes. **Watch a good driver first**, then learn state → action like an ordinary classifier.', flow('expert demos', 'copy', 'policy')),
       on('Imitation learning', mc('A self-driving car has only seen perfect driving. It drifts to the edge. What happens?', ['It doesn’t know how to recover', 'It’s perfectly fine', 'It honks'], 'Small errors lead to places it never saw. The fix: collect expert corrections there too.')),

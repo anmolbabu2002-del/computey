@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 const bell = (m: number, s: number, a = 1) => (x: number) => a * Math.exp(-((x - m) ** 2) / (2 * s * s));
@@ -68,6 +69,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('StyleGAN', mc('Swap only the fine style between two faces. What changes?', ['Skin and hair colour', 'The pose', 'The person’s age group and head shape'], 'The coarse layers decide the shape.')),
       sort('GANs: strength or weakness?', { 'Strength': ['Sharp pictures', 'Very fast: one step'], 'Weakness': ['Unstable training', 'Mode collapse'] }, 'For years the best. Then came something calmer…'),
     ]),
+    M3.imgtrans,
   ]),
   unit('Out of the noise', 'How modern image generators work.', [
     L('One piece at a time', 'Autoregressive models and flows', [
@@ -95,6 +97,9 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('Noise schedule', mc('In the plot, how much of the picture is left at the end?', ['Nothing', 'Half', 'All of it'], 'Pure noise. That’s where generation starts.', plot({ f: [x => Math.cos(x * Math.PI / 20) ** 2], x: [0, 10], y: [0, 1.1], xl: 'time', yl: 'picture left' }))),
       on('Forward process', tf('The forward process of adding noise needs a neural network.', false, 'It’s just adding random numbers. Only the way back is learned.')),
     ]),
+    M3.sdes,
+  ]),
+  unit('Steer the dream', 'Words, edits, speed, and what’s real.', [
     L('Say what you want', 'Text to image', [
       learn('Text conditioning', 'Giving the denoiser your prompt so it knows what to reveal.', '“A cat in a space suit.” At each step the network asks the text: **what should be here?** By cross-attention!', flow('prompt', 'text vectors', 'cross-attention', 'denoiser')),
       learn('Classifier-free guidance', 'Compare with and without the prompt, then exaggerate the difference.', 'Ask twice: “what would you paint?” and “what would you paint **for this prompt**?”. Then push further in that direction.', fx('@epsilon = @epsilon_{0} + s(@epsilon_{text} − @epsilon_{0})')),

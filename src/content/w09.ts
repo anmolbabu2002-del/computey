@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, tree, graph } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 const step: [number, number][] = [[0, 1], [.5, 1.3], [1, .8], [1.5, 1.1], [2, 3], [2.5, 3.3], [3, 2.8], [3.5, 3.1], [4, 1.9], [4.5, 2.2], [5, 1.7], [5.5, 2.1], [6, 4], [6.5, 4.4], [7, 3.8], [7.5, 4.1]];
@@ -190,6 +191,8 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       mc('BIC: 940, 710, 725, 760 for 1 to 4 bells. How many do you choose?', ['2', '1', '4'], 'The lowest BIC.'),
       on('Gaussian mixture model', tf('A Gaussian mixture can generate new, believable points.', true, 'Pick a bell, then sample from it. Your first generative model!')),
     ]),
+  ]),
+  unit('Shrink, spot, unmix', 'Fewer dimensions, odd ones out, mixed signals.', [
     L('PCA in practice', 'Squeeze 100 columns into 2', [
       learn('Dimensionality reduction', 'Describing data with fewer numbers while losing little.', 'A shadow turns 3D into 2D. Choose the angle well and you still **recognise the object**.', emo('🐘', '🔦', '👤')),
       learn('PCA', 'Rotate to the directions of most spread, and keep the first few.', 'You found the long axis by hand in Vector Valley. PCA finds it, then the next best at a **right angle**, and so on.', plot({ pts: [[-2, -1.5], [-1.4, -.7], [-1, -.9], [-.3, -.1], [.2, .3], [.7, .3], [1.1, 1], [1.7, .9], [2.1, 1.7]], f: [x => .74 * x], x: [-3, 3], y: [-3, 3] })),
@@ -253,6 +256,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       on('ARIMA', tf('Boosted trees with lag features are a strong rival to ARIMA.', true, 'They’ve won large forecasting competitions, especially with many related series.')),
     ]),
     M1.hidden,
+    M3.forecast2,
     L('Recommenders', 'You might also like…', [
       learn('Recommender system', 'Predicts which items a person will like.', 'What to watch, buy, hear, read. Recommenders quietly choose **much of what you see**.', emo('🎬', '🎧', '🛒', '❤️')),
       learn('Collaborative filtering', 'People who agreed before will probably agree again.', 'You and Ana love the same five films. Ana loves a sixth. **You’ll probably like it too.** No need to know what it’s about!', heat([[5, 4, 0, 1], [5, 5, 4, 1], [1, 1, 5, 4]], ['You', 'Ana', 'Bo'], ['Alien', 'Dune', 'Up', 'Cars'])),
@@ -278,5 +282,6 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       on('Two-stage retrieval', mc('Why not run the smart ranker on all billion videos?', ['Far too slow', 'It would be less accurate', 'It’s not allowed'], 'A slow model on a short list, a fast model on a long one.')),
       on('Ranking', tf('For a search engine, the order of results matters as much as which results it finds.', true, 'A perfect answer on page 4 is a lost answer.')),
     ]),
+    M3.rank2,
   ]),
 ]);

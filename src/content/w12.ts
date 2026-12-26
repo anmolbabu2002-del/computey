@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting words to transformers', color: '#1FA37A', icon: 'chat', boss: 'The Babbler', seed: 12 }, [
@@ -67,6 +68,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       on('Word2vec', tf('Word2vec needs humans to label the meaning of words.', false, 'Plain text is enough. Self-supervised!')),
       on('Embedding', mc('Embeddings learned “doctor” is closer to “he” and “nurse” to “she”. Why?', ['They copied bias from the text', 'It’s a law of nature', 'The GPU was warm'], 'They mirror our texts, prejudice included. You’ll learn to measure and reduce this in Trust Tower.')),
     ]),
+    M3.wordvec2,
     L('Meaning of sentences', 'And why one vector per word isn’t enough', [
       learn('Static embedding', 'One fixed vector per word, whatever the context.', '“I sat on the river **bank**.” “I went to the **bank** for money.” One word, two meanings, but only one vector. Problem!', emo('🏞️', '=', '🏦', '🤨')),
       learn('Contextual embedding', 'A vector that changes with the surrounding words.', 'The solution: compute the vector **from the whole sentence**. Then each “bank” gets its own meaning.', cmp(['Static', ['One vector per word']], ['Contextual', ['One vector per use']])),
@@ -238,5 +240,6 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
     ]),
     M2.tags,
     M2.sound,
+    M3.signals,
   ]),
 ]);

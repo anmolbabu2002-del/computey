@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built, tuned and used', color: '#C2410C', icon: 'spark', boss: 'The Hallucinator', seed: 13 }, [
@@ -39,6 +40,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Mixture of experts', mc('A mixture-of-experts model has 600 billion weights and uses 40 billion per token. What is cheap about it?', ['Computing each token', 'Storing it in memory', 'Downloading it'], 'You still have to **store** all the experts!')),
       match([['Position', 'RoPE'], ['Normalisation', 'RMSNorm'], ['Feed-forward', 'SwiGLU'], ['Lots of knowledge, cheap', 'Mixture of experts']], 'The modern recipe'),
     ]),
+    M3.newhoods,
     L('The memory trick', 'KV cache and long contexts', [
       learn('Context window', 'The maximum number of tokens the model can look at.', 'Its **working memory**. Everything outside doesn’t exist for it. From 2,000 tokens in 2020 to a million and more.', bars([['2020', 2], ['2023', 32], ['2024', 200], ['2025', 1000]], { unit: 'k' })),
       on('Context window', mc('You paste a novel longer than the context window. What happens?', ['Part of it can’t be seen', 'It reads faster', 'It learns the novel for ever'], 'No window, no memory.')),
@@ -91,6 +93,8 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Refusal balance', mc('Which request should be answered normally?', ['How do I kill a process in Linux?', 'How do I break into my neighbour’s Wi-Fi?'], 'Meaning matters, not scary words.')),
       on('Constitutional AI', tf('A written constitution makes the rules easier to inspect and discuss.', true, 'Much clearer than thousands of hidden clicks.')),
     ]),
+  ]),
+  unit('Small, fast, clever', 'Big skills on a small budget.', [
     L('Fine-tune on a budget', 'LoRA and QLoRA', [
       say('7 billion weights, one laptop', 'Full fine-tuning needs a small data centre. There’s a trick that needs **less than 1%** of the trainable weights.', emo('🐘', '→', '🎒')),
       learn('LoRA', 'Freeze the model and train two small matrices beside each large one.', 'Don’t repaint the house. **Add small sticky notes.** The change W′ = W + AB, with A and B very thin.', fx("W@sp' = W + A B")),
@@ -170,6 +174,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Approximate nearest neighbour', num('Exact search takes 2 seconds. An approximate index is 1,000 times faster. How many milliseconds?', 2, '2 s = 2,000 ms, divided by 1,000 = 2 ms.', { unit: 'ms' })),
       on('Vector database', tf('Question and passages must be embedded with the same model.', true, 'Two models draw two different maps. Coordinates from one mean nothing on the other.')),
     ]),
+    M3.smallsearch,
     L('Agents', 'Give it hands', [
       learn('Tool use', 'The model asks a program to do something and reads the result.', 'It’s bad at sums. So give it a **calculator**! It writes “calculate 48271 × 93”, your program does it and returns the result.', flow('Model asks', 'Tool runs', 'Result returns', 'Model continues')),
       on('Tool use', match([['What’s 48271 × 93?', 'Calculator'], ['Who won last night?', 'Web search'], ['Plot this file', 'Run code'], ['Move my meeting', 'Calendar']], 'Which tool fits?')),

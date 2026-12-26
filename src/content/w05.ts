@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 const bowl = (x: number) => x * x;
@@ -83,6 +84,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       num('A model has 1,000 weights. How many entries does its Hessian have, in millions?', 1, '1,000 × 1,000 = 1 million. For a billion weights it’s impossible, so big models never build it.', { unit: 'million' }),
       match([['Gradient', 'Slopes of one output'], ['Jacobian', 'Slopes of many outputs'], ['Hessian', 'How the slopes change']], 'Match name to meaning'),
     ]),
+    M3.matcalc,
     L('Areas and integrals', 'Adding up infinitely many slivers', [
       learn('Integral', 'The area under a curve: a sum of infinitely thin slices.', 'How far did you travel if your speed kept changing? **Add up tiny slices** of time.\n\nThat’s an integral.', fx('@int_{a}^{b} f(x) dx')),
       lab('area', 'Use enough rectangles to get within **3%** of the true area.', { f: (x: number) => .3 * x * x + .5, x: [0, 4], y: [0, 6], a: 0, b: 4, err: 3 }, 'More slices, better answer. An integral is what you get with infinitely many.'),
@@ -150,6 +152,8 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       tf('A mini-batch gradient is, on average, the same as the full gradient.', true, 'It’s an unbiased estimate. Sometimes too high, sometimes too low, right on average.'),
       gen('effbatch'),
     ]),
+  ]),
+  unit('Roll like a pro', 'Momentum, limits and smarter routes.', [
     L('Momentum', 'Let the ball keep its speed', [
       learn('Zigzag problem', 'In a narrow valley, plain steps bounce between the walls.', 'Steep walls, gentle floor. The slope mostly points at the **other wall**, so you zigzag instead of moving forwards.', mats([[1, 0], [0, 28]])),
       mc('Why does plain gradient descent zigzag in a narrow valley?', ['The steepest way points at the wall', 'The step count is odd', 'The valley is too flat'], 'Steepest downhill isn’t the same as “towards the minimum”.'),
@@ -172,5 +176,6 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       tf('Adding log-probabilities is safer than multiplying probabilities.', true, '0.1 multiplied 400 times becomes exactly 0 in a computer. Adding logs works fine.'),
     ]),
     M1.smarter,
+    M3.corners,
   ]),
 ]);

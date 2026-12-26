@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable, private and safe AI', color: '#0F766E', icon: 'scale', boss: 'The Black Box', seed: 17 }, [
@@ -153,6 +154,7 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Corrigibility', tf('A well-behaved AI should accept being stopped by the people in charge.', true, 'As long as we can’t check everything it does, the off switch stays important.')),
       on('AI alignment', mc('Which one is an alignment problem?', ['An assistant flatters instead of being honest', 'A slow internet connection', 'A full hard disk'], 'It optimises for being liked, not for truth.')),
     ]),
+    M3.oversight,
     L('Rules and records', 'Model cards, laws and energy', [
       learn('Model card', 'A short label describing what a model is for, and its limits.', 'Food has an ingredients list. Medicine has a leaflet. **Models need one too.**', stack(['Purpose', 'Not suitable for', 'Data used', 'Scores per group', 'Known limits'])),
       on('Model card', multi('What belongs in a model card?', ['Intended use', 'Scores for each group', 'Known weaknesses'], ['The developer’s favourite song'], 'Honest about limits: the mark of a professional.')),

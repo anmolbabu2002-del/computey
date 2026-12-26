@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import * as M3 from './more3';
 import * as M1 from './more1';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
@@ -51,6 +52,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       mc('Which degree would you trust most on new data?', ['Lowest validation error', 'Lowest training error', 'The highest degree'], 'Let unseen data decide.'),
     ]),
     M1.regfamily,
+    M3.survival,
   ]),
   unit('Yes or no?', 'Predict a category.', [
     L('Logistic regression', 'Turn a score into a probability', [
@@ -178,6 +180,8 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       tf('For time series, ordinary shuffled k-fold is a bad idea.', true, 'It trains on the future. Use folds that move forward in time.'),
       on('Leave-one-out', num('You have 60 rows and use leave-one-out. How many models do you train?', 60, 'One for every row.')),
     ]),
+  ]),
+  unit('Tame and tune', 'Keep weights small and settings sharp.', [
     L('Ridge: keep it small', 'Tame wild weights with L2', [
       say('Wild weights are a warning', 'Overfit models often have **gigantic** weights: +4,000 here, −3,998 there, cancelling out. One small change and boom.', bars([['healthy model', 3], ['overfit model', 4000]])),
       mc('A model’s weights are +4,012 and −3,998 on two nearly equal features. What do you suspect?', ['Overfitting', 'Underfitting', 'A perfect model'], 'Huge weights that cancel out mean it’s chasing noise.'),
@@ -212,6 +216,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       on('Nested cross-validation', mc('Why not report the best score from your grid search?', ['It’s the luckiest of many tries', 'It’s always wrong by 10%', 'Grids are illegal'], 'The more you try, the luckier the winner looks.')),
       order('A sensible tuning plan', ['Get a simple baseline', 'Random search over wide ranges', 'Zoom in on the best area', 'Test once at the end'], 'Wide first, then narrow.'),
     ]),
+    M3.halving,
     L('Start simple', 'Baselines, learning curves and no free lunch', [
       learn('Baseline', 'The simplest thing that could work, used as the score to beat.', '“90% accurate!” Compared with what? **Always build a silly model first.**', bars([['always say “no”', 88], ['simple rule', 89], ['your deep net', 90]], { unit: '%' })),
       match([['Predict a price', 'Always the median'], ['Classify emails', 'Always the common class'], ['Tomorrow’s weather', 'Same as today']], 'Match the task to its laziest baseline'),

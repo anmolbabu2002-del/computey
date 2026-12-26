@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topics, deep theory and your career', color: '#7C2D92', icon: 'atom', boss: 'The Unknown', seed: 18 }, [
@@ -16,6 +17,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Graph data', mc('Which task is made for a GNN?', ['Will this molecule be poisonous?', 'What’s in this photo?', 'Translate this sentence'], 'GNNs have already helped discover new antibiotics.')),
       on('Message passing', tf('In message passing, the order in which you list the neighbours doesn’t matter.', true, 'A sum or mean is the same in any order.')),
     ]),
+    M3.graphs2,
     L('Draw all possible curves', 'Gaussian processes', [
       learn('Gaussian process', 'A model over whole functions that says where it’s unsure.', 'Don’t draw **one** curve through the dots. Imagine **all** plausible ones. Near the dots they agree. Far away they scatter.', plot({ f: [x => Math.sin(x), x => Math.sin(x) + .5 * Math.sin(x * Math.PI / 2) ** 2, x => Math.sin(x) - .5 * Math.sin(x * Math.PI / 2) ** 2], pts: [[0, 0], [2, .91], [4, -.76], [6, -.28]], x: [-.5, 6.5], y: [-2, 2] })),
       mc('Where is a Gaussian process most unsure?', ['Far from any data', 'On the data points', 'Everywhere the same'], 'That’s the best thing about it: it knows what it doesn’t know.'),
@@ -53,6 +55,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       learn('Natural experiment', 'Nature or politics made a nearly random split for you.', 'A new law applies on one side of a border only. **Compare neighbours** on both sides. No lab needed!', emo('🏘️', '🚧', '🏘️')),
       on('Natural experiment', mc('Smoking can’t be tested by forcing people to smoke. What do researchers do?', ['Compare natural experiments', 'Give up on the question', 'Guess'], 'Ethics limits what you may try. Clever statistics fills the gap.')),
     ]),
+    M3.quasi,
     M2.games,
   ]),
   unit('Learn with less', 'Few labels, fast adaptation.', [

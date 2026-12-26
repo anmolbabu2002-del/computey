@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net } from './dsl';
+import * as M3 from './more3';
 import * as M2 from './more2';
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
@@ -150,6 +151,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       on('AdamW', mc('You start a new project and don’t know which optimiser to use. What’s a safe pick?', ['AdamW, learning rate about 3e-4', 'SGD, learning rate 10', 'No optimiser'], 'So common that 3e-4 is a running joke in the field.')),
       on('Adam', tf('Even with Adam, you still need to choose a learning rate.', true, 'It’s more forgiving, but still the most important knob.')),
     ]),
+    M3.optzoo,
     L('Learning rate schedules', 'Start fast, land softly', [
       learn('Learning rate schedule', 'Changing the learning rate during training.', 'Drive fast on the motorway, slow into the garage. **Large steps first, small ones at the end.**', plot({ f: [x => .5 * (1 + Math.cos(Math.PI * x / 10))], x: [0, 10], y: [0, 1.1], xl: 'training', yl: 'learning rate' })),
       learn('Warm-up', 'Starting with a tiny learning rate that grows over the first steps.', 'A cold engine shouldn’t race. At the start, slopes are wild. **Warm up** for a few hundred steps.', plot({ f: [x => (x < 1.5 ? x / 1.5 : .5 * (1 + Math.cos(Math.PI * (x - 1.5) / 8.5)))], x: [0, 10], y: [0, 1.1], xl: 'training', yl: 'learning rate' })),
@@ -172,6 +174,9 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       sort('Batch norm or layer norm?', { 'Batch norm': ['Classic image CNNs', 'Needs large batches'], 'Layer norm': ['Transformers', 'Works with batch size 1'] }, 'RMSNorm, a simpler layer norm, is common in recent language models.'),
       on('Batch normalisation', mc('You train with batches of only 2 images. What goes wrong with batch norm?', ['The batch average is very noisy', 'Nothing', 'It becomes exact'], 'Averages from 2 examples jump around. Use group or layer norm.')),
     ]),
+    M3.normzoo,
+  ]),
+  unit('Calm and deep', 'Stop overfitting, go deeper, fix what breaks.', [
     L('Dropout and friends', 'Stop big networks from memorising', [
       learn('Dropout', 'Randomly switches off neurons during training.', 'Imagine random players missing at each training session. **Nobody can be the only star.** The team gets stronger.', net([3, 5, 5, 2], ['', '', '', ''], [[1, 1], [1, 3], [2, 0], [2, 4]])),
       num('A layer has 200 neurons and dropout 0.3. How many are switched off on average?', 60, '200 × 0.3 = 60.'),
@@ -245,5 +250,6 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       mc('What does a **TPU** or **GPU** mainly speed up?', ['Matrix multiplication', 'Reading files', 'Typing'], 'And that’s nearly all a network does.'),
       multi('What belongs in a good checkpoint?', ['Model weights', 'Optimiser state', 'Epoch number'], ['Your password', 'The whole internet'], 'So you can pick up exactly where you left off.'),
     ]),
+    M3.frameworks,
   ]),
 ]);
