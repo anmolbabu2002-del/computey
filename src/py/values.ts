@@ -31,7 +31,7 @@ export const idOf = (o: V) => (o && typeof o === 'object' ? 0x7f0000 + oid(o) * 
 let dunderHash: ((o: PyObj) => V) | null = null; export const setHash = (f: typeof dunderHash) => { dunderHash = f; };
 export function hk(v: V): any {
   switch (typeof v) { case 'string': return 's' + v; case 'number': return Number.isInteger(v) && Math.abs(v) < 2 ** 53 ? v : 'f' + v; case 'bigint': return v < 9007199254740992n && v > -9007199254740992n ? Number(v) : 'f' + v; case 'boolean': return v ? 1 : 0; }
-  if (v === null || v === undefined) return 'N'; if (v instanceof PyTuple) return 't(' + v.a.map(x => { const h = hk(x); return typeof h + h; }).join('|') + ')';
+  if (v === null || v === undefined) return 'N'; if (v.hkey) return v.hkey(); if (v instanceof PyTuple) return 't(' + v.a.map(x => { const h = hk(x); return typeof h + h; }).join('|') + ')';
   if (v instanceof PyList || v instanceof PyDict || (v instanceof PySet && !v.frozen) || v instanceof Nd) throw new PyErr('TypeError', `unhashable type: '${tname(v)}'`);
   if (v instanceof PySet) return 'S' + [...v.m.keys()].map(String).sort().join('|'); if (v instanceof PyObj && dunderHash) { const h = dunderHash(v); if (h !== undefined) return 'h' + h; } return 'o' + oid(v);
 }

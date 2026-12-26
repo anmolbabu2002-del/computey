@@ -19,3 +19,9 @@ test('a program that never stops is stopped, and nothing can escape', () => {
 test('the step list shows every line that runs, with the values at that moment', () => {
   const r = run('t = 0\nfor i in range(3):\n    t += i\nprint(t)', { trace: 50 }); assert.deepEqual(r.steps.map(s => s.line), [1, 2, 3, 2, 3, 2, 3, 2, 4, 0]); assert.equal(r.steps.at(-1)!.vars.t, '3'); assert.equal(r.out, '3\n');
 });
+
+test('pandas and NumPy print what the real ones print, and the same seed gives the same random numbers', () => {
+  const { head, out, rng } = JSON.parse(readFileSync(new URL('./golden/pandas.json', import.meta.url), 'utf8')) as { head: string; out: [string, string][]; rng: [number, string, string][] };
+  for (const [e, want] of out) { const r = run(`${head}\nprint(${e})`, { ms: 4000 }); assert.equal(r.err ? `${r.err.type}: ${r.err.msg}` : r.out.trimEnd(), want, e); }
+  for (const [s, e, want] of rng) { const r = run(`import numpy as np\nr = np.random.default_rng(${s})\nprint(${e})`, { ms: 4000 }); assert.equal(r.err ? `${r.err.type}: ${r.err.msg}` : r.out.trimEnd(), want, e); }
+});

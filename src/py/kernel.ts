@@ -1,20 +1,20 @@
 /** The memory behind a notebook: every cell runs in the same Python, so names live on until you restart. */
 import { parse, type Node, type PyErr } from './parse';
 import type { Fig } from './plt';
-import { Frame } from './pd';
+import { Frame, colText } from './pd';
 import { Py, hashing, report } from './run';
-import { PyBuiltin, PyModule, type V, err } from './values';
+import { PyBuiltin, PyModule, PyTuple, type V, err } from './values';
 
-export type Table = { head: string[]; ix: string[]; rows: string[][]; note: string };
+export type Table = { head: string[]; /** The name of the row labels. */ corner?: string; ix: string[]; rows: string[][]; note: string };
 export type Out = { k: 'text'; s: string } | { k: 'value'; s: string } | { k: 'table'; t: Table } | { k: 'fig'; f: Fig } | { k: 'err'; type: string; msg: string; line: number; text: string; cell?: number };
 export type Ran = { n: number; outs: Out[]; bad?: Extract<Out, { k: 'err' }>; ms: number; steps: number; val: V; text: string; figs: Fig[] };
 export type KOpt = { files?: Record<string, string>; dirs?: Set<string>; cwd?: string; ms?: number; limit?: number; /** Runs `!command` lines. */ shell?: (cmd: string) => string; have?: Set<string> };
 
 export function tableOf(py: Py, f: Frame, most = 12): Table {
-  const cut = f.ix.length > most, half = Math.floor(most / 2), keep = [...f.ix.keys()].filter(i => !cut || i < half || i >= f.ix.length - half), g = f.rows(keep), txt = g.c.map(([, a]) => cells(py, a)), rows = keep.map((_, i) => txt.map(c => c[i])), ix = keep.map(i => py.str(f.ix[i]));
-  if (cut) { rows.splice(half, 0, txt.map(() => '…')); ix.splice(half, 0, '…'); } return { head: g.c.map(x => py.str(x[0])), ix, rows, note: `${f.ix.length} rows × ${f.c.length} columns` };
+  const cut = f.ix.length > most, half = Math.floor(most / 2), keep = [...f.ix.keys()].filter(i => !cut || i < half || i >= f.ix.length - half), g = f.rows(keep), txt = g.c.map(([, a]) => cells(py, a)), rows = keep.map((_, i) => txt.map(c => c[i])), ix = f.ix.some(x => x instanceof PyTuple) ? keep.map(i => f.ix[i].a.map((q: V) => py.str(q)).join(' ')) : cells(py, keep.map(i => f.ix[i]));
+  if (cut) { rows.splice(half, 0, txt.map(() => '…')); ix.splice(half, 0, '…'); } return { head: g.c.map(x => (x[0] instanceof PyTuple ? x[0].a.map((q: V) => py.str(q)).join(' ') : py.str(x[0]))), corner: f.ixName instanceof PyTuple ? f.ixName.a.map((q: V) => (q === null ? '' : py.str(q))).join(' ') : f.ixName !== null && f.ixName !== undefined ? py.str(f.ixName) : f.colName !== null ? py.str(f.colName) : '', ix, rows, note: `${f.ix.length} rows × ${f.c.length} columns` };
 }
-const cells = (py: Py, a: V[]): string[] => { const f = new Frame(py, [['x', a]], a.map((_, i) => BigInt(i))), ls = f.repr().split('\n').slice(1); if (ls.length !== a.length) return a.map(x => (typeof x === 'number' && Number.isNaN(x) ? 'NaN' : py.str(x))); const strs = a.some(x => typeof x === 'string'); return strs ? a.map(x => (x === null || (typeof x === 'number' && Number.isNaN(x)) ? 'NaN' : py.str(x))) : ls.map(l => l.trim().split(/\s+/).slice(1).join(' ')); };
+const cells = (py: Py, a: V[]): string[] => colText(py, a).map(x => x.trim());
 
 export class Kernel {
   py!: Py; n = 0; had = new Set<string>(); private outs: Out[] = []; private seen = 0;
@@ -25,7 +25,7 @@ export class Kernel {
     this.py.show = f => { this.flush(); this.outs.push({ k: 'fig', f }); }; this.had = new Set(t.keys());
   }
   private flush() { const o = this.py.out, s = o.slice(this.seen).join(''); this.seen = o.length; const l = this.outs[this.outs.length - 1]; if (!s) return; if (l?.k === 'text') l.s += s; else this.outs.push({ k: 'text', s }); }
-  private rich(v: V) { this.flush(); const py = this.py; if (v instanceof Frame) this.outs.push({ k: 'table', t: tableOf(py, v) }); else this.outs.push({ k: 'value', s: py.repr(v, true) }); }
+  private rich(v: V) { if (v?.quiet) return; this.flush(); const py = this.py; if (v instanceof Frame) this.outs.push({ k: 'table', t: tableOf(py, v) }); else this.outs.push({ k: 'value', s: py.repr(v, true) }); }
   /** Lines that talk to the notebook instead of to Python: !ls, %time, %pip. */
   private magic(src: string): { src: string; time: boolean } {
     let time = false; const ls = src.split('\n').map((l, i) => { const m = /^(\s*)(!|%%?)(.*)$/.exec(l); if (!m) return l; const [, sp, k, r] = m; if (k === '!') return `${sp}__sh(${JSON.stringify(r.trim())})`; const [w, ...rest] = r.trim().split(/\s+/), t = rest.join(' '); if (w === 'time' || w === 'timeit') { time = true; return k === '%%' && i === 0 ? '' : sp + t; } if (w === 'pip' || w === 'ls' || w === 'cd' || w === 'pwd') return `${sp}__sh(${JSON.stringify(r.trim())})`; if (w === 'matplotlib') return ''; if (w === 'reset') return ''; return l; }); return { src: ls.join('\n'), time };

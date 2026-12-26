@@ -1,0 +1,1100 @@
+{
+"head": "\nimport numpy as np\nimport pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ann\", \"Bob\", \"Cy\", \"Dee\", \"Eve\", \"Fay\"], \"city\": [\"Rome\", \"Oslo\", \"Rome\", \"Paris\", \"Oslo\", \"Rome\"], \"age\": [31, 25, 47, 52, 25, 38], \"pay\": [2.5, 1.8, np.nan, 4.2, 3.1, 2.9], \"ok\": [True, False, True, True, False, True]})\ns = pd.Series([4, 1, 7, 3, 9, 2], name=\"v\")\nt = pd.Series([\" rome\", \"OSLO \", None, \"a-b\"])\nm = pd.DataFrame({\"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\"], \"shop\": [\"A\", \"B\", \"A\", \"B\"], \"sold\": [3, 5, 2, 8]})\na = np.array([[1, 2, 3], [4, 5, 6]])\n",
+"out": [
+[
+"pd.to_numeric(pd.Series([\"12\", \"x\", None]), errors=\"coerce\")",
+"0    12.0\n1     NaN\n2     NaN\ndtype: float64"
+],
+[
+"pd.to_numeric(pd.Series([\"12\", \"8\"]))",
+"0    12\n1     8\ndtype: int64"
+],
+[
+"t.str.strip().str.title()",
+"0    Rome\n1    Oslo\n2     NaN\n3     A-B\ndtype: str"
+],
+[
+"t.str.lower()",
+"0     rome\n1    oslo \n2      NaN\n3      a-b\ndtype: str"
+],
+[
+"t.str.contains(\"o\", na=False)",
+"0     True\n1    False\n2    False\n3    False\ndtype: bool"
+],
+[
+"t.str.len()",
+"0    5.0\n1    5.0\n2    NaN\n3    3.0\ndtype: float64"
+],
+[
+"t.str.split(\"-\")",
+"0    [ rome]\n1    [OSLO ]\n2        NaN\n3     [a, b]\ndtype: object"
+],
+[
+"t.str.replace(\"-\", \"+\")",
+"0     rome\n1    OSLO \n2      NaN\n3      a+b\ndtype: str"
+],
+[
+"t.str.startswith(\"a\")",
+"0    False\n1    False\n2    False\n3     True\ndtype: bool"
+],
+[
+"df[\"name\"].str[0]",
+"0    A\n1    B\n2    C\n3    D\n4    E\n5    F\nName: name, dtype: str"
+],
+[
+"df[\"name\"].str.upper()",
+"0    ANN\n1    BOB\n2     CY\n3    DEE\n4    EVE\n5    FAY\nName: name, dtype: str"
+],
+[
+"s.shift()",
+"0    NaN\n1    4.0\n2    1.0\n3    7.0\n4    3.0\n5    9.0\nName: v, dtype: float64"
+],
+[
+"s.shift(2)",
+"0    NaN\n1    NaN\n2    4.0\n3    1.0\n4    7.0\n5    3.0\nName: v, dtype: float64"
+],
+[
+"s.diff()",
+"0    NaN\n1   -3.0\n2    6.0\n3   -4.0\n4    6.0\n5   -7.0\nName: v, dtype: float64"
+],
+[
+"s.cumsum()",
+"0     4\n1     5\n2    12\n3    15\n4    24\n5    26\nName: v, dtype: int64"
+],
+[
+"s.cummax()",
+"0    4\n1    4\n2    7\n3    7\n4    9\n5    9\nName: v, dtype: int64"
+],
+[
+"s.rolling(3).mean()",
+"0         NaN\n1         NaN\n2    4.000000\n3    3.666667\n4    6.333333\n5    4.666667\nName: v, dtype: float64"
+],
+[
+"s.rolling(2).sum()",
+"0     NaN\n1     5.0\n2     8.0\n3    10.0\n4    12.0\n5    11.0\nName: v, dtype: float64"
+],
+[
+"s.clip(2, 5)",
+"0    4\n1    2\n2    5\n3    3\n4    5\n5    2\nName: v, dtype: int64"
+],
+[
+"s.rank()",
+"0    4.0\n1    1.0\n2    5.0\n3    3.0\n4    6.0\n5    2.0\nName: v, dtype: float64"
+],
+[
+"s.nlargest(2)",
+"4    9\n2    7\nName: v, dtype: int64"
+],
+[
+"s.nsmallest(3)",
+"1    1\n5    2\n3    3\nName: v, dtype: int64"
+],
+[
+"s.quantile(0.5)",
+"3.5"
+],
+[
+"s.quantile([0.25, 0.75])",
+"0.25    2.25\n0.75    6.25\nName: v, dtype: float64"
+],
+[
+"s.describe()",
+"count    6.000000\nmean     4.333333\nstd      3.076795\nmin      1.000000\n25%      2.250000\n50%      3.500000\n75%      6.250000\nmax      9.000000\nName: v, dtype: float64"
+],
+[
+"s.replace(4, 100)",
+"0    100\n1      1\n2      7\n3      3\n4      9\n5      2\nName: v, dtype: int64"
+],
+[
+"s.where(s > 3)",
+"0    4.0\n1    NaN\n2    7.0\n3    NaN\n4    9.0\n5    NaN\nName: v, dtype: float64"
+],
+[
+"s.mask(s > 3, 0)",
+"0    0\n1    1\n2    0\n3    3\n4    0\n5    2\nName: v, dtype: int64"
+],
+[
+"s.pct_change().round(3)",
+"0      NaN\n1   -0.750\n2    6.000\n3   -0.571\n4    2.000\n5   -0.778\nName: v, dtype: float64"
+],
+[
+"s.sort_values(ascending=False)",
+"4    9\n2    7\n0    4\n3    3\n5    2\n1    1\nName: v, dtype: int64"
+],
+[
+"s.argmax()",
+"4"
+],
+[
+"s.idxmin()",
+"1"
+],
+[
+"s.is_unique",
+"True"
+],
+[
+"s.duplicated()",
+"0    False\n1    False\n2    False\n3    False\n4    False\n5    False\nName: v, dtype: bool"
+],
+[
+"s.to_frame()",
+"   v\n0  4\n1  1\n2  7\n3  3\n4  9\n5  2"
+],
+[
+"s.add(1)",
+"0     5\n1     2\n2     8\n3     4\n4    10\n5     3\nName: v, dtype: int64"
+],
+[
+"s.corr(s * 2)",
+"1.0"
+],
+[
+"s.agg([\"min\", \"max\"])",
+"min    1\nmax    9\nName: v, dtype: int64"
+],
+[
+"s.isna().sum()",
+"0"
+],
+[
+"s.iloc[-1]",
+"2"
+],
+[
+"s.sample(2, random_state=0).sort_index().shape",
+"(2,)"
+],
+[
+"df[\"city\"].value_counts()",
+"city\nRome     3\nOslo     2\nParis    1\nName: count, dtype: int64"
+],
+[
+"df[\"city\"].value_counts(normalize=True)",
+"city\nRome     0.500000\nOslo     0.333333\nParis    0.166667\nName: proportion, dtype: float64"
+],
+[
+"df[\"city\"].nunique()",
+"3"
+],
+[
+"df[\"city\"].map({\"Rome\": 1, \"Oslo\": 2})",
+"0    1.0\n1    2.0\n2    1.0\n3    NaN\n4    2.0\n5    1.0\nName: city, dtype: float64"
+],
+[
+"df[\"city\"].replace({\"Rome\": \"R\"})",
+"0        R\n1     Oslo\n2        R\n3    Paris\n4     Oslo\n5        R\nName: city, dtype: str"
+],
+[
+"df[\"city\"].astype(\"category\").cat.codes",
+"0    2\n1    0\n2    2\n3    1\n4    0\n5    2\ndtype: int8"
+],
+[
+"df[\"age\"].astype(float)",
+"0    31.0\n1    25.0\n2    47.0\n3    52.0\n4    25.0\n5    38.0\nName: age, dtype: float64"
+],
+[
+"df[\"age\"].astype(str) + \"y\"",
+"0    31y\n1    25y\n2    47y\n3    52y\n4    25y\n5    38y\nName: age, dtype: str"
+],
+[
+"df.drop_duplicates(\"city\")",
+"  name   city  age  pay     ok\n0  Ann   Rome   31  2.5   True\n1  Bob   Oslo   25  1.8  False\n3  Dee  Paris   52  4.2   True"
+],
+[
+"df.duplicated(\"city\")",
+"0    False\n1    False\n2     True\n3    False\n4     True\n5     True\ndtype: bool"
+],
+[
+"df.drop_duplicates(subset=[\"city\"], keep=\"last\")",
+"  name   city  age  pay     ok\n3  Dee  Paris   52  4.2   True\n4  Eve   Oslo   25  3.1  False\n5  Fay   Rome   38  2.9   True"
+],
+[
+"df.isna().sum()",
+"name    0\ncity    0\nage     0\npay     1\nok      0\ndtype: int64"
+],
+[
+"df.isna().mean()",
+"name    0.000000\ncity    0.000000\nage     0.000000\npay     0.166667\nok      0.000000\ndtype: float64"
+],
+[
+"df.fillna({\"pay\": 0})",
+"  name   city  age  pay     ok\n0  Ann   Rome   31  2.5   True\n1  Bob   Oslo   25  1.8  False\n2   Cy   Rome   47  0.0   True\n3  Dee  Paris   52  4.2   True\n4  Eve   Oslo   25  3.1  False\n5  Fay   Rome   38  2.9   True"
+],
+[
+"df[\"pay\"].fillna(df[\"pay\"].mean())",
+"0    2.5\n1    1.8\n2    2.9\n3    4.2\n4    3.1\n5    2.9\nName: pay, dtype: float64"
+],
+[
+"df.dropna(subset=[\"pay\"])",
+"  name   city  age  pay     ok\n0  Ann   Rome   31  2.5   True\n1  Bob   Oslo   25  1.8  False\n3  Dee  Paris   52  4.2   True\n4  Eve   Oslo   25  3.1  False\n5  Fay   Rome   38  2.9   True"
+],
+[
+"df.rename(columns={\"pay\": \"money\"}).columns.tolist()",
+"['name', 'city', 'age', 'money', 'ok']"
+],
+[
+"df.sort_values([\"city\", \"age\"], ascending=[True, False])",
+"  name   city  age  pay     ok\n1  Bob   Oslo   25  1.8  False\n4  Eve   Oslo   25  3.1  False\n3  Dee  Paris   52  4.2   True\n2   Cy   Rome   47  NaN   True\n5  Fay   Rome   38  2.9   True\n0  Ann   Rome   31  2.5   True"
+],
+[
+"df.nlargest(2, \"age\")",
+"  name   city  age  pay    ok\n3  Dee  Paris   52  4.2  True\n2   Cy   Rome   47  NaN  True"
+],
+[
+"df.query(\"age > 30 and city == 'Rome'\")",
+"  name  city  age  pay    ok\n0  Ann  Rome   31  2.5  True\n2   Cy  Rome   47  NaN  True\n5  Fay  Rome   38  2.9  True"
+],
+[
+"df.query(\"pay < 3\")",
+"  name  city  age  pay     ok\n0  Ann  Rome   31  2.5   True\n1  Bob  Oslo   25  1.8  False\n5  Fay  Rome   38  2.9   True"
+],
+[
+"df.groupby(\"city\")[\"age\"].mean()",
+"city\nOslo     25.000000\nParis    52.000000\nRome     38.666667\nName: age, dtype: float64"
+],
+[
+"df.groupby(\"city\").size()",
+"city\nOslo     2\nParis    1\nRome     3\ndtype: int64"
+],
+[
+"df.groupby(\"city\")[\"age\"].agg([\"mean\", \"max\"])",
+"            mean  max\ncity                 \nOslo   25.000000   25\nParis  52.000000   52\nRome   38.666667   47"
+],
+[
+"df.groupby(\"city\").agg(n=(\"name\", \"count\"), old=(\"age\", \"max\"))",
+"       n  old\ncity         \nOslo   2   25\nParis  1   52\nRome   3   47"
+],
+[
+"df.groupby(\"city\", as_index=False)[\"age\"].mean()",
+"    city        age\n0   Oslo  25.000000\n1  Paris  52.000000\n2   Rome  38.666667"
+],
+[
+"df.groupby(\"city\")[\"age\"].transform(\"mean\")",
+"0    38.666667\n1    25.000000\n2    38.666667\n3    52.000000\n4    25.000000\n5    38.666667\nName: age, dtype: float64"
+],
+[
+"df.groupby([\"city\", \"ok\"])[\"age\"].sum()",
+"city   ok   \nOslo   False     50\nParis  True      52\nRome   True     116\nName: age, dtype: int64"
+],
+[
+"df.groupby(\"city\")[\"age\"].describe()",
+"       count       mean       std   min   25%   50%   75%   max\ncity                                                           \nOslo     2.0  25.000000  0.000000  25.0  25.0  25.0  25.0  25.0\nParis    1.0  52.000000       NaN  52.0  52.0  52.0  52.0  52.0\nRome     3.0  38.666667  8.020806  31.0  34.5  38.0  42.5  47.0"
+],
+[
+"df.groupby(\"city\")[\"pay\"].apply(lambda x: x.max() - x.min())",
+"city\nOslo     1.3\nParis    0.0\nRome     0.4\nName: pay, dtype: float64"
+],
+[
+"df.groupby(\"city\")[\"name\"].apply(list)",
+"city\nOslo         [Bob, Eve]\nParis             [Dee]\nRome     [Ann, Cy, Fay]\nName: name, dtype: object"
+],
+[
+"df.pivot_table(index=\"city\", columns=\"ok\", values=\"age\", aggfunc=\"mean\")",
+"ok     False      True \ncity                   \nOslo    25.0        NaN\nParis    NaN  52.000000\nRome     NaN  38.666667"
+],
+[
+"m.pivot(index=\"day\", columns=\"shop\", values=\"sold\")",
+"shop  A  B\nday       \nMon   3  5\nTue   2  8"
+],
+[
+"m.pivot_table(index=\"day\", columns=\"shop\", values=\"sold\", aggfunc=\"sum\", margins=False)",
+"shop  A  B\nday       \nMon   3  5\nTue   2  8"
+],
+[
+"pd.crosstab(df[\"city\"], df[\"ok\"])",
+"ok     False  True \ncity               \nOslo       2      0\nParis      0      1\nRome       0      3"
+],
+[
+"m.melt(id_vars=\"day\", value_vars=[\"sold\"])",
+"   day variable  value\n0  Mon     sold      3\n1  Mon     sold      5\n2  Tue     sold      2\n3  Tue     sold      8"
+],
+[
+"m.groupby(\"day\")[\"sold\"].sum().reset_index()",
+"   day  sold\n0  Mon     8\n1  Tue    10"
+],
+[
+"m.set_index(\"day\").loc[\"Mon\"]",
+"    shop  sold\nday           \nMon    A     3\nMon    B     5"
+],
+[
+"m.set_index(\"day\")",
+"    shop  sold\nday           \nMon    A     3\nMon    B     5\nTue    A     2\nTue    B     8"
+],
+[
+"pd.cut(df[\"age\"], bins=[0, 30, 50, 100], labels=[\"young\", \"mid\", \"old\"])",
+"0      mid\n1    young\n2      mid\n3      old\n4    young\n5      mid\nName: age, dtype: category\nCategories (3, str): ['young' < 'mid' < 'old']"
+],
+[
+"pd.qcut(s, 2, labels=False)",
+"0    1\n1    0\n2    1\n3    0\n4    1\n5    0\nName: v, dtype: int64"
+],
+[
+"pd.get_dummies(df[\"city\"], dtype=int)",
+"   Oslo  Paris  Rome\n0     0      0     1\n1     1      0     0\n2     0      0     1\n3     0      1     0\n4     1      0     0\n5     0      0     1"
+],
+[
+"pd.get_dummies(df[[\"city\", \"age\"]], columns=[\"city\"], dtype=int)",
+"   age  city_Oslo  city_Paris  city_Rome\n0   31          0           0          1\n1   25          1           0          0\n2   47          0           0          1\n3   52          0           1          0\n4   25          1           0          0\n5   38          0           0          1"
+],
+[
+"pd.concat([m.head(1), m.tail(1)], ignore_index=True)",
+"   day shop  sold\n0  Mon    A     3\n1  Tue    B     8"
+],
+[
+"pd.concat([m[\"day\"], m[\"sold\"]], axis=1)",
+"   day  sold\n0  Mon     3\n1  Mon     5\n2  Tue     2\n3  Tue     8"
+],
+[
+"df.select_dtypes(\"number\").columns.tolist()",
+"['age', 'pay']"
+],
+[
+"df.select_dtypes(include=\"number\").mean().round(2)",
+"age    36.33\npay     2.90\ndtype: float64"
+],
+[
+"df[[\"age\", \"pay\"]].corr().round(3)",
+"       age    pay\nage  1.000  0.822\npay  0.822  1.000"
+],
+[
+"df[[\"age\", \"pay\"]].describe().round(2)",
+"         age   pay\ncount   6.00  5.00\nmean   36.33  2.90\nstd    11.38  0.88\nmin    25.00  1.80\n25%    26.50  2.50\n50%    34.50  2.90\n75%    44.75  3.10\nmax    52.00  4.20"
+],
+[
+"df[[\"age\", \"pay\"]].agg([\"mean\", \"max\"])",
+"            age  pay\nmean  36.333333  2.9\nmax   52.000000  4.2"
+],
+[
+"df.describe().round(1)",
+"        age  pay\ncount   6.0  5.0\nmean   36.3  2.9\nstd    11.4  0.9\nmin    25.0  1.8\n25%    26.5  2.5\n50%    34.5  2.9\n75%    44.8  3.1\nmax    52.0  4.2"
+],
+[
+"df.dtypes",
+"name        str\ncity        str\nage       int64\npay     float64\nok         bool\ndtype: object"
+],
+[
+"df.assign(old=df[\"age\"] > 40)[[\"name\", \"old\"]]",
+"  name    old\n0  Ann  False\n1  Bob  False\n2   Cy   True\n3  Dee   True\n4  Eve  False\n5  Fay  False"
+],
+[
+"df.loc[df[\"age\"] > 40, \"name\"].tolist()",
+"['Cy', 'Dee']"
+],
+[
+"df.loc[2, \"city\"]",
+"Rome"
+],
+[
+"df.iloc[0:2, 0:2]",
+"  name  city\n0  Ann  Rome\n1  Bob  Oslo"
+],
+[
+"df.iloc[1][\"name\"]",
+"Bob"
+],
+[
+"df.at[0, \"age\"]",
+"31"
+],
+[
+"df[\"age\"].between(30, 50)",
+"0     True\n1    False\n2     True\n3    False\n4    False\n5     True\nName: age, dtype: bool"
+],
+[
+"df[\"name\"].isin([\"Ann\", \"Cy\"])",
+"0     True\n1    False\n2     True\n3    False\n4    False\n5    False\nName: name, dtype: bool"
+],
+[
+"df[~df[\"ok\"]]",
+"  name  city  age  pay     ok\n1  Bob  Oslo   25  1.8  False\n4  Eve  Oslo   25  3.1  False"
+],
+[
+"df[(df[\"age\"] > 30) & (df[\"city\"] == \"Rome\")]",
+"  name  city  age  pay    ok\n0  Ann  Rome   31  2.5  True\n2   Cy  Rome   47  NaN  True\n5  Fay  Rome   38  2.9  True"
+],
+[
+"df[\"age\"].apply(lambda x: x * 2)",
+"0     62\n1     50\n2     94\n3    104\n4     50\n5     76\nName: age, dtype: int64"
+],
+[
+"df.apply(lambda r: r[\"age\"] * 2, axis=1)",
+"0     62\n1     50\n2     94\n3    104\n4     50\n5     76\ndtype: int64"
+],
+[
+"df[[\"age\", \"pay\"]].max(axis=1)",
+"0    31.0\n1    25.0\n2    47.0\n3    52.0\n4    25.0\n5    38.0\ndtype: float64"
+],
+[
+"df[\"pay\"].median()",
+"2.9"
+],
+[
+"df[\"pay\"].mean()",
+"2.9"
+],
+[
+"df[\"age\"].std()",
+"11.378341999899046"
+],
+[
+"df[\"age\"].mode()",
+"0    25\nName: age, dtype: int64"
+],
+[
+"df[\"age\"].mode()[0]",
+"25"
+],
+[
+"df.sample(3, random_state=1).shape",
+"(3, 5)"
+],
+[
+"df.sample(frac=0.5, random_state=1).shape",
+"(3, 5)"
+],
+[
+"df[\"pay\"].isna().any()",
+"True"
+],
+[
+"df.shape[0] - df.dropna().shape[0]",
+"1"
+],
+[
+"df.head(2).to_dict(\"records\")",
+"[{'name': 'Ann', 'city': 'Rome', 'age': 31, 'pay': 2.5, 'ok': True}, {'name': 'Bob', 'city': 'Oslo', 'age': 25, 'pay': 1.8, 'ok': False}]"
+],
+[
+"df.columns.tolist()",
+"['name', 'city', 'age', 'pay', 'ok']"
+],
+[
+"df.index.tolist()",
+"[0, 1, 2, 3, 4, 5]"
+],
+[
+"df.set_index(\"name\").loc[\"Bob\", \"age\"]",
+"25"
+],
+[
+"df.set_index(\"name\")[\"age\"].sort_index()",
+"name\nAnn    31\nBob    25\nCy     47\nDee    52\nEve    25\nFay    38\nName: age, dtype: int64"
+],
+[
+"df[\"age\"] // 10 * 10",
+"0    30\n1    20\n2    40\n3    50\n4    20\n5    30\nName: age, dtype: int64"
+],
+[
+"np.pad(np.array([1, 2]), 1)",
+"[0 1 2 0]"
+],
+[
+"np.pad(a, 1)",
+"[[0 0 0 0 0]\n [0 1 2 3 0]\n [0 4 5 6 0]\n [0 0 0 0 0]]"
+],
+[
+"np.pad(a, ((0, 0), (2, 1)), constant_values=9)",
+"[[9 9 1 2 3 9]\n [9 9 4 5 6 9]]"
+],
+[
+"np.pad(np.array([1, 2, 3]), 2, mode=\"edge\")",
+"[1 1 1 2 3 3 3]"
+],
+[
+"np.atleast_1d(3)",
+"[3]"
+],
+[
+"np.atleast_2d([1, 2])",
+"[[1 2]]"
+],
+[
+"np.triu_indices(3, 1)",
+"(array([0, 0, 1]), array([1, 2, 2]))"
+],
+[
+"np.tril_indices(3)",
+"(array([0, 1, 1, 2, 2, 2]), array([0, 0, 1, 0, 1, 2]))"
+],
+[
+"np.triu(np.ones((3, 3)))",
+"[[1. 1. 1.]\n [0. 1. 1.]\n [0. 0. 1.]]"
+],
+[
+"np.percentile(a, [25, 50])",
+"[2.25 3.5 ]"
+],
+[
+"np.quantile(a, 0.5)",
+"3.5"
+],
+[
+"np.digitize([1, 5, 9], [2, 6])",
+"[0 1 2]"
+],
+[
+"np.searchsorted([1, 3, 5], 4)",
+"2"
+],
+[
+"np.interp(2.5, [1, 2, 3], [10, 20, 30])",
+"25.0"
+],
+[
+"np.polyfit([0, 1, 2], [1, 3, 5], 1).round(6)",
+"[2. 1.]"
+],
+[
+"np.polyval([2, 1], 3)",
+"7"
+],
+[
+"np.trapezoid([1, 2, 3])",
+"4.0"
+],
+[
+"np.corrcoef([1, 2, 3], [2, 4, 7]).round(4)",
+"[[1.     0.9934]\n [0.9934 1.    ]]"
+],
+[
+"np.outer([1, 2], [3, 4])",
+"[[3 4]\n [6 8]]"
+],
+[
+"np.kron([1, 2], [1, 1])",
+"[1 1 2 2]"
+],
+[
+"np.roll([1, 2, 3], 1)",
+"[3 1 2]"
+],
+[
+"np.rot90(a)",
+"[[3 6]\n [2 5]\n [1 4]]"
+],
+[
+"np.swapaxes(a, 0, 1)",
+"[[1 4]\n [2 5]\n [3 6]]"
+],
+[
+"np.moveaxis(np.zeros((2, 3, 4)), -1, 0).shape",
+"(4, 2, 3)"
+],
+[
+"np.expand_dims(a, 0).shape",
+"(1, 2, 3)"
+],
+[
+"np.squeeze(np.zeros((1, 3, 1))).shape",
+"(3,)"
+],
+[
+"np.hsplit(np.arange(4), 2)",
+"[array([0, 1]), array([2, 3])]"
+],
+[
+"np.array_split(np.arange(5), 2)",
+"[array([0, 1, 2]), array([3, 4])]"
+],
+[
+"np.clip(a, 2, 5)",
+"[[2 2 3]\n [4 5 5]]"
+],
+[
+"np.sign([-2, 0, 3])",
+"[-1  0  1]"
+],
+[
+"np.floor([1.7, -1.2])",
+"[ 1. -2.]"
+],
+[
+"np.log1p(0.5)",
+"0.4054651081081644"
+],
+[
+"np.logspace(0, 2, 3)",
+"[  1.  10. 100.]"
+],
+[
+"np.full((2, 2), 7)",
+"[[7 7]\n [7 7]]"
+],
+[
+"np.zeros_like(a)",
+"[[0 0 0]\n [0 0 0]]"
+],
+[
+"np.argpartition(np.array([5, 1, 4]), 0)[0]",
+"1"
+],
+[
+"np.in1d([1, 2], [2]) if hasattr(np, \"in1d\") else np.isin([1, 2], [2])",
+"[False  True]"
+],
+[
+"np.isin(a, [2, 5])",
+"[[False  True False]\n [False  True False]]"
+],
+[
+"np.setdiff1d([1, 2, 3], [2])",
+"[1 3]"
+],
+[
+"np.union1d([1, 2], [2, 3])",
+"[1 2 3]"
+],
+[
+"np.intersect1d([1, 2], [2, 3])",
+"[2]"
+],
+[
+"np.nanmean([1, np.nan, 3])",
+"2.0"
+],
+[
+"np.nansum([1, np.nan])",
+"1.0"
+],
+[
+"np.ptp(a)",
+"5"
+],
+[
+"np.cross([1, 0, 0], [0, 1, 0])",
+"[0 0 1]"
+],
+[
+"np.gradient([1, 4, 9, 16])",
+"[3. 4. 6. 7.]"
+],
+[
+"np.convolve([1, 2, 3], [1, 1])",
+"[1 3 5 3]"
+],
+[
+"np.apply_along_axis(sum, 1, a)",
+"[ 6 15]"
+],
+[
+"np.vectorize(lambda x: x + 1)(a)",
+"[[2 3 4]\n [5 6 7]]"
+],
+[
+"np.linalg.cond(np.eye(2))",
+"1.0"
+],
+[
+"np.count_nonzero(a > 2)",
+"4"
+],
+[
+"np.lexsort(([1, 2, 0],))",
+"[2 0 1]"
+],
+[
+"np.diag([1, 2])",
+"[[1 0]\n [0 2]]"
+],
+[
+"np.trace(np.eye(3))",
+"3.0"
+],
+[
+"np.fill_diagonal(np.zeros((2, 2)), 1)",
+"None"
+],
+[
+"a.astype(float).tolist()",
+"[[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]"
+],
+[
+"a.flatten()",
+"[1 2 3 4 5 6]"
+],
+[
+"a.ravel()",
+"[1 2 3 4 5 6]"
+],
+[
+"a.max(axis=0)",
+"[4 5 6]"
+],
+[
+"np.ravel_multi_index((1, 2), (3, 4))",
+"6"
+],
+[
+"np.histogram([1, 2, 2, 5], bins=2)",
+"(array([3, 1]), array([1., 3., 5.]))"
+],
+[
+"np.isnan([1, np.nan])",
+"[False  True]"
+],
+[
+"np.bincount([0, 1, 1])",
+"[1 2]"
+],
+[
+"np.select([a > 4, a > 2], [100, 50], 0)",
+"[[  0   0  50]\n [ 50 100 100]]"
+],
+[
+"np.random.default_rng(0).normal(size=2).round(4)",
+"[ 0.1257 -0.1321]"
+],
+[
+"np.random.default_rng(1).choice(5, 2, replace=False)",
+"[1 2]"
+]
+],
+"rng": [
+[
+0,
+"r.normal(size=6)",
+"[ 0.12573022 -0.13210486  0.64042265  0.10490012 -0.53566937  0.36159505]"
+],
+[
+0,
+"r.standard_normal((2, 3))",
+"[[ 0.12573022 -0.13210486  0.64042265]\n [ 0.10490012 -0.53566937  0.36159505]]"
+],
+[
+0,
+"r.normal(5, 2, 4)",
+"[5.25146044 4.73579027 6.2808453  5.20980023]"
+],
+[
+0,
+"r.random(3)",
+"[0.63696169 0.26978671 0.04097352]"
+],
+[
+0,
+"r.integers(0, 10, 8)",
+"[8 6 5 2 3 0 0 0]"
+],
+[
+0,
+"r.integers(0, 100000, 3)",
+"[85062 63696 51113]"
+],
+[
+0,
+"r.permutation(7)",
+"[2 4 3 6 5 0 1]"
+],
+[
+0,
+"r.choice(5, 2, replace=False)",
+"[3 4]"
+],
+[
+0,
+"r.choice(40, 7, replace=False)",
+"[ 3  1  9 18 11 22 28]"
+],
+[
+0,
+"r.choice([3, 5, 9], 4)",
+"[9 5 5 3]"
+],
+[
+0,
+"r.choice([\"a\", \"b\", \"c\"], 3, p=[0.2, 0.5, 0.3])",
+"['b' 'b' 'a']"
+],
+[
+0,
+"r.uniform(-1, 1, 3)",
+"[ 0.27392337 -0.46042657 -0.91805295]"
+],
+[
+0,
+"r.exponential(2, 4)",
+"[1.35986381 2.0391942  0.03961333 0.00453865]"
+],
+[
+0,
+"r.poisson(3, 5)",
+"[2 0 7 1 4]"
+],
+[
+0,
+"r.binomial(10, 0.3, 5)",
+"[3 2 1 0 4]"
+],
+[
+0,
+"r.normal(size=3000)[-3:]",
+"[-1.65759515 -1.99552682 -0.61334415]"
+],
+[
+0,
+"r.shuffle(x := np.arange(6)) or x",
+"[3 2 5 4 0 1]"
+],
+[
+0,
+"r.lognormal(0, 1, 2)",
+"[1.1339762 0.8762491]"
+],
+[
+0,
+"r.beta(2, 3, 2)",
+"[0.32240531 0.16457302]"
+],
+[
+0,
+"r.gamma(2, 1, 2)",
+"[1.83431007 2.63769797]"
+],
+[
+0,
+"r.laplace(0, 1, 2)",
+"[ 0.32009973 -0.6169764 ]"
+],
+[
+0,
+"r.dirichlet([1, 2, 3])",
+"[0.13535118 0.29897115 0.56567768]"
+],
+[
+0,
+"r.geometric(0.3, 4)",
+"[2 3 1 1]"
+],
+[
+1,
+"r.normal(size=6)",
+"[ 0.34558419  0.82161814  0.33043708 -1.30315723  0.90535587  0.44637457]"
+],
+[
+1,
+"r.standard_normal((2, 3))",
+"[[ 0.34558419  0.82161814  0.33043708]\n [-1.30315723  0.90535587  0.44637457]]"
+],
+[
+1,
+"r.normal(5, 2, 4)",
+"[5.69116838 6.64323629 5.66087415 2.39368554]"
+],
+[
+1,
+"r.random(3)",
+"[0.51182162 0.9504637  0.14415961]"
+],
+[
+1,
+"r.integers(0, 10, 8)",
+"[4 5 7 9 0 1 8 9]"
+],
+[
+1,
+"r.integers(0, 100000, 3)",
+"[47318 51182 75516]"
+],
+[
+1,
+"r.permutation(7)",
+"[5 0 1 4 2 6 3]"
+],
+[
+1,
+"r.choice(5, 2, replace=False)",
+"[1 2]"
+],
+[
+1,
+"r.choice(40, 7, replace=False)",
+"[27 16  1 35  5 17 32]"
+],
+[
+1,
+"r.choice([3, 5, 9], 4)",
+"[5 5 9 9]"
+],
+[
+1,
+"r.choice([\"a\", \"b\", \"c\"], 3, p=[0.2, 0.5, 0.3])",
+"['b' 'c' 'a']"
+],
+[
+1,
+"r.uniform(-1, 1, 3)",
+"[ 0.02364325  0.90092739 -0.71168077]"
+],
+[
+1,
+"r.exponential(2, 4)",
+"[ 2.14605805  0.61690629 10.75087375  0.73285423]"
+],
+[
+1,
+"r.poisson(3, 5)",
+"[4 4 4 2 2]"
+],
+[
+1,
+"r.binomial(10, 0.3, 5)",
+"[3 5 1 5 2]"
+],
+[
+1,
+"r.normal(size=3000)[-3:]",
+"[-0.54632999  2.59621912 -0.70381698]"
+],
+[
+1,
+"r.shuffle(x := np.arange(6)) or x",
+"[4 0 2 1 5 3]"
+],
+[
+1,
+"r.lognormal(0, 1, 2)",
+"[1.41281503 2.27417681]"
+],
+[
+1,
+"r.beta(2, 3, 2)",
+"[0.39905349 0.62444794]"
+],
+[
+1,
+"r.gamma(2, 1, 2)",
+"[2.15380748 2.13069041]"
+],
+[
+1,
+"r.laplace(0, 1, 2)",
+"[0.02392724 2.31190229]"
+],
+[
+1,
+"r.dirichlet([1, 2, 3])",
+"[0.21056999 0.58249616 0.20693385]"
+],
+[
+1,
+"r.geometric(0.3, 4)",
+"[ 4  1 16  2]"
+],
+[
+42,
+"r.normal(size=6)",
+"[ 0.30471708 -1.03998411  0.7504512   0.94056472 -1.95103519 -1.30217951]"
+],
+[
+42,
+"r.standard_normal((2, 3))",
+"[[ 0.30471708 -1.03998411  0.7504512 ]\n [ 0.94056472 -1.95103519 -1.30217951]]"
+],
+[
+42,
+"r.normal(5, 2, 4)",
+"[5.60943416 2.92003179 6.50090239 6.88112943]"
+],
+[
+42,
+"r.random(3)",
+"[0.77395605 0.43887844 0.85859792]"
+],
+[
+42,
+"r.integers(0, 10, 8)",
+"[0 7 6 4 4 8 0 6]"
+],
+[
+42,
+"r.integers(0, 100000, 3)",
+"[ 8925 77395 65457]"
+],
+[
+42,
+"r.permutation(7)",
+"[3 2 6 4 1 5 0]"
+],
+[
+42,
+"r.choice(5, 2, replace=False)",
+"[0 3]"
+],
+[
+42,
+"r.choice(40, 7, replace=False)",
+"[39 33 16 23  3 27 37]"
+],
+[
+42,
+"r.choice([3, 5, 9], 4)",
+"[3 9 5 5]"
+],
+[
+42,
+"r.choice([\"a\", \"b\", \"c\"], 3, p=[0.2, 0.5, 0.3])",
+"['c' 'b' 'c']"
+],
+[
+42,
+"r.uniform(-1, 1, 3)",
+"[ 0.5479121  -0.12224312  0.71719584]"
+],
+[
+42,
+"r.exponential(2, 4)",
+"[4.80841721 4.67237931 4.769522   0.55958858]"
+],
+[
+42,
+"r.poisson(3, 5)",
+"[4 4 5 1 7]"
+],
+[
+42,
+"r.binomial(10, 0.3, 5)",
+"[4 3 5 4 1]"
+],
+[
+42,
+"r.normal(size=3000)[-3:]",
+"[ 2.33102467  0.81944757 -0.33412073]"
+],
+[
+42,
+"r.shuffle(x := np.arange(6)) or x",
+"[3 2 5 4 1 0]"
+],
+[
+42,
+"r.lognormal(0, 1, 2)",
+"[1.35624124 0.3534603 ]"
+],
+[
+42,
+"r.beta(2, 3, 2)",
+"[0.33841184 0.41040973]"
+],
+[
+42,
+"r.gamma(2, 1, 2)",
+"[2.09181727 2.83534559]"
+],
+[
+42,
+"r.laplace(0, 1, 2)",
+"[ 0.79387864 -0.13038563]"
+],
+[
+42,
+"r.dirichlet([1, 2, 3])",
+"[0.31747629 0.08613713 0.59638659]"
+],
+[
+42,
+"r.geometric(0.3, 4)",
+"[7 7 7 1]"
+]
+]
+}

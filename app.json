@@ -67,7 +67,8 @@
           "backgroundColor": "#6E43DB"
         }
       ],
-      "expo-system-ui"
+      "expo-system-ui",
+      "expo-sharing"
     ]
   }
 }

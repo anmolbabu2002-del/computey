@@ -1,0 +1,22 @@
+/** Bell curves and friends, drawn exactly like NumPy's default_rng does, so the same seed gives the same numbers here and on a laptop. */
+export type Src = { u64: () => bigint; double: () => number; below: (n: number) => number };
+type Tab = { k: number[]; w: number[]; f: number[] };
+/** Area under the tail of a bell curve. */
+function tail(r: number) { let b = 0; for (let n = 200; n > 0; n--) b = n / (r + b); return Math.exp(-r * r / 2) / (r + b); }
+function table(r: number, v: number, m: number, f: (x: number) => number, inv: (y: number) => number): Tab { const k = Array(256).fill(0), w = Array(256).fill(0), y = Array(256).fill(0), q = v / f(r); let d = r, t = r; k[0] = Math.floor(d / q * m); w[0] = q / m; w[255] = d / m; y[0] = 1; y[255] = f(d); for (let i = 254; i >= 1; i--) { d = inv(v / d + f(d)); k[i + 1] = Math.floor(d / t * m); t = d; y[i] = f(d); w[i] = d / m; } return { k, w, f: y }; }
+const NR = 3.6541528853610088, ER = 7.69711747013105, nf = (x: number) => Math.exp(-.5 * x * x), ef = (x: number) => Math.exp(-x); let nt: Tab | null = null, et: Tab | null = null;
+export function gauss(g: Src): number {
+  const t = (nt ??= table(NR, NR * nf(NR) + tail(NR), 2 ** 52, nf, y => Math.sqrt(-2 * Math.log(y)))); for (;;) { let r = g.u64(); const i = Number(r & 255n); r >>= 8n; const neg = (r & 1n) === 1n, a = Number((r >> 1n) & 0xfffffffffffffn), x = neg ? -a * t.w[i] : a * t.w[i]; if (a < t.k[i]) return x;
+    if (i === 0) for (;;) { const p = -Math.log1p(-g.double()) / NR, q = -Math.log1p(-g.double()); if (q + q > p * p) return ((BigInt(a) >> 8n) & 1n) === 1n ? -(NR + p) : NR + p; } else if ((t.f[i - 1] - t.f[i]) * g.double() + t.f[i] < nf(x)) return x; }
+}
+export function expo(g: Src): number { const t = (et ??= table(ER, (ER + 1) * ef(ER), 2 ** 53, ef, y => -Math.log(y))); for (;;) { let r = g.u64() >> 3n; const i = Number(r & 255n); r >>= 8n; const a = Number(r), x = a * t.w[i]; if (a < t.k[i]) return x; if (i === 0) return ER - Math.log1p(-g.double()); if ((t.f[i - 1] - t.f[i]) * g.double() + t.f[i] < ef(x)) return x; } }
+export function gamma(g: Src, s: number): number {
+  if (s === 1) return expo(g); if (s <= 0) return 0; if (s < 1) for (;;) { const u = g.double(), v = expo(g); if (u <= 1 - s) { const x = u ** (1 / s); if (x <= v) return x; } else { const y = -Math.log((1 - u) / s), x = (1 - s + s * y) ** (1 / s); if (x <= v + y) return x; } }
+  const b = s - 1 / 3, c = 1 / Math.sqrt(9 * b); for (;;) { let x: number, v: number; do { x = gauss(g); v = 1 + c * x; } while (v <= 0); v = v * v * v; const u = g.double(); if (u < 1 - .0331 * x * x * (x * x) || Math.log(u) < .5 * x * x + b * (1 - v + Math.log(v))) return b * v; }
+}
+export function beta(g: Src, a: number, b: number): number { if (a <= 1 && b <= 1) for (;;) { const u = g.double(), v = g.double(), x = u ** (1 / a), y = v ** (1 / b); if (x + y <= 1 && u + v > 0) return x / (x + y); } const p = gamma(g, a), q = gamma(g, b); return p / (p + q); }
+export function binomial(g: Src, n: number, p0: number): number { const p = Math.min(p0, 1 - p0), q = 1 - p; if (!n || !p) return p0 > .5 ? n : 0; let x = 0; if (p * n > 30) { for (let i = 0; i < n; i++) if (g.double() < p) x++; } else { const qn = Math.exp(n * Math.log(q)), m = n * p, top = Math.floor(Math.min(n, m + 10 * Math.sqrt(m * q + 1))); let px = qn, u = g.double(); while (u > px) { x++; if (x > top) { x = 0; px = qn; u = g.double(); } else { u -= px; px = (n - x + 1) * p * px / (x * q); } } } return p0 > .5 ? n - x : x; }
+export function geometric(g: Src, p: number): number { if (p >= 1 / 3) { let x = 1, s = p, d = p; const u = g.double(), q = 1 - p; while (u > s) { d *= q; s += d; x++; } return x; } return Math.ceil(-expo(g) / Math.log1p(-p)); }
+export function laplace(g: Src): number { for (;;) { const u = g.double(); if (u >= .5) return -Math.log(2 - u - u); if (u > 0) return Math.log(u + u); } }
+/** Some numbers below n, none of them twice. */
+export function choose(g: Src, n: number, m: number): number[] { const swap = (a: number[], first: number) => { for (let i = a.length - 1; i >= first; i--) { const j = g.below(i + 1); [a[i], a[j]] = [a[j], a[i]]; } }; if (n > 10000 && m > Math.floor(n / 50)) { const a = Array.from({ length: n }, (_, i) => i); swap(a, Math.max(n - m, 1)); return a.slice(n - m); } const had = new Set<number>(), out: number[] = []; for (let j = n - m; j < n; j++) { const v = g.below(j + 1), x = had.has(v) ? j : v; had.add(x); out.push(x); } swap(out, 1); return out; }
