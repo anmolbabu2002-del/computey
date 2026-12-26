@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# browser copy used by e2e/play.js, and built apps
+e2e/web/
+*.apk
+*.aab

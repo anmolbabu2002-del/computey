@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Modal, Platform, Pressable, ScrollView, StyleProp, Text, TextStyle, View, ViewStyle, useWindowDimensions } from 'react-native';
+import { Animated, Dimensions, Easing, Modal, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { F, shade, useTheme } from '../theme';
@@ -54,7 +54,8 @@ export function Card({ children, style, onPress, color, label }: { children: Rea
   const th = useTheme();
   const box: ViewStyle = { borderRadius: 20, borderWidth: color ? 0 : 2, borderColor: th.line, backgroundColor: color ?? th.card, padding: 16 };
   if (!onPress) return <View style={[box, style]}>{children}</View>;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => { sfx('tap'); buzz('light'); onPress(); }}>{({ pressed }) => <View style={[box, { borderBottomWidth: color ? 0 : pressed ? 2 : 5, marginTop: pressed && !color ? 3 : 0, opacity: pressed && color ? 0.92 : 1 }, style]}>{children}</View>}</Pressable>;
+  const { flex, width, alignSelf } = StyleSheet.flatten(style) ?? {};
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => { sfx('tap'); buzz('light'); onPress(); }} style={{ flex, width, alignSelf }}>{({ pressed }) => <View style={[box, { borderBottomWidth: color ? 0 : pressed ? 2 : 5, marginTop: pressed && !color ? 3 : 0, opacity: pressed && color ? 0.92 : 1 }, style, { flex: undefined, flexGrow: 1, width: undefined, alignSelf: undefined }]}>{children}</View>}</Pressable>;
 }
 export function Bar({ v, color, h = 14, bg, style, shine = true }: { v: number; color?: string; h?: number; bg?: string; style?: StyleProp<ViewStyle>; shine?: boolean }) {
   const th = useTheme(), a = useRef(new Animated.Value(v)).current;
@@ -136,7 +137,7 @@ export function IconBtn({ n, onPress, label, c, s = 24 }: { n: IconName; onPress
 }
 export function Seg<K extends string>({ opts, v, onChange, color }: { opts: [K, string][]; v: K; onChange: (k: K) => void; color?: string }) {
   const th = useTheme();
-  return <Row g={4} style={{ backgroundColor: th.soft, borderRadius: 14, padding: 4 }}>{opts.map(([k, l]) => <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: v === k }} onPress={() => { sfx('select'); buzz('pick'); onChange(k); }} style={{ flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, backgroundColor: v === k ? th.card : 'transparent', borderWidth: v === k ? 2 : 0, borderColor: th.line }}><T w="x" s={14} n={1} c={v === k ? color ?? th.primaryInk : th.sub}>{l}</T></Pressable>)}</Row>;
+  return <Row g={4} style={{ backgroundColor: th.soft, borderRadius: 14, padding: 4 }}>{opts.map(([k, l]) => <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: v === k }} onPress={() => { sfx('select'); buzz('pick'); onChange(k); }} style={{ flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, backgroundColor: v === k ? th.card : 'transparent', borderWidth: v === k ? 2 : 0, borderColor: th.line }}><T w="x" s={14} n={2} a="center" c={v === k ? color ?? th.primaryInk : th.sub}>{l}</T></Pressable>)}</Row>;
 }
 /** Speech bubble used next to the mascot. */
 export function Bubble({ children, tail = 'left', style }: { children: React.ReactNode; tail?: 'left' | 'down' | 'none'; style?: StyleProp<ViewStyle> }) {

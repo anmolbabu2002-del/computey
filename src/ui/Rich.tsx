@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View, StyleProp, TextStyle } from 'react-native';
 import { F, useTheme } from '../theme';
+import Svg, { Path } from 'react-native-svg';
 import { N, parseFx } from './fx';
 
 /** Inline markup: **bold**, *stress*, `code`. */
@@ -34,7 +35,7 @@ function Nodes({ ns, s, c }: { ns: N[]; s: number; c: string }): React.ReactElem
     switch (n.k) {
       case 't': return n.v.split(/(?<= )/).map((p, j) => <T key={i + '.' + j} v={p.replace(/ /g, '\u00A0')} />);
       case 'frac': return <View key={i} style={{ alignItems: 'center', marginHorizontal: s * .12 }}><R a={n.a} z={s * .84} /><View style={{ height: 2.2, borderRadius: 2, backgroundColor: c, alignSelf: 'stretch', marginVertical: 1 }} /><R a={n.b} z={s * .84} /></View>;
-      case 'sqrt': return <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}><T v="√" z={s * 1.12} /><View style={{ borderTopWidth: 2.2, borderColor: c, paddingTop: 1 }}><R a={n.a} /></View></View>;
+      case 'sqrt': return <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: s * .58, alignSelf: 'stretch' }}><Svg width="100%" height="100%" viewBox="0 0 10 20" preserveAspectRatio="none"><Path d="M.6 12.500L2.600 11.500L5.200 18.800L9.900 .8" stroke={c} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke" /></Svg></View><View style={{ borderTopWidth: 2.2, borderColor: c, paddingTop: 1, paddingHorizontal: s * .06 }}><R a={n.a} /></View></View>;
       case 'acc': return <View key={i} style={{ alignItems: 'center' }}><T v={n.m} z={s * .62} st={{ position: 'absolute', top: n.m === '‾' ? -s * .12 : -s * .16 }} /><R a={n.a} /></View>;
       case 'big': return n.v.length > 1 ? <View key={i} style={{ alignItems: 'center', marginHorizontal: s * .16 }}><T v={n.v} />{n.lo && <View style={{ marginTop: -s * .3 }}><R a={n.lo} z={s * .55} /></View>}</View>
         : <View key={i} style={{ alignItems: 'center', marginHorizontal: s * .12 }}>{n.hi && <View style={{ marginBottom: -s * .3 }}><R a={n.hi} z={s * .52} /></View>}<T v={n.v} z={s * 1.4} />{n.lo && <View style={{ marginTop: -s * .28 }}><R a={n.lo} z={s * .52} /></View>}</View>;

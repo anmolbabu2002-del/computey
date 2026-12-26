@@ -100,7 +100,8 @@ export function Player() {
   if (phase === 'end' && reward) return <Results kind={kind} id={id} reward={reward} passed={passed} seconds={Math.round((Date.now() - start.current) / 1000)} best={best} color={color} boss={unit ? world : undefined} right={right} missed={answers.current.filter(a => !a.ok).map(a => a.c)} />;
   if (phase === 'intro') return <Intro kind={kind} world={world} unitName={unit?.name} total={total} allowed={allowed} color={color} go={() => { sfx('whoosh'); setPhase('ask'); t0.current = start.current = Date.now(); }} back={() => nav.goBack()} />;
 
-  const prog = kind === 'sprint' ? left / SPRINT_S : (at + (phase === 'told' ? 1 : 0)) / queue.length, told = phase === 'told', ok = rep.ok, fight = kind === 'boss' || kind === 'exam';
+  if (__DEV__) (globalThis as any).__now = { it, rep, phase, at, skip: skipBroken };
+  const prog = kind === 'sprint' ? left / SPRINT_S : (at +(phase === 'told' ? 1 : 0)) / queue.length, told = phase === 'told', ok = rep.ok, fight = kind === 'boss' || kind === 'exam';
   return (
     <View style={{ flex: 1, backgroundColor: th.bg, paddingTop: ins.top }}>
       <Row style={{ height: 54, paddingHorizontal: 8, paddingRight: 16, width: '100%', maxWidth: MAXW, alignSelf: 'center' }} g={8}>

@@ -10,7 +10,7 @@ import { recall } from '../engine/memory';
 import { cheer } from '../engine/cheers';
 import { buzz, sfx } from '../audio';
 import { HEART_MS, MAX_HEARTS, useStore } from '../store';
-import { shade, useTheme } from '../theme';
+import { blend, shade, useTheme } from '../theme';
 import { Icon } from '../ui/Icon';
 import { Boss, Mascot, Mood } from '../ui/Mascot';
 import { Btn, Bubble, IconBtn, MAXW, Page, Pill, Pop, Pulse, Row, Sheet, T, Tag, Bar } from '../ui/kit';
@@ -117,5 +117,5 @@ export function WorldMap() {
 }
 export function Guide({ route }: any) {
   const nav = useNav(), th = useTheme(), s = useStore(), w = worldOf(route.params.world), u = w.units[route.params.unit];
-  return <Page title={u.name} onBack={() => nav.goBack()}><View style={{ borderRadius: 20, backgroundColor: w.color, padding: 16 }}><T w="x" s={13.5} c="#fff">Guidebook · {w.name}, unit {u.idx + 1}</T><T w="h" s={21} c="#fff">{u.blurb}</T></View>{u.lessons.map(l => <View key={l.id} style={{ borderRadius: 20, borderWidth: 2, borderColor: th.line, padding: 15, gap: 11 }}><Row g={8}><Icon n={s.done[l.id] ? 'check' : 'book'} s={19} c={s.done[l.id] ? th.primary : w.color} c2={th.bg} /><View style={{ flex: 1 }}><T w="h" s={17.5}>{l.name}</T><T w="b" s={14} c={th.sub}>{l.goal}</T></View></Row>{l.concepts.map(c => <Pressable key={c} accessibilityRole="button" onPress={() => nav.navigate('Concept', { id: c })}><T w="x" s={15.5} c={w.color}>{CONCEPT[c].term}</T><Rich s={CONCEPT[c].def} size={15.5} /></Pressable>)}</View>)}</Page>;
+  return <Page title={u.name} onBack={() => nav.goBack()}><View style={{ borderRadius: 20, backgroundColor: w.color, padding: 16 }}><T w="x" s={13.5} c="#fff">Guidebook · {w.name}, unit {u.idx + 1}</T><T w="h" s={21} c="#fff">{u.blurb}</T></View>{u.lessons.map(l => <View key={l.id} style={{ borderRadius: 20, borderWidth: 2, borderColor: th.line, padding: 15, gap: 11 }}><Row g={8}><Icon n={s.done[l.id] ? 'check' : 'book'} s={19} c={s.done[l.id] ? th.primary : w.color} c2={th.bg} /><View style={{ flex: 1 }}><T w="h" s={17.5}>{l.name}</T><T w="b" s={14} c={th.sub}>{l.goal}</T></View></Row>{l.concepts.map(c => <Pressable key={c} accessibilityRole="button" onPress={() => nav.navigate('Concept', { id: c })}><T w="x" s={15.5} c={blend(w.color, th.ink, .35)}>{CONCEPT[c].term}</T><Rich s={CONCEPT[c].def} size={15.5} /></Pressable>)}</View>)}</Page>;
 }

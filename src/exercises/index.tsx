@@ -55,7 +55,7 @@ function Learn({ step: s, color }: { step: Extract<Step, { k: 'learn' }>; color:
     <View style={{ gap: 18, flexGrow: 1 }}>
       <Row g={12} style={{ alignItems: 'flex-end' }}>
         <Mascot size={92} mood={s.term ? 'read' : 'happy'} />
-        <Bubble style={{ flex: 1, marginBottom: 14 }}>{s.term && <Row g={5} style={{ marginBottom: 1 }}><Icon n="spark" s={15} c={th.goldInk} /><T w="x" s={13} c={th.goldInk}>New idea</T></Row>}<T w="h" s={Math.min(22, (sw - 180) / (Math.max(...s.title.split(/[\s–-]/).map(x => x.length)) * .62))}>{s.title}</T></Bubble>
+        <Bubble style={{ flex: 1, marginBottom: 14 }}>{s.term && <Row g={5} style={{ marginBottom: 1 }}><Icon n="spark" s={15} c={th.goldInk} /><T w="x" s={13} c={th.goldInk}>New idea</T></Row>}<T w="h" s={Math.min(22, (sw - 180) / (Math.max(...s.title.split(/[\s–-]/).map(x => x.length)) * .565))}>{s.title}</T></Bubble>
       </Row>
       {s.v && <Vis v={s.v} color={color} />}
       {s.body.split('\n\n').map((b, i) => <Pop key={i} d={120 + i * 110} from="up"><Rich s={b} size={18} bold={th.primaryInk} /></Pop>)}
@@ -167,7 +167,7 @@ function Sort({ step: s, seed, locked, report }: ExProps<'sort'>) {
   const upd = (n: (number | null)[]) => { setPut(n); report({ ready: n.every(x => x !== null), ok: n.every((x, i) => x === all[i].gi) }); };
   return (
     <View style={{ gap: 14, flexGrow: 1 }}>
-      <View style={{ minHeight: 78, alignItems: 'center', justifyContent: 'center' }}>{cur >= 0 ? <Pop key={cur}><View style={{ borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: th.blue, backgroundColor: th.blueSoft, paddingHorizontal: 22, paddingVertical: 14 }}><Rich s={all[cur].x} size={18.5} align="center" style={{ fontFamily: F.x }} /></View></Pop> : <T w="b" s={15} c={th.sub}>{locked ? ' ' : 'All sorted! Tap an item to move it back.'}</T>}</View>
+      <View style={{ minHeight: 78, alignItems: 'center', justifyContent: 'center' }}>{cur >= 0 ? <Pop key={cur}><View testID={'cur-' + all[cur].gi} style={{ borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: th.blue, backgroundColor: th.blueSoft, paddingHorizontal: 22, paddingVertical: 14 }}><Rich s={all[cur].x} size={18.5} align="center" style={{ fontFamily: F.x }} /></View></Pop> : <T w="b" s={15} c={th.sub}>{locked ? ' ' : 'All sorted! Tap an item to move it back.'}</T>}</View>
       <Row g={10} style={{ alignItems: 'stretch', marginTop: 'auto' }}>{gs.map((g, gi) => (
         <View key={g} style={{ flex: 1, gap: 8 }}>
           <Tile testID={'grp-' + gi} label={`Put in ${g}`} center pad={10} style={{ minHeight: 60 }} disabled={cur < 0 || locked} onPress={() => { sfx('select'); upd(put.map((x, i) => (i === cur ? gi : x))); }}><T w="h" s={gs.length > 2 ? 14.5 : 16.5} a="center" c={SERIES[gi]}>{g}</T></Tile>

@@ -113,7 +113,7 @@ export const FORMULAS: { name: string; items: [string, string, string][] }[] = [
   { name: 'Vectors & matrices', items: [
     ['Dot product', 'a @dot b = @sum_{i} a_{i} b_{i}', 'Multiply matching numbers and add. **How much do two arrows agree?**'],
     ['Length (L2 norm)', '@norma@norm = @sqrt{@sum_{i} a_{i}^{2}}', 'Pythagoras in any number of dimensions.'],
-    ['Cosine similarity', 'cos @theta = @frac{a @dot b}{@norma@norm @norm@spb@norm}', 'Agreement in direction only. Length is ignored.'],
+    ['Cosine similarity', 'cos @theta = @frac{a @dot b}{@norma@norm @normb@norm}', 'Agreement in direction only. Length is ignored.'],
     ['Matrix product', '(AB)_{ij} = @sum_{k} A_{ik} B_{kj}', 'Row of A meets column of B. Inner sizes must match.'],
     ['Eigenvector', 'Av = @lambdav', 'A direction the matrix only stretches, never turns.'],
     ['SVD', 'A = U@SigmaV^{@T}', 'Any matrix = rotate, stretch, rotate.'],

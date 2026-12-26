@@ -91,7 +91,7 @@ export const sound = L('Sound and speech', 'From air to words and back', [
 ]);
 export const freshlab = L('Fresh from the lab', 'Synthetic data, GRPO, merging, FlashAttention', [
   learn('Synthetic training data (LLM)', 'Text written by a strong model to train another one.', 'Good text is running out. So a strong model writes **textbooks and exercises**, and a filter keeps only the best.', flow('strong model', 'write', 'filter', 'train small model')),
-  learn('Model collapse', 'Quality decays when models are trained again and again on their own output.', 'A copy of a copy of a copy… The rare and unusual **vanishes** first.', emo('🖼️', '📠', '📄', '📠', '🌫️')),
+  learn('Model collapse', 'Quality decays when models are trained again and again on their own output.', 'A copy of a copy of a copy… The rare and unusual **vanishes** first.', emo('🖼️', '📠', '📄', '🌫️')),
   on('Model collapse', mc('How do you prevent it?', ['Always keep real data in the mix', 'Use only generated text', 'Train for longer'], 'And filter the generated text strictly.')),
   on('Synthetic training data (LLM)', tf('Well-filtered synthetic exercises can make small models much better.', true, 'Quality beats quantity, once again.')),
   learn('GRPO', 'Compare a group of answers to the same question; reinforce the better ones.', 'Ask it **8 times**. Which answers are above the group’s average? More of those! No critic network needed.', bars([['answer 1', 1], ['answer 2', 0], ['answer 3', 1], ['answer 4', 0]])),
