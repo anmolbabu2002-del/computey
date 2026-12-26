@@ -5,6 +5,7 @@ import { CONCEPTS, LESSONS, WORLDS, stepById, worldOf } from '../content';
 import { real } from '../engine/session';
 import { rngOf } from '../engine/util';
 import { Exercise, Report } from '../exercises';
+import { GOALS } from '../labs';
 import { useStore } from '../store';
 import { useTheme } from '../theme';
 import { T } from '../ui/kit';
@@ -16,4 +17,4 @@ export function Stage() {
   const step = real(s0, rngOf(seed));
   return <View style={{ flex: 1, backgroundColor: th.bg }}><T w="m" s={11} c={th.faint} style={{ padding: 4 }}>{params.id} {rep.ready ? (rep.ok ? 'READY-OK' : 'READY-NO') : 'waiting'}</T><ScrollView contentContainerStyle={{ flexGrow: 1 }}><View key={params.id + seed} style={{ padding: 20, paddingTop: 8, flexGrow: 1 }}><Exercise step={step} seed={seed} locked={!!params.locked} report={on} color={worldOf(LESSONS.find(l => params.id.startsWith(l.id + '#'))!.world).color} /></View></ScrollView></View>;
 }
-export const expose = (nav: any) => { (globalThis as any).__computey = { nav, WORLDS, LESSONS, CONCEPTS, store: useStore }; };
+export const expose = (nav: any) => { (globalThis as any).__computey = { nav, WORLDS, LESSONS, CONCEPTS, GOALS, store: useStore }; };

@@ -4,6 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Outfit } from '../ui/Mascot';
 import { Grade, Mem, firstMemory, review, stage } from '../engine/memory';
 import { ACHIEVEMENTS, DEMOTE, PROMOTE, QUEST_GEMS, Quest, Stats, TIERS, leagueBoard, levelOf, questsFor, tierOf } from '../engine/rewards';
+import { sane } from './sane';
 import { addDays, clamp, dayKey, daysBetween, weekKey } from '../engine/util';
 
 export const MAX_HEARTS = 5, HEART_MS = 25 * 60000;
@@ -49,6 +50,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   /** Roll the clock forward: hearts, streak freezes, daily quests and the weekly league. */
   tick: () => {
     const s = get(), now = Date.now(), today = dayKey(now), p: Partial<Data> = {};
+    if (s.heartsAt > now) p.heartsAt = now;
     if (s.hearts < MAX_HEARTS) {
       const n = Math.floor((now - s.heartsAt) / HEART_MS);
       if (n > 0) { p.hearts = Math.min(MAX_HEARTS, s.hearts + n); p.heartsAt = s.heartsAt + n * HEART_MS; }
@@ -165,7 +167,7 @@ export const useStore = create<State>()(persist((set, get) => ({
 }), {
   name: 'computey-v1', storage: createJSONStorage(() => AsyncStorage), version: 1,
   partialize: s => { const o: any = {}; for (const k in s) if (typeof (s as any)[k] !== 'function' && k !== 'ready') o[k] = (s as any)[k]; return o; },
-  merge: (saved: any, cur) => ({ ...cur, ...saved, settings: { ...cur.settings, ...saved?.settings }, stats: { ...cur.stats, ...saved?.stats } }),
+  merge: (saved: any, cur) => sane(saved, cur as any) as State,
   onRehydrateStorage: () => () => { setTimeout(() => { useStore.setState({ ready: true }); useStore.getState().tick(); }, 0); },
 }));
 

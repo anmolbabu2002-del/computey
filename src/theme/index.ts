@@ -42,6 +42,7 @@ export const F = {
 
 /** Darken (amt<0) or lighten (amt>0) a hex colour. */
 export function shade(hex: string, amt: number): string {
+  if (hex.length === 4) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
   const n = parseInt(hex.slice(1), 16);
   const f = (v: number) => Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt);
   const p = (v: number) => f(v).toString(16).padStart(2, '0');

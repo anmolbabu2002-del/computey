@@ -7,6 +7,7 @@ import { Bar, Btn, Row, T } from '../ui/kit';
 import { Axes, Curve, Dot, Panel, Pixels, TableView, curve, frame, useW } from '../visuals';
 import { clamp, fmt } from '../engine/util';
 import { P3, dbscan, mean, mseOf, polyfit, splitGini, stump } from '../engine/ml';
+import { metrics } from './metrics';
 import { Goal, LabProps, Slider, Stat, Touch, useReport } from './core';
 
 /** {head,rows,bad:[[r,c]]} tap the problem cells of a table. */
@@ -61,7 +62,7 @@ export function Boundary({ p, locked, report }: LabProps) {
   return <View style={{ gap: 9 }}><Goal s={p.margin ? 'No mistakes, and the widest street you can' : p.err ? `At most ${p.err} mistakes` : 'Separate the two groups'} ok={ok} /><Panel h={W * .86 + 4} w={W}><Svg width={W - 4} height={W * .86}><Path d={side(1)} fill={SERIES[flip > 0 ? 1 : 0]} opacity={.15} /><Path d={side(-1)} fill={SERIES[flip > 0 ? 0 : 1]} opacity={.15} />{p.margin && err === 0 && [mar, -mar].map(k => <Line key={k} {...ln(k)} stroke={th.sub} strokeWidth={2} strokeDasharray="6 5" />)}<Line {...ln(0)} stroke={ok ? th.primary : th.ink} strokeWidth={4.500} />{p.pts.map((q: P3, i: number) => { const w = (S[i] * flip > 0 ? 1 : 0) !== q[2]; return <Dot key={i} x={f.X(q[0])} y={f.Y(q[1])} k={q[2]} ring={w ? th.bad : p.margin && !err && Math.abs(Math.abs(S[i]) - mar) < .02 ? th.gold : undefined} />; })}</Svg></Panel>
     <Row g={9}><Stat l="mistakes" v={String(err)} tone={err <= (p.err ?? 0) ? 'good' : 'bad'} />{p.margin && <Stat l="street width" v={fmt(mar * 2)} tone={ok ? 'good' : undefined} />}</Row><Slider v={a} min={0} max={180} step={3} label="Turn the line" show={a + '°'} dis={locked} onChange={x => { setA(x); setT(true); }} /><Slider v={o} min={-.8} max={.8} step={.04} label="Shift the line" color={th.violet} dis={locked} onChange={x => { setO(x); setT(true); }} /></View>;
 }
-export const metrics = (sc: [number, number][], t: number) => { let tp = 0, fp = 0, fn = 0, tn = 0; sc.forEach(([s, y]) => (s >= t ? (y ? tp++ : fp++) : y ? fn++ : tn++)); const pr = tp + fp ? tp / (tp + fp) : 1, re = tp + fn ? tp / (tp + fn) : 1; return { tp, fp, fn, tn, p: pr, r: re, f1: pr + re ? 2 * pr * re / (pr + re) : 0, acc: (tp + tn) / sc.length, fpr: fp + tn ? fp / (fp + tn) : 0 }; };
+export { metrics } from './metrics';
 /** {sc:[[score,label]],want:(m)=>boolean,goalText,yes,no} drag a decision threshold. */
 export function Threshold({ p, locked, report }: LabProps) {
   const th = useTheme(), W = useW(), [t, setT] = useState(p.t0 ?? .5), [d, setD] = useState(false), m = metrics(p.sc, t), ok = p.want(m), X = (s: number) => 14 + s * (W - 32), stackAt: Record<string, number> = {};

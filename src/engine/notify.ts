@@ -9,7 +9,7 @@ export async function remindDaily(hour: number | null, streak: number): Promise<
     if (hour === null) return true;
     const p = await N.requestPermissionsAsync(); if (!p.granted) return false;
     if (Platform.OS === 'android') await N.setNotificationChannelAsync('daily', { name: 'Daily reminder', importance: N.AndroidImportance.DEFAULT });
-    await N.scheduleNotificationAsync({ content: { title: streak > 1 ? `Keep your ${streak}-day streak alive!` : 'Computey is waiting for you', body: LINES[Math.floor(Math.random() * LINES.length)] }, trigger: { type: N.SchedulableTriggerInputTypes.DAILY, hour, minute: 0, channelId: 'daily' } });
+    await N.scheduleNotificationAsync({ content: { title: streak > 1 ? `Keep your ${streak}-day streak alive!` : 'Axi is waiting for you', body: LINES[Math.floor(Math.random() * LINES.length)] }, trigger: { type: N.SchedulableTriggerInputTypes.DAILY, hour, minute: 0, channelId: 'daily' } });
     return true;
   } catch { return false; }
 }

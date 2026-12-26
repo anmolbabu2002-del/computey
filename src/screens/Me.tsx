@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Switch, TextInput, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import Svg, { Circle, G, Line, Path, Text as ST } from 'react-native-svg';
-import { CONCEPTS, EXERCISES, LESSONS, WORLDS } from '../content';
+import { CONCEPTS, EXERCISES, LESSONS, LESSON_BY_ID, WORLDS } from '../content';
+import { Sticker } from '../ui/Sticker';
 import { stage } from '../engine/memory';
 import { ACHIEVEMENTS, DEMOTE, PROMOTE, QUEST_GEMS, QUEST_ICON, QUEST_TEXT, TIERS, leagueBoard, levelOf, tierOf } from '../engine/rewards';
 import { DAY, addDays, dayKey } from '../engine/util';
@@ -41,11 +42,12 @@ function Radar({ w }: { w: number }) {
   return <Svg width={w} height={h} style={{ alignSelf: 'center' }}>{[.25, .5, .75, 1].map(k => <Path key={k} d={poly(() => k)} stroke={th.line} strokeWidth={2} fill="none" />)}{p.map((_, i) => { const q = at(i, 1); return <Line key={i} x1={cx} y1={cy} x2={q[0]} y2={q[1]} stroke={th.line} strokeWidth={1.5} />; })}<Path d={poly(i => Math.max(.04, p[i].v))} fill={th.primary} fillOpacity={.35} stroke={th.primary} strokeWidth={3.5} strokeLinejoin="round" />{p.map((q, i) => { const [x, y] = at(i, 1.14), a = Math.abs(x - cx) < 12 ? 'middle' : x > cx ? 'start' : 'end', ls = a === 'middle' ? [q.n] : q.n.split(/(?<=&) | (?=ML|learning)/), y0 = y + (y < cy - R * .9 ? -4 : y > cy + R * .9 ? 10 : 5) - (ls.length - 1) * 7; return <G key={i}>{ls.map((l, j) => <ST key={j} x={x} y={y0 + j * 14} fontSize={12} fontFamily={F.x} fill={th.ink} textAnchor={a}>{l}</ST>)}</G>; })}</Svg>;
 }
 export function Me() {
-  const s = useStore(), th = useTheme(), nav = useNav(), lv = levelOf(s.xp), W = useW(), got = ACHIEVEMENTS.filter(a => s.badges[a.id]).length;
+  const s = useStore(), th = useTheme(), nav = useNav(), lv = levelOf(s.xp), W = useW(), got = ACHIEVEMENTS.filter(a => s.badges[a.id]).length, last = Object.keys(s.done).filter(k => LESSON_BY_ID[k]).sort((a, b) => s.done[b].at - s.done[a].at), latest = Array.from({ length: 5 }, (_, i) => last[i] as string | undefined);
   return <Page title="Me" right={<IconBtn n="gear" label="Settings" onPress={() => nav.navigate('Settings')} />}>
-    <View style={{ borderRadius: 24, backgroundColor: th.tealSoft, padding: 16, alignItems: 'center', gap: 6 }}><Mascot size={138} mood={s.streak > 6 ? 'cool' : 'happy'} /><T w="h" s={26}>{s.name || 'Mystery Learner'}</T><T w="x" s={15} c={th.sub}>Level {lv.level} · {lv.title}</T><Bar v={lv.into / lv.need} color={th.gold} h={16} style={{ alignSelf: 'stretch', marginTop: 4 }} bg={th.card} /><T w="b" s={13.5} c={th.sub}>{lv.need - lv.into} XP to level {lv.level + 1}</T><Btn small ghost label="Dress up Computey" icon="gift" onPress={() => nav.navigate('Shop')} style={{ alignSelf: 'stretch' }} /></View>
+    <View style={{ borderRadius: 24, backgroundColor: th.tealSoft, padding: 16, alignItems: 'center', gap: 6 }}><Mascot size={138} mood={s.streak > 6 ? 'cool' : 'happy'} /><T w="h" s={26}>{s.name || 'Mystery Learner'}</T><T w="x" s={15} c={th.sub}>Level {lv.level} · {lv.title}</T><Bar v={lv.into / lv.need} color={th.gold} h={16} style={{ alignSelf: 'stretch', marginTop: 4 }} bg={th.card} /><T w="b" s={13.5} c={th.sub}>{lv.need - lv.into} XP to level {lv.level + 1}</T><Btn small ghost label="Dress up Axi" icon="gift" onPress={() => nav.navigate('Shop')} style={{ alignSelf: 'stretch' }} /></View>
     <Row g={10} wrap>{([['flame', s.streak, 'day streak', th.orange], ['bolt', s.xp, 'total XP', th.gold], ['brain', Object.keys(s.mem).length, 'ideas learned', th.violet], ['book', s.stats.lessons, 'lessons done', th.blue]] as const).map(([i, v, l, c]) => <View key={l} style={{ width: '47%', flexGrow: 1, borderRadius: 18, borderWidth: 2, borderColor: th.line, paddingVertical: 13, paddingHorizontal: W < 350 ? 10 : 13, flexDirection: 'row', gap: W < 350 ? 7 : 10, alignItems: 'center' }}><Icon n={i} s={W < 350 ? 25 : 30} c={c} c2={th.card} /><View><T w="h" s={20}>{v}</T><T w="b" s={13} c={th.sub}>{l}</T></View></View>)}</Row>
     <Card style={{ gap: 8 }} label="Road to expert" onPress={() => nav.navigate('Road')}><Row style={{ justifyContent: 'space-between' }}><T w="h" s={18}>Road to expert</T><Icon n="next" s={18} c={th.faint} /></Row><Radar w={W - 36} /></Card>
+    <Card style={{ gap: 11 }} label="Sticker album" onPress={() => nav.navigate('Album')}><Row style={{ justifyContent: 'space-between' }}><T w="h" s={18}>Sticker album</T><T w="h" s={15} c={th.sub}>{Object.keys(s.done).length} / {LESSONS.length}</T></Row><Row g={9} style={{ justifyContent: 'space-between' }}>{latest.map((id, i) => <Sticker key={i} id={id ?? 'none'} got={!!id} size={(W - 36 - 4 * 9) / 5} />)}</Row></Card>
     <Card style={{ gap: 10 }} label="Achievements" onPress={() => nav.navigate('Badges')}><Row style={{ justifyContent: 'space-between' }}><T w="h" s={18}>Achievements</T><T w="h" s={15} c={th.sub}>{got} / {ACHIEVEMENTS.length}</T></Row><Row g={9}>{ACHIEVEMENTS.slice().sort((a, b) => (s.badges[b.id] ? 1 : 0) - (s.badges[a.id] ? 1 : 0)).slice(0, 5).map(a => <View key={a.id} style={{ flex: 1, aspectRatio: 1, borderRadius: 16, backgroundColor: s.badges[a.id] ? a.color : th.soft, alignItems: 'center', justifyContent: 'center' }}><Icon n={a.icon} s={28} c={s.badges[a.id] ? '#fff' : th.faint} c2={s.badges[a.id] ? a.color : th.soft} /></View>)}</Row></Card>
   </Page>;
 }
@@ -58,6 +60,11 @@ export function Road() {
     <Card style={{ gap: 9 }}><T w="h" s={18}>Milestones</T>{mile.map(([t, ok]) => <Row key={t} g={10}><Icon n={ok ? 'check' : 'flag'} s={20} c={ok ? th.primary : th.faint} /><T w="x" s={15.5} c={ok ? th.ink : th.sub}>{t}</T></Row>)}</Card>
     <T w="b" s={14} c={th.sub} a="center">{WORLDS.length} worlds · {LESSONS.length} lessons · {CONCEPTS.length} ideas · {EXERCISES}+ exercises</T>
   </Page>;
+}
+/** Every lesson hides one sticker. A page per world. */
+export function Album() {
+  const s = useStore(), th = useTheme(), nav = useNav(), W = useW(), z = Math.min(76, (W - 36 - 30) / 4), n = Object.keys(s.done).filter(k => LESSON_BY_ID[k]).length;
+  return <Page title="Sticker album" onBack={() => nav.goBack()}><T w="b" s={15.5} c={th.sub}>Every lesson hides one sticker. You have {n} of {LESSONS.length}.</T>{WORLDS.map(w => { const ls = w.units.flatMap(u => u.lessons), d = ls.filter(l => s.done[l.id]).length; return <Card key={w.id} style={{ gap: 12 }}><Row g={9}><Icon n={w.icon} s={23} c={w.color} c2={th.card} /><T w="h" s={18} style={{ flex: 1 }}>{w.name}</T><T w="h" s={15} c={d === ls.length ? th.primaryInk : th.sub}>{d === ls.length ? 'Complete!' : `${d} / ${ls.length}`}</T></Row><Row g={10} wrap style={{ justifyContent: 'center' }}>{ls.map(l => <Sticker key={l.id} id={l.id} size={z} got={!!s.done[l.id]} label={d > 0} />)}</Row></Card>; })}</Page>;
 }
 export function Badges() {
   const s = useStore(), th = useTheme(), nav = useNav();
@@ -72,7 +79,7 @@ export function Shop() {
     <Power icon="snow" c={th.blue} n="Streak freeze" t={`Protects your streak for a missed day. You have ${s.freezes} of 3.`} cost={80} off={s.freezes >= 3 ? 'Full' : ''} go={() => { if (s.buy(80, d => ({ freezes: d.freezes + 1 }))) sfx('unlock'); }} />
     <Power icon="bolt" c={th.gold} n="Double XP" t={dbl ? `Active for ${Math.ceil((s.doubleUntil - Date.now()) / 60000)} more minutes!` : 'Twice the XP for 20 minutes.'} cost={60} off={dbl ? 'On' : ''} go={() => { if (s.buy(60, () => ({ doubleUntil: Date.now() + 20 * 60000 }))) sfx('levelup'); }} />
     <Power icon="heart" c={th.bad} n="Full hearts" t="Fill all five hearts right now." cost={30} off={s.hearts >= 5 ? 'Full' : ''} go={() => { if (s.buy(30, () => ({ hearts: 5 }))) sfx('heal'); }} />
-    <T w="h" s={20}>Computey’s wardrobe</T>
+    <T w="h" s={20}>Axi’s wardrobe</T>
     <View style={{ alignItems: 'center', gap: 8, borderRadius: 24, backgroundColor: th.tealSoft, padding: 16 }}><Mascot size={150} outfit={try_} mood={own ? 'happy' : 'love'} jump={yay} /><Btn style={{ alignSelf: 'stretch' }} sound={null} label={own ? (s.outfit === try_ ? 'Wearing it' : 'Wear it') : `Buy for ${it[2]} gems`} icon={own ? undefined : 'gem'} color={own ? th.primary : th.blue} disabled={own ? s.outfit === try_ : s.gems < it[2]} onPress={() => { if (own) { s.set({ outfit: try_ }); sfx('select'); } else if (s.buy(it[2], d => ({ outfits: [...d.outfits, try_], outfit: try_ }))) { sfx('chest'); setY(Date.now()); } }} /></View>
     <Row g={10} wrap>{WEAR.map(([o, n, c]) => <View key={o} style={{ width: '30%', flexGrow: 1 }}><Card label={n} onPress={() => setTry(o)} style={{ alignItems: 'center', padding: 9, borderColor: try_ === o ? th.blue : th.line }}><Mascot size={62} outfit={o} still /><T w="x" s={13} n={1}>{n}</T><T w="h" s={13} c={s.outfits.includes(o) ? th.primaryInk : th.blueInk}>{s.outfits.includes(o) ? 'Owned' : c}</T></Card></View>)}</Row>
   </Page>{yay > 0 && <Confetti k={yay} n={40} />}</View>;

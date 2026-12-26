@@ -7,7 +7,8 @@ import type { State } from '../store';
 import { Mem, isDue, recall } from './memory';
 import { Rng, hash, pick, rngOf, shuffle } from './util';
 
-export type Item = { step: Step; uid: string; seed: number; flash?: boolean; retry?: boolean };
+/** `tries` counts earlier misses of this same question; `base` is its original, full-strength form. */
+export type Item = { step: Step; uid: string; seed: number; flash?: boolean; retry?: boolean; tries?: number; base?: Step };
 export type Snapshot = Pick<State, 'mem' | 'done' | 'mistakes'>;
 const isQ = (s: Step) => s.k !== 'learn';
 let n = 0;
@@ -73,16 +74,17 @@ export function interleave(ids: string[]): string[] {
   return o;
 }
 
-export function buildLesson(l: Lesson, s: Snapshot, now = Date.now(), seed = now): Item[] {
-  const r = rngOf(seed ^ hash(l.id)), own = new Set(l.concepts);
-  const items = l.steps.map(st => item(st, r));
-  // echoes first (ideas from the last lessons get tested again right away), then whatever is fading most
-  const known = weakest(s.mem, now).filter(c => !own.has(c));
+/** Old ideas to slip into a lesson: echoes first (the last lessons get tested again right away), then whatever fades most. */
+export function flashbacks(l: Lesson, s: Snapshot, now: number, r: Rng, max = 4): Item[] {
+  const own = new Set(l.concepts), known = weakest(s.mem, now).filter(c => !own.has(c));
   const echo = known.filter(c => s.mem[c].echo).sort((a, b) => s.mem[b].at - s.mem[a].at).slice(0, 2);
-  const fade = known.filter(c => !echo.includes(c)).slice(0, 4 - echo.length);
-  const flash = interleave([...echo, ...fade]).map(c => questionFor(c, s.mem[c], r, { labs: false })).filter(Boolean) as Step[];
+  const fade = known.filter(c => !echo.includes(c)).slice(0, max - echo.length);
+  return (interleave([...echo, ...fade]).map(c => questionFor(c, s.mem[c], r, { labs: false })).filter(Boolean) as Step[]).map(q => item(q, r, { flash: true }));
+}
+export function buildLesson(l: Lesson, s: Snapshot, now = Date.now(), seed = now): Item[] {
+  const r = rngOf(seed ^ hash(l.id)), items = l.steps.map(st => item(st, r)), f = flashbacks(l, s, now, r);
   // one opens the lesson as a warm-up, the rest are woven in after questions, never straight after a teaching card
-  const out: Item[] = []; const f = flash.map(q => item(q, r, { flash: true }));
+  const out: Item[] = [];
   if (f.length) out.push(f.shift()!);
   const qs = items.map((x, i) => (isQ(x.step) ? i : -1)).filter(i => i >= 0), gap = Math.max(2, Math.floor(qs.length / (f.length + 1)));
   let q = 0;
@@ -130,7 +132,6 @@ export function buildConcept(cid: string, s: Snapshot, seed = Date.now()): Item[
   let k = 0; while (qs.length < 5) qs.push(defQuestion(c, r, k++ % 3));
   return qs.map(q => item(q, r, { flash: true }));
 }
-export const retryOf = (i: Item): Item => ({ ...i, uid: i.uid + 'r', retry: true, seed: i.seed + 1 });
 
 // ------------------------------------------------------------------ progress along the path
 export type Snap2 = Pick<State, 'done' | 'bosses' | 'exams' | 'skipped' | 'mem' | 'sinceQuiz'>;

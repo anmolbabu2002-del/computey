@@ -1,0 +1,2 @@
+/** Counts and scores of a yes/no classifier at one threshold. */
+export const metrics = (sc: [number, number][], t: number) => { let tp = 0, fp = 0, fn = 0, tn = 0; sc.forEach(([s, y]) => (s >= t ? (y ? tp++ : fp++) : y ? fn++ : tn++)); const pr = tp + fp ? tp / (tp + fp) : 1, re = tp + fn ? tp / (tp + fn) : 1; return { tp, fp, fn, tn, p: pr, r: re, f1: pr + re ? 2 * pr * re / (pr + re) : 0, acc: (tp + tn) / sc.length, fpr: fp + tn ? fp / (fp + tn) : 0 }; };

@@ -4,8 +4,7 @@ import type { Step } from '../content/dsl';
 import { F, SERIES, useTheme } from '../theme';
 import { buzz, sfx } from '../audio';
 import { Icon } from '../ui/Icon';
-import { Mascot } from '../ui/Mascot';
-import { Bubble, Pop, Row, T, Tile, Tone } from '../ui/kit';
+import { Pop, Row, T, Tile, Tone } from '../ui/kit';
 import { Rich } from '../ui/Rich';
 import { CodeLine, Vis, codeSize, useW } from '../visuals';
 import { fmt, rngOf, shuffle } from '../engine/util';
@@ -13,24 +12,29 @@ import { Pad, parseNum } from '../ui/Pad';
 import { Lab } from '../labs';
 
 export type Report = { ready: boolean; ok: boolean; auto?: boolean };
-export type ExProps<K extends Step['k'] = Step['k']> = { step: Extract<Step, { k: K }>; seed: number; locked: boolean; report: (r: Report) => void; color: string };
+export type ExProps<K extends Step['k'] = Step['k']> = { step: Extract<Step, { k: K }>; seed: number; locked: boolean; report: (r: Report) => void; color: string; help?: number; onSkip?: () => void; onShown?: () => void };
 
 const ASK: Record<string, string> = { mc: 'Pick the best answer', multi: 'Select all that apply', tf: 'True or false?', fill: 'Fill in the blanks', num: 'Work it out', match: 'Match the pairs', order: 'Tap in the right order', sort: 'Sort them out', code: 'Complete the code', bug: 'Find the buggy line', lab: 'Hands-on lab' };
 
 export function Exercise(p: ExProps & { flash?: boolean; retry?: boolean; topic?: string | null }) {
   const th = useTheme(), s = p.step;
   if (s.k === 'learn') return <Learn step={s} color={p.color} />;
-  const tag = p.retry ? ['Second chance', th.orangeInk, 'refresh'] as const : p.flash ? ['Flashback', th.violetInk, 'brain'] as const : s.k === 'lab' ? ['Hands-on lab', th.blueInk, 'flask'] as const : [ASK[s.k], th.sub, null] as const;
+  const tag = p.retry ? [(p.help ?? 1) > 1 ? 'One more, nice and easy' : 'Second chance', th.orangeInk, 'refresh'] as const : p.flash ? ['Flashback', th.violetInk, 'brain'] as const : s.k === 'lab' ? ['Hands-on lab', th.blueInk, 'flask'] as const : [ASK[s.k], th.sub, null] as const;
   const q = 'q' in s ? s.q : undefined;
-  const talk = (s.k === 'mc' || s.k === 'tf' || s.k === 'multi' || s.k === 'num') && !('v' in s && s.v) && (q?.length ?? 0) < 130 && !q?.includes('\n') && p.seed % 6 < (s.k === 'multi' ? 2 : 5);
   return (
     <View style={{ gap: 16, flexGrow: 1 }}>
       <Row g={6}>{tag[2] && <Icon n={tag[2]} s={17} c={tag[1]} c2={th.bg} />}<T w="x" s={14} c={tag[1]}>{tag[0]}</T>{p.topic && <View style={{ marginLeft: 4, flexShrink: 1, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 9, backgroundColor: th.soft }}><T w="b" s={13} c={th.sub} n={1}>{p.topic}</T></View>}</Row>
-      {s.k !== 'fill' && q && (talk ? <Row g={14} style={{ alignItems: 'flex-start' }}><Mascot size={86} mood={p.seed % 2 ? 'happy' : 'think'} /><Bubble style={{ flex: 1, marginTop: 6 }}><Rich s={q} size={18} bold={th.blueInk} /></Bubble></Row> : <Rich s={q} size={20} bold={th.blueInk} style={{ lineHeight: 28 }} />)}
+      {s.k !== 'fill' && q && <Rich s={q} size={20} bold={th.blueInk} style={{ lineHeight: 28 }} />}
       {'v' in s && s.v && <Vis v={s.v} color={p.color} />}
+      {!!p.help && !p.locked && 'why' in s && s.k !== 'lab' && <Hint s={s.why} />}
       <Body {...p} />
     </View>
   );
+}
+/** On a second try, the explanation is one tap away. */
+function Hint({ s }: { s: string }) {
+  const th = useTheme(), [on, setOn] = useState(false);
+  return on ? <Pop from="up"><View style={{ borderRadius: 16, backgroundColor: th.goldSoft, padding: 13, flexDirection: 'row', gap: 10 }}><Icon n="bulb" s={22} c={th.gold} /><View style={{ flex: 1 }}><Rich s={s} size={15.5} c={th.dark ? th.goldInk : '#6B4700'} /></View></View></Pop> : <Pressable testID="hint" accessibilityRole="button" onPress={() => { sfx('select'); setOn(true); }} style={{ alignSelf: 'flex-start', minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon n="bulb" s={20} c={th.gold} /><T w="h" s={15.5} c={th.goldInk}>Need a hint?</T></Pressable>;
 }
 function Body(p: ExProps) {
   switch (p.step.k) {
@@ -44,7 +48,7 @@ function Body(p: ExProps) {
     case 'sort': return <Sort {...(p as ExProps<'sort'>)} />;
     case 'code': return <CodeFill {...(p as ExProps<'code'>)} />;
     case 'bug': return <Bug {...(p as ExProps<'bug'>)} />;
-    case 'lab': return <Lab id={p.step.id2} p={p.step.p} seed={p.seed} locked={p.locked} report={p.report} color={p.color} />;
+    case 'lab': return <Lab id={p.step.id2} p={p.step.p} seed={p.seed} locked={p.locked} report={p.report} color={p.color} hint={p.help ? p.step.why : undefined} onSkip={p.onSkip} onShown={p.onShown} />;
     default: return null;
   }
 }
@@ -53,10 +57,7 @@ function Learn({ step: s, color }: { step: Extract<Step, { k: 'learn' }>; color:
   const th = useTheme(), sw = useWindowDimensions().width;
   return (
     <View style={{ gap: 18, flexGrow: 1 }}>
-      <Row g={12} style={{ alignItems: 'flex-end' }}>
-        <Mascot size={92} mood={s.term ? 'read' : 'happy'} />
-        <Bubble style={{ flex: 1, marginBottom: 14 }}>{s.term && <Row g={5} style={{ marginBottom: 1 }}><Icon n="spark" s={15} c={th.goldInk} /><T w="x" s={13} c={th.goldInk}>New idea</T></Row>}<T w="h" s={Math.min(22, (sw - 180) / (Math.max(...s.title.split(/[\s–-]/).map(x => x.length)) * .565))}>{s.title}</T></Bubble>
-      </Row>
+      <View>{s.term && <Row g={5} style={{ marginBottom: 3 }}><Icon n="spark" s={16} c={th.goldInk} /><T w="x" s={14} c={th.goldInk}>New idea</T></Row>}<T w="h" s={Math.min(29, (sw - 44) / (Math.max(...s.title.split(/[\s–-]/).map(x => x.length)) * .565))} style={{ lineHeight: 35 }}>{s.title}</T></View>
       {s.v && <Vis v={s.v} color={color} />}
       {s.body.split('\n\n').map((b, i) => <Pop key={i} d={120 + i * 110} from="up"><Rich s={b} size={18} bold={th.primaryInk} /></Pop>)}
       {s.def && <Pop d={330} from="up"><View style={{ borderRadius: 16, backgroundColor: th.goldSoft, padding: 14, flexDirection: 'row', gap: 10 }}><Icon n="bulb" s={24} c={th.gold} /><View style={{ flex: 1 }}><Rich s={s.def} size={16} c={th.dark ? th.goldInk : '#6B4700'} /></View></View></Pop>}
@@ -157,13 +158,13 @@ function Match({ step: s, seed, locked, report }: ExProps<'match'>) {
   const col = (side: 0 | 1, ids: number[]) => <View style={{ flex: side ? 1.25 : 1, gap: 10 }}>{ids.map(i => { const d = done.includes(i), t: Tone = d ? 'good' : bad?.[side] === i ? 'bad' : sel?.[0] === side && sel[1] === i ? 'on' : 'idle'; return <Tile key={i} testID={`m${side}-${i}`} label={s.pairs[i][side]} tone={t} disabled={d || locked} center pad={10} onPress={() => tap(side, i)} style={{ flex: 1, minHeight: 58, opacity: d ? .5 : 1 }}><Rich s={s.pairs[i][side]} size={s.pairs[i][side].length > 34 ? 13.8 : 15.5} align="center" style={{ fontFamily: F.b }} /></Tile>; })}</View>;
   return <Row g={11} style={{ alignItems: 'stretch', marginTop: 'auto' }}>{col(0, L)}{col(1, R)}</Row>;
 }
-function Order({ step: s, seed, locked, report }: ExProps<'order'>) {
-  const th = useTheme(), ids = useMemo(() => { const r = rngOf(seed); let o = shuffle(s.items.map((_, i) => i), r); while (o.every((x, i) => x === i)) o = shuffle(o, r); return o; }, [s, seed]), [seq, setSeq] = useState<number[]>([]);
-  const tap = (i: number) => { const n = seq.includes(i) ? seq.filter(x => x !== i) : [...seq, i]; setSeq(n); sfx('select'); report({ ready: n.length === ids.length, ok: n.every((x, j) => x === j) }); };
+function Order({ step: s, seed, locked, report, help = 0 }: ExProps<'order'>) {
+  const th = useTheme(), ids = useMemo(() => { const r = rngOf(seed); let o = shuffle(s.items.map((_, i) => i), r); while (o.every((x, i) => x === i)) o = shuffle(o, r); return o; }, [s, seed]), given = Math.min(help, s.items.length - 2), [seq, setSeq] = useState<number[]>(() => Array.from({ length: given }, (_, i) => i));
+  const tap = (i: number) => { if (i < given) return; const n = seq.includes(i) ? seq.filter(x => x !== i) : [...seq, i]; setSeq(n); sfx('select'); report({ ready: n.length === ids.length, ok: n.every((x, j) => x === j) }); };
   return <View style={{ gap: 10, marginTop: 'auto' }}>{ids.map((i, j) => { const at = seq.indexOf(i), t: Tone = locked ? (at === i ? 'good' : 'bad') : at >= 0 ? 'on' : 'idle'; return <Pop key={i} d={j * 50} from="up"><Tile testID={'ord-' + i} label={`${s.items[i]}${at >= 0 ? ', position ' + (at + 1) : ''}`} tone={t} disabled={locked} onPress={() => tap(i)} pad={12}><Row g={12}><View style={{ width: 31, height: 31, borderRadius: 31, borderWidth: at < 0 ? 2.5 : 0, borderColor: th.line, backgroundColor: locked ? (at === i ? th.primary : th.bad) : at >= 0 ? th.blue : 'transparent', alignItems: 'center', justifyContent: 'center' }}><T w="h" s={16} c="#fff">{locked ? i + 1 : at >= 0 ? at + 1 : ' '}</T></View><Rich s={s.items[i]} size={16.5} style={{ flexShrink: 1, fontFamily: F.b }} /></Row></Tile></Pop>; })}</View>;
 }
-function Sort({ step: s, seed, locked, report }: ExProps<'sort'>) {
-  const th = useTheme(), gs = Object.keys(s.groups), all = useMemo(() => shuffle(gs.flatMap((g, gi) => s.groups[g].map(x => ({ x, gi }))), rngOf(seed)), [s, seed]), [put, setPut] = useState<(number | null)[]>(all.map(() => null)), cur = put.indexOf(null);
+function Sort({ step: s, seed, locked, report, help = 0 }: ExProps<'sort'>) {
+  const th = useTheme(), gs = Object.keys(s.groups), all = useMemo(() => shuffle(gs.flatMap((g, gi) => s.groups[g].map(x => ({ x, gi }))), rngOf(seed)), [s, seed]), [put, setPut] = useState<(number | null)[]>(() => all.map((a, i) => (i < all.length * help / 3 ? a.gi : null))), cur = put.indexOf(null);
   const upd = (n: (number | null)[]) => { setPut(n); report({ ready: n.every(x => x !== null), ok: n.every((x, i) => x === all[i].gi) }); };
   return (
     <View style={{ gap: 14, flexGrow: 1 }}>
@@ -176,11 +177,11 @@ function Sort({ step: s, seed, locked, report }: ExProps<'sort'>) {
     </View>
   );
 }
-function Bug({ step: s, locked, report }: ExProps<'bug'>) {
-  const th = useTheme(), ls = s.src.split('\n'), [sel, setSel] = useState(-1);
+function Bug({ step: s, seed, locked, report, help = 0 }: ExProps<'bug'>) {
+  const th = useTheme(), ls = s.src.split('\n'), [sel, setSel] = useState(-1), maybe = useMemo(() => new Set([s.line - 1, ...shuffle(ls.map((_, i) => i).filter(i => i !== s.line - 1 && ls[i].trim()), rngOf(seed)).slice(0, help > 1 ? 1 : 2)]), [s, seed]);
   return (
     <View style={{ borderRadius: 16, backgroundColor: th.codeBg, paddingVertical: 10, overflow: 'hidden' }}>{ls.map((l, i) => { const on = sel === i, right = i + 1 === s.line; return (
-      <Pressable key={i} testID={right ? 'opt-right' : 'opt'} accessibilityRole="button" accessibilityLabel={`Line ${i + 1}: ${l}`} disabled={locked || !l.trim()} onPress={() => { setSel(i); sfx('select'); buzz('pick'); report({ ready: true, ok: right }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 38, backgroundColor: locked && right ? '#12573A' : on ? (locked ? '#66292E' : '#1E4A66') : 'transparent', borderLeftWidth: 4, borderColor: locked && right ? '#2AD384' : on ? (locked ? '#FF7A7A' : '#7CC8FF') : 'transparent' }}>
+      <Pressable key={i} testID={right ? 'opt-right' : 'opt'} accessibilityRole="button" accessibilityLabel={`Line ${i + 1}: ${l}`} disabled={locked || !l.trim() || (help > 0 && !maybe.has(i))} onPress={() => { setSel(i); sfx('select'); buzz('pick'); report({ ready: true, ok: right }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 38, opacity: help > 0 && !maybe.has(i) ? .35 : 1, backgroundColor: locked && right ? '#12573A' : on ? (locked ? '#66292E' : '#1E4A66') : 'transparent', borderLeftWidth: 4, borderColor: locked && right ? '#2AD384' : on ? (locked ? '#FF7A7A' : '#7CC8FF') : 'transparent' }}>
         <Text style={{ fontFamily: F.m, fontSize: 12, color: '#5C7A88', width: 16, textAlign: 'right' }}>{i + 1}</Text><View style={{ flexShrink: 1 }}><CodeLine s={l} size={13.6} /></View>
       </Pressable>); })}</View>
   );

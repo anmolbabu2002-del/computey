@@ -5,6 +5,7 @@ import { buzz } from '../audio';
 import { Icon } from '../ui/Icon';
 import { Row, T } from '../ui/kit';
 import { clamp, fmt } from '../engine/util';
+import { useSliderCoach } from './coach';
 export type Rep = (r: { ready: boolean; ok: boolean }) => void;
 export type LabProps = { p: any; seed: number; locked: boolean; report: Rep; color: string };
 
@@ -18,13 +19,14 @@ export function Touch({ onAt, onEnd, dis }: { onAt: (x: number, y: number, start
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => !cb.current.dis, onMoveShouldSetPanResponder: () => !cb.current.dis, onPanResponderTerminationRequest: () => false, onShouldBlockNativeResponder: () => true,
     onPanResponderGrant: e => { o.current = [e.nativeEvent.locationX, e.nativeEvent.locationY]; cb.current.onAt(o.current[0], o.current[1], true); },
-    onPanResponderMove: (_, g) => cb.current.onAt(o.current[0] + g.dx, o.current[1] + g.dy, false),
+    onPanResponderMove: (_, g) => !cb.current.dis && cb.current.onAt(o.current[0] + g.dx, o.current[1] + g.dy, false),
     onPanResponderRelease: () => cb.current.onEnd?.(), onPanResponderTerminate: () => cb.current.onEnd?.(),
   }), []);
   return <View {...pan.panHandlers} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'transparent', touchAction: 'none' } as any} />;
 }
 export function Slider({ v, min, max, step = 1, onChange, label, show, color, dis, testID }: { v: number; min: number; max: number; step?: number; onChange: (v: number) => void; label?: string; show?: string; color?: string; dis?: boolean; testID?: string }) {
   const th = useTheme(), [w, setW] = useState(300), c = color ?? th.blue, k = clamp((v - min) / (max - min), 0, 1), R = 15, last = useRef(v);
+  useSliderCoach({ v, min, max, step, label: label ?? 'the slider', set: x => { last.current = x; onChange(x); } });
   const at = (x: number) => { const n = clamp(+(min + Math.round(clamp((x - R) / (w - 2 * R), 0, 1) * (max - min) / step) * step).toFixed(6), min, max); if (n !== last.current) { last.current = n; buzz('pick'); onChange(n); } };
   useEffect(() => { last.current = v; }, [v]);
   const nudge = (d: number) => { if (dis) return; const n = clamp(+(v + d * step).toFixed(6), min, max); if (n !== v) onChange(n); };

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Rect, Line } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { useStore } from '../store';
 
 export type Mood = 'happy' | 'excited' | 'think' | 'sad' | 'shock' | 'love' | 'cool' | 'sleep' | 'wink' | 'star' | 'fierce' | 'read';
 export type Outfit = 'none' | 'grad' | 'crown' | 'party' | 'wizard' | 'phones' | 'santa' | 'chef' | 'cap' | 'astro' | 'bow' | 'flower';
 
-const B = '#1EC9B6', BD = '#0F9F90', BL = '#7DEBDD', SC = '#0E2733', EY = '#8CFFE9', INK = '#0E2733';
+/** Axi the axolotl. Axolotls can regrow parts of their own brain, which makes one a fitting teacher. */
+const B = '#FF9DBB', BD = '#F27A9F', BL = '#FFC6D8', GI = '#E8447A', GL = '#FF7FA8', BE = '#FFE3EC', INK = '#0E2733', EY = '#3A1526';
 const L = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
 
 export function Mascot({ mood = 'happy', size = 120, outfit, still, jump }: { mood?: Mood; size?: number; outfit?: Outfit; still?: boolean; jump?: number }) {
@@ -43,73 +44,69 @@ export function Mascot({ mood = 'happy', size = 120, outfit, still, jump }: { mo
   const ty = Animated.add(bob.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] }), hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.22] }));
   const rot = bob.interpolate({ inputRange: [0, 1], outputRange: mood === 'excited' || mood === 'star' ? ['-2.5deg', '2.5deg'] : ['0deg', '0deg'] });
   return (
-    <View style={{ width: size, height: size * 1.12 }} accessibilityLabel={`Computey looks ${mood}`} accessible>
+    <View style={{ width: size, height: size * 1.12 }} accessibilityLabel={`Axi looks ${mood}`} accessible>
       <Animated.View style={{ transform: [{ translateY: ty }, { rotate: rot }] }}>
         <Svg width={size} height={size * 1.12} viewBox="0 0 140 157">
-          <Body mood={mood} blink={blink && mood !== 'sleep'} />
-          <Hat o={outfit ?? worn} />
+          <G transform="translate(9.500 11) scale(.865)"><Body mood={mood} blink={blink && mood !== 'sleep'} />
+          <G transform="translate(0 5)"><Hat o={outfit ?? worn} /></G></G>
         </Svg>
       </Animated.View>
     </View>
   );
 }
 
+/** One feathery gill: a curved stem with soft tufts, pointing away from the head. */
+const Gill = ({ x, y, r, k = 1 }: { x: number; y: number; r: number; k?: number }) => <G transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`}><Path d="M0 7C8 9 15 8 21 2 26-3 31-5 35-4c-1 5-5 9-10 11C17 12 8 14 0 12z" fill={GI} />{[[9, 1, 5.5], [16, -3, 6], [23, -7, 5.6], [30, -8, 4.6]].map(([a, b, q]) => <Circle key={a} cx={a} cy={b} r={q} fill={GL} />)}<Path d="M2 9C12 11 20 7 29-2" stroke={GI} strokeWidth={4.500} {...L} /></G>;
+
 function Body({ mood, blink }: { mood: Mood; blink: boolean }) {
-  const up = mood === 'excited' || mood === 'star' || mood === 'love';
+  const up = mood === 'excited' || mood === 'star' || mood === 'love', droop = mood === 'sad' ? 24 : up ? -9 : mood === 'shock' ? -15 : 0;
   return (
     <G>
-      <Ellipse cx="70" cy="151" rx="34" ry="4.500" fill="#000" opacity={0.1} />
-      {/* legs */}
-      <Path d="M54 128v15M86 128v15" stroke={BD} strokeWidth={11} {...L} />
-      <Path d="M47 146h13M80 146h13" stroke={BD} strokeWidth={9} {...L} />
+      <Ellipse cx="70" cy="151" rx="33" ry="4.500" fill="#000" opacity={0.1} />
+      {/* tail, with its see-through fin */}
+      <Path d="M88 134c16 5 31-3 33-19 1-7 9-7 11 0 3 19-15 35-42 30z" fill={GL} /><Path d="M88 137c15 4 29-3 33-16 1-3 4-3 4 0-1 14-18 24-36 21z" fill={B} />
+      {/* feet and body */}
+      <Ellipse cx="54" cy="145" rx="11" ry="6.500" fill={BD} /><Ellipse cx="86" cy="145" rx="11" ry="6.500" fill={BD} />
+      <Path d="M44 112c-5 15-3 35 26 35s31-20 26-35z" fill={B} /><Ellipse cx="70" cy="130" rx="16" ry="14" fill={BE} />
       {/* arms */}
-      {up ? <Path d="M20 84C9 78 5 66 7 55M120 84c11-6 15-18 13-29" stroke={BD} strokeWidth={10} {...L} />
-        : mood === 'think' ? <><Path d="M20 86C10 92 8 102 14 109" stroke={BD} strokeWidth={10} {...L} /></>
-          : mood === 'sad' ? <Path d="M20 90C12 100 11 110 13 118M120 90c8 10 9 20 7 28" stroke={BD} strokeWidth={10} {...L} />
-            : mood === 'wink' ? <Path d="M20 86C10 92 8 102 14 109M120 82c10-6 14-16 11-26" stroke={BD} strokeWidth={10} {...L} />
-              : mood === 'fierce' ? <Path d="M20 84C8 82 5 92 15 97M120 84c12-2 15 8 5 13" stroke={BD} strokeWidth={10} {...L} />
-                : <Path d="M20 86C10 92 8 102 14 109M120 86c10 6 12 16 6 23" stroke={BD} strokeWidth={10} {...L} />}
-      {/* antenna */}
-      <Path d="M70 32V19" stroke={BD} strokeWidth={5} {...L} />
-      <Circle cx="70" cy="14" r="8" fill={mood === 'sad' ? '#C9A24A' : '#FFC21A'} />
-      <Circle cx="67.500" cy="11.500" r="2.400" fill="#FFF3C4" />
-      {/* shell */}
-      <Rect x="17" y="35" width="106" height="98" rx="27" fill={BD} />
-      <Rect x="17" y="30" width="106" height="98" rx="27" fill={B} />
-      <Path d="M33 40c4-3 8-4 14-4h22" stroke={BL} strokeWidth={5} {...L} opacity={0.85} />
-      {/* screen */}
-      <Rect x="28" y="44" width="84" height="60" rx="18" fill={SC} />
-      <Path d="M38 53c2-2 5-3 9-3h8" stroke="#fff" strokeWidth={3} {...L} opacity={0.14} />
+      {up ? <Path d="M48 118C38 116 30 109 27 100M92 118c10-2 18-9 21-18" stroke={BD} strokeWidth={9} {...L} />
+        : mood === 'think' ? <Path d="M48 121c-8 3-12 8-13 14" stroke={BD} strokeWidth={9} {...L} />
+          : mood === 'wink' ? <Path d="M48 121c-8 3-12 8-13 14M92 119c11 0 20-7 22-17" stroke={BD} strokeWidth={9} {...L} />
+            : mood === 'fierce' ? <Path d="M48 121c-8 2-10 10-3 14M92 121c8 2 10 10 3 14" stroke={BD} strokeWidth={9} {...L} />
+              : mood === 'read' ? null : <Path d="M48 121c-8 3-12 8-13 14M92 121c8 3 12 8 13 14" stroke={BD} strokeWidth={9} {...L} />}
+      {/* six gills */}
+      {[[-1, 30, 58, -38], [-1, 23, 74, -6], [-1, 28, 92, 22]].map(([, x, y, r], i) => <G key={i}><G transform={`translate(${x} ${y}) scale(-1 1)`}><Gill x={0} y={-6} r={r + droop} k={i === 1 ? 1.02 : .9} /></G><Gill x={140 - x} y={y - 6} r={r + droop} k={i === 1 ? 1.02 : .9} /></G>)}
+      {/* head */}
+      <Path d="M70 38c30 0 52 14 52 39s-22 40-52 40S18 102 18 77s22-39 52-39z" fill={BD} />
+      <Path d="M70 36c30 0 52 14 52 39 0 24-22 38.500-52 38.500S18 99 18 75c0-25 22-39 52-39z" fill={B} />
+      <Path d="M33 56c5-7 13-11 23-12.500" stroke={BL} strokeWidth={6} {...L} />
+      {[[62, 47, 2.6], [71, 44, 3.2], [80, 48, 2.4]].map(([x, y, r]) => <Circle key={x} cx={x} cy={y} r={r} fill={BD} opacity={.75} />)}
       <Face mood={mood} blink={blink} />
-      {/* disk slot + lights */}
-      <Rect x="40" y="112.500" width="32" height="5.500" rx="2.700" fill={BD} />
-      <Circle cx="86" cy="115" r="3.600" fill="#FFC21A" />
-      <Circle cx="97" cy="115" r="3.600" fill={mood === 'sad' || mood === 'shock' ? '#FF7A7A' : '#FF8FB4'} />
-      {mood === 'think' && <Path d="M120 88c8 8 3 20-14 19" stroke={BD} strokeWidth={10} {...L} />}
-      {mood === 'read' && <G><Path d="M70 117c-8-6-20-7-33-5v28c13-2 25-1 33 5 8-6 20-7 33-5v-28c-13-2-25-1-33 5z" fill="#FF7F1F" /><Path d="M70 119v23" stroke="#C4540A" strokeWidth={2.500} /><Path d="M45 120c6-.5 12 0 17 2M45 127c6-.5 12 0 17 2M95 120c-6-.5-12 0-17 2M95 127c-6-.5-12 0-17 2" stroke="#fff" strokeWidth={2.400} {...L} opacity={0.8} /></G>}
+      {mood === 'think' && <Path d="M92 121c10 0 14-6 8-17" stroke={BD} strokeWidth={9} {...L} />}
+      {mood === 'read' && <G><Path d="M70 122c-8-6-20-7-33-5v28c13-2 25-1 33 5 8-6 20-7 33-5v-28c-13-2-25-1-33 5z" fill="#8656F0" /><Path d="M70 124v23" stroke="#5B32B8" strokeWidth={2.500} /><Path d="M45 125c6-.5 12 0 17 2M45 132c6-.5 12 0 17 2M95 125c-6-.5-12 0-17 2M95 132c-6-.5-12 0-17 2" stroke="#fff" strokeWidth={2.400} {...L} opacity={0.85} /><Circle cx="36" cy="131" r="6" fill={BD} /><Circle cx="104" cy="131" r="6" fill={BD} /></G>}
     </G>
   );
 }
 
 function Face({ mood, blink }: { mood: Mood; blink: boolean }) {
-  const cheeks = <><Ellipse cx="41" cy="84" rx="5.500" ry="3.600" fill="#FF7FA5" opacity={0.65} /><Ellipse cx="99" cy="84" rx="5.500" ry="3.600" fill="#FF7FA5" opacity={0.65} /></>;
-  const eye = (x: number, y = 70, r = 8.500, px = 2, py = -2.500) => blink
-    ? <Path d={`M${x - 7} ${y + 1}h14`} stroke={EY} strokeWidth={4} {...L} />
-    : <><Ellipse cx={x} cy={y} rx={r * 0.86} ry={r} fill={EY} /><Circle cx={x + px} cy={y + py} r={r * 0.3} fill="#fff" /></>;
-  const smile = <Path d="M59 85c5 7.500 17 7.500 22 0" stroke={EY} strokeWidth={4.200} {...L} />;
+  const cheeks = <><Ellipse cx="35" cy="88" rx="7" ry="4.600" fill="#FF5E92" opacity={0.5} /><Ellipse cx="105" cy="88" rx="7" ry="4.600" fill="#FF5E92" opacity={0.5} /></>;
+  const eye = (x: number, y = 75, r = 8, px = 2.4, py = -3) => blink
+    ? <Path d={`M${x - 7} ${y + 1}q7 4 14 0`} stroke={EY} strokeWidth={4} {...L} />
+    : <><Circle cx={x} cy={y} r={r} fill={EY} /><Circle cx={x + px} cy={y + py} r={r * 0.36} fill="#fff" /><Circle cx={x - px} cy={y + 3} r={r * 0.17} fill="#fff" opacity={.8} /></>;
+  const smile = <Path d="M52 89c7 10 29 10 36 0" stroke={EY} strokeWidth={4} {...L} />, big = <><Path d="M52 87h36c0 13-8 19-18 19s-18-6-18-19z" fill={EY} /><Path d="M59 100c5-5 17-5 22 0-5 7.500-17 7.500-22 0z" fill="#FF6E8F" /></>;
   switch (mood) {
-    case 'happy': return <>{eye(53)}{eye(87)}{smile}{cheeks}</>;
-    case 'read': return <>{eye(53, 73, 7, 0, 2)}{eye(87, 73, 7, 0, 2)}<Path d="M63 87c4 3 10 3 14 0" stroke={EY} strokeWidth={4} {...L} />{cheeks}</>;
-    case 'excited': return <><Path d="M44 73c3-9 15-9 18 0M78 73c3-9 15-9 18 0" stroke={EY} strokeWidth={5} {...L} /><Path d="M56 82h28c0 11-6 16.500-14 16.500S56 93 56 82z" fill={EY} /><Path d="M62 94c4-4 12-4 16 0-4.500 5-11.500 5-16 0z" fill="#FF6E8F" />{cheeks}</>;
-    case 'think': return <>{eye(53, 68, 8.500, 2.500, -4)}{eye(87, 68, 8.500, 2.500, -4)}<Path d="M44 55c4-3 9-3 13-1M80 52c5-2 9-1 12 2" stroke={EY} strokeWidth={3.400} {...L} /><Path d="M64 88c4-2 8-2 12 1" stroke={EY} strokeWidth={4.200} {...L} /></>;
-    case 'sad': return <><Path d="M45 63c4-1 9-4 12-7M95 63c-4-1-9-4-12-7" stroke={EY} strokeWidth={3.400} {...L} />{eye(53, 74, 7, 1, -2)}{eye(87, 74, 7, 1, -2)}<Path d="M61 93c4-6.500 14-6.500 18 0" stroke={EY} strokeWidth={4.200} {...L} /><Path d="M98 80c4 6 4 9.500 0 9.500s-4-3.500 0-9.500z" fill="#6FC8FF" /></>;
-    case 'shock': return <><Circle cx="53" cy="69" r="11" fill={EY} /><Circle cx="87" cy="69" r="11" fill={EY} /><Circle cx="53" cy="69" r="4.500" fill={SC} /><Circle cx="87" cy="69" r="4.500" fill={SC} /><Ellipse cx="70" cy="91" rx="6" ry="7.500" fill={EY} /></>;
-    case 'love': return <>{[53, 87].map(x => <Path key={x} d={`M${x} 80c-8-5.500-11-9.500-11-14 0-3.500 2.600-6 5.700-6 2.200 0 4.200 1.200 5.300 3.200 1.100-2 3.100-3.200 5.300-3.200 3.100 0 5.700 2.500 5.700 6 0 4.500-3 8.500-11 14z`} fill="#FF6E8F" />)}<Path d="M60 88c4 7 16 7 20 0" stroke={EY} strokeWidth={4.200} {...L} />{cheeks}</>;
-    case 'cool': return <><Path d="M38 62h64" stroke="#FFC21A" strokeWidth={4} {...L} /><Path d="M40 62h27c0 11-5 15-13 15s-14-4-14-15zM73 62h27c0 11-6 15-14 15s-13-4-13-15z" fill="#FFC21A" /><Path d="M46 66l6 6M79 66l6 6" stroke="#fff" strokeWidth={2.600} {...L} opacity={0.8} /><Path d="M60 88c6 5 14 5 21-2" stroke={EY} strokeWidth={4.200} {...L} /></>;
-    case 'sleep': return <><Path d="M44 72c3 5 14 5 17 0M79 72c3 5 14 5 17 0" stroke={EY} strokeWidth={4} {...L} /><Ellipse cx="70" cy="89" rx="4.500" ry="3.600" fill={EY} /><Path d="M112 34h9l-9 10h9M126 18h7l-7 8h7" stroke="#8FB4C2" strokeWidth={3} {...L} /></>;
-    case 'wink': return <>{eye(53)}<Path d="M78 71c4-4 14-4 18 0" stroke={EY} strokeWidth={4.600} {...L} />{smile}{cheeks}</>;
-    case 'star': return <>{[53, 87].map(x => <Path key={x} d={`M${x} 57l3.700 7.700 8.300 1.100-6.100 5.900 1.500 8.300L${x} 76l-7.400 4 1.500-8.300-6.100-5.900 8.300-1.100z`} fill="#FFC21A" />)}<Path d="M57 85h26c0 9-5.500 13.500-13 13.500S57 94 57 85z" fill={EY} />{cheeks}</>;
-    case 'fierce': return <><Path d="M43 58l17 7M97 58l-17 7" stroke={EY} strokeWidth={4.600} {...L} />{eye(53, 73, 7)}{eye(87, 73, 7)}<Path d="M60 90c5-4 15-4 20 0" stroke={EY} strokeWidth={4.200} {...L} /></>;
+    case 'happy': return <>{eye(44)}{eye(96)}{smile}{cheeks}</>;
+    case 'read': return <>{eye(44, 78, 7.2, 0, 3)}{eye(96, 78, 7.2, 0, 3)}<Path d="M61 93c5 4 13 4 18 0" stroke={EY} strokeWidth={4} {...L} />{cheeks}</>;
+    case 'excited': return <><Path d="M35 78c3-10 15-10 18 0M87 78c3-10 15-10 18 0" stroke={EY} strokeWidth={5} {...L} />{big}{cheeks}</>;
+    case 'think': return <>{eye(44, 74, 8, 3, -4)}{eye(96, 74, 8, 3, -4)}<Path d="M36 60c4-3 9-3 13-1M89 57c5-2 9-1 12 2" stroke={EY} strokeWidth={3.400} {...L} /><Path d="M63 93c5-2.500 10-2 14 1.500" stroke={EY} strokeWidth={4} {...L} /></>;
+    case 'sad': return <><Path d="M35 66c5-1 10-4 13-7M105 66c-5-1-10-4-13-7" stroke={EY} strokeWidth={3.400} {...L} />{eye(44, 78, 7.5, 1.500, -2.500)}{eye(96, 78, 7.5, 1.500, -2.500)}<Path d="M59 98c5-7 17-7 22 0" stroke={EY} strokeWidth={4} {...L} /><Path d="M107 84c4.500 7 4.500 11 0 11s-4.500-4 0-11z" fill="#6FC8FF" /></>;
+    case 'shock': return <><Circle cx="44" cy="74" r="12" fill="#fff" /><Circle cx="96" cy="74" r="12" fill="#fff" /><Circle cx="44" cy="74" r="5" fill={EY} /><Circle cx="96" cy="74" r="5" fill={EY} /><Ellipse cx="70" cy="97" rx="6.500" ry="8" fill={EY} /></>;
+    case 'love': return <>{[44, 96].map(x => <Path key={x} d={`M${x} 86c-9-6-12-10.500-12-15.500 0-4 2.800-6.500 6.200-6.500 2.400 0 4.600 1.300 5.800 3.500 1.200-2.200 3.400-3.500 5.800-3.500 3.400 0 6.200 2.500 6.200 6.500 0 5-3 9.500-12 15.500z`} fill="#E3123F" />)}{smile}{cheeks}</>;
+    case 'cool': return <><Path d="M24 67h92" stroke={EY} strokeWidth={5} {...L} /><Path d="M28 67h34c0 13-6 18-16 18s-18-5-18-18zM78 67h34c0 13-8 18-18 18s-16-5-16-18z" fill={EY} /><Path d="M35 72l7 7M85 72l7 7" stroke="#fff" strokeWidth={3} {...L} opacity={0.75} /><Path d="M58 95c7 5 18 5 26-3" stroke={EY} strokeWidth={4} {...L} /></>;
+    case 'sleep': return <><Path d="M35 76c3 6 15 6 18 0M87 76c3 6 15 6 18 0" stroke={EY} strokeWidth={4} {...L} /><Ellipse cx="70" cy="94" rx="4.500" ry="3.600" fill={EY} /><Path d="M112 28h9l-9 10h9M127 13h7l-7 8h7" stroke="#8FB4C2" strokeWidth={3} {...L} />{cheeks}</>;
+    case 'wink': return <>{eye(44)}<Path d="M87 76c4-5 14-5 18 0" stroke={EY} strokeWidth={4.600} {...L} />{smile}{cheeks}</>;
+    case 'star': return <>{[44, 96].map(x => <Path key={x} d={`M${x} 60l4.200 8.700 9.500 1.200-7 6.700 1.700 9.500L${x} 81.500l-8.400 4.600 1.700-9.500-7-6.700 9.500-1.200z`} fill="#FFC21A" stroke="#C88A00" strokeWidth={1.500} strokeLinejoin="round" />)}{big}{cheeks}</>;
+    case 'fierce': return <><Path d="M33 62l18 8M107 62l-18 8" stroke={EY} strokeWidth={4.600} {...L} />{eye(44, 78, 7.5)}{eye(96, 78, 7.5)}<Path d="M56 95c7-5 21-5 28 0" stroke={EY} strokeWidth={4} {...L} /></>;
   }
 }
 
