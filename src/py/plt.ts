@@ -1,0 +1,20 @@
+/** matplotlib.pyplot, small: it notes down what to draw and the app draws it. */
+import type { Py } from './run';
+import { toNd, npModule } from './np';
+import { type Kw, PyBuiltin, PyList, PyTuple, type V, isNum } from './values';
+
+export type Mark = { kind: 'line' | 'dots' | 'bars' | 'hist' | 'barh' | 'hline' | 'vline' | 'image'; x: (number | string)[]; y: number[]; color?: string; label?: string; dash?: boolean; edges?: number[]; w?: number };
+export type Fig = { marks: Mark[]; title?: string; xlabel?: string; ylabel?: string; legend?: boolean; grid?: boolean; shown?: boolean };
+export function pltModule(py: Py): Map<string, V> {
+  let f: Fig | null = null; const fig = () => { if (!f) { f = { marks: [] }; py.figs.push(f); } return f; }, nums = (v: V): number[] => toNd(py, v).d.map(Number), xs = (v: V): (number | string)[] => toNd(py, v).d.map((q: any) => (typeof q === 'string' ? q : Number(q)));
+  const col = (k: Kw, s?: V) => { const c = k.color ?? k.c; const m: Record<string, string> = { r: 'red', g: 'green', b: 'blue', k: 'black', y: 'gold', m: 'magenta', c: 'cyan', o: 'orange' }; if (typeof c === 'string') return m[c] ?? c; if (typeof s === 'string') { const q = [...s].find(z => 'rgbkymc'.includes(z)); if (q) return m[q]; } return undefined; }, lab = (k: Kw) => (typeof k.label === 'string' ? k.label : undefined);
+  const o: Record<string, (a: V[], k: Kw) => V> = {
+    plot: (a, k) => { const st = a.find(x => typeof x === 'string'), v = a.filter(x => typeof x !== 'string'), y = nums(v[1] ?? v[0]), x = v[1] !== undefined ? xs(v[0]) : y.map((_, i) => i); if (x.length !== y.length) throw err2(x.length, y.length); const only = typeof st === 'string' && /[ox.*]/.test(st) && !/-/.test(st); fig().marks.push({ kind: only ? 'dots' : 'line', x, y, color: col(k, st), label: lab(k), dash: typeof st === 'string' ? st.includes('--') : k.linestyle === '--' }); return new PyList([]); },
+    scatter: (a, k) => { const x = xs(a[0]), y = nums(a[1]); if (x.length !== y.length) { const e = err2(0, 0); e.message = 'x and y must be the same size'; (e as any).msg = 'x and y must be the same size'; throw e; } fig().marks.push({ kind: 'dots', x, y, color: col(k), label: lab(k) }); return null; }, bar: (a, k) => { fig().marks.push({ kind: 'bars', x: xs(a[0]), y: nums(a[1]), color: col(k), label: lab(k) }); return null; }, barh: (a, k) => { fig().marks.push({ kind: 'barh', x: xs(a[0]), y: nums(a[1]), color: col(k), label: lab(k) }); return null; },
+    hist: (a, k) => { const t = (npModule(py).get('histogram') as PyBuiltin).f([a[0]], { bins: a[1] ?? k.bins ?? 10n }) as PyTuple, y = nums(t.a[0]), edges = nums(t.a[1]); fig().marks.push({ kind: 'hist', x: edges.slice(0, -1), y, edges, color: col(k), label: lab(k) }); return new PyTuple([t.a[0], t.a[1], null]); }, axhline: (a, k) => { fig().marks.push({ kind: 'hline', x: [], y: [Number(a[0] ?? k.y ?? 0)], color: col(k), label: lab(k) }); return null; }, axvline: (a, k) => { fig().marks.push({ kind: 'vline', x: [Number(a[0] ?? k.x ?? 0)], y: [], color: col(k), label: lab(k) }); return null; }, imshow: a => { const n = toNd(py, a[0]); fig().marks.push({ kind: 'image', x: [], y: n.d.map(Number), w: n.sh[1] }); return null; },
+    title: a => { fig().title = py.str(a[0]); return null; }, xlabel: a => { fig().xlabel = py.str(a[0]); return null; }, ylabel: a => { fig().ylabel = py.str(a[0]); return null; }, legend: () => { fig().legend = true; return null; }, grid: () => { fig().grid = true; return null; }, show: () => { if (f) f.shown = true; f = null; return null; }, figure: () => { f = null; return null; }, tight_layout: () => null, xticks: () => null, yticks: () => null, xlim: () => null, ylim: () => null, colorbar: () => null, close: () => { f = null; return null; }, savefig: () => { if (f) f.shown = true; return null; } };
+  return new Map(Object.entries(o).map(([k, v]) => [k, new PyBuiltin(k, v)]));
+}
+import { err } from './values';
+const err2 = (a: number, b: number) => err('ValueError', `x and y must have same first dimension, but have shapes (${a},) and (${b},)`);
+void isNum;
