@@ -30,6 +30,30 @@ import { Hotel } from './w02/hotel';
 import { Venn } from './w02/venn';
 import { Booth } from './w02/booth';
 import { Bee } from './w02/bee';
+import { Chatty } from './w03/chatty';
+import { Jars } from './w03/jars';
+import { Sorter } from './w03/sorter';
+import { Traffic } from './w03/traffic';
+import { Carousel } from './w03/carousel';
+import { Shop3 } from './w03/shop';
+import { Lockers } from './w03/lockers';
+import { Sandwich } from './w03/sandwich';
+import { Juicer } from './w03/juicer';
+import { Bakery } from './w03/bakery';
+import { Bugs } from './w03/bugs';
+import { Eggs } from './w03/eggs';
+import { Turbo } from './w03/turbo';
+import { Radio } from './w03/radio';
+import { Garden } from './w03/garden';
+import { Detective } from './w03/detective';
+import { Laundry } from './w03/laundry';
+import { Gallery } from './w03/gallery';
+import { Spider } from './w03/spider';
+import { Snail } from './w03/snail';
+import { Wizard } from './w03/wizard';
+import { Cafe4 } from './w03/cafe';
+import { Workshop } from './w03/workshop';
+import { Bath } from './w03/bath';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -62,4 +86,28 @@ export const PLAY: Record<string, PlayDef> = {
   'nums/sets-and-symbols': { bg: '#FFFAF0', dark: false, bar: '#C2272D', art: ['🪐', 'Ring of sets'], el: Venn },
   'nums/counting-choices': { bg: '#A31B2C', dark: true, bar: '#FFC21A', art: ['👕', 'Outfit chooser'], el: Booth },
   'nums/distance-and-biggest': { bg: '#AEE3FA', dark: false, bar: '#F2A51A', art: ['🐝', 'Bee line'], el: Bee },
+  'code/hello-python': { bg: '#D6F28A', dark: false, bar: '#A3203A', art: ['🐍', 'Friendly python'], el: Chatty },
+  'code/variables': { bg: '#F0A06A', dark: false, bar: '#A33C04', art: ['📫', 'Labelled jar'], el: Jars },
+  'code/types-of-data': { bg: '#4A2470', dark: true, bar: '#FFC21A', art: ['🧩', 'Right piece'], el: Sorter },
+  'code/making-decisions': { bg: '#CDEBB0', dark: false, bar: '#C2272D', art: ['🚦', 'Traffic light'], el: Traffic },
+  'code/loops': { bg: '#4A2572', dark: true, bar: '#F0529C', art: ['🎠', 'Merry-go-round'], el: Carousel },
+  'code/lists': { bg: '#FFE3DB', dark: false, bar: '#C2272D', art: ['🛒', 'Shopping list'], el: Shop3 },
+  'code/dictionaries': { bg: '#123F4A', dark: true, bar: '#FFC21A', art: ['📖', 'Word finder'], el: Lockers },
+  'code/functions': { bg: '#FFC98F', dark: false, bar: '#C2272D', art: ['🥪', 'Sandwich maker'], el: Sandwich },
+  'code/list-comprehensions': { bg: '#F1D9F7', dark: false, bar: '#7B3FA0', art: ['🍇', 'Squish maker'], el: Juicer },
+  'code/classes-and-objects': { bg: '#FFD9CF', dark: false, bar: '#B8322A', art: ['🍪', 'Cookie cutter'], el: Bakery },
+  'code/errors-are-friends': { bg: '#CFEFC4', dark: false, bar: '#B0132B', art: ['🐛', 'Bug friend'], el: Bugs },
+  'code/arrays': { bg: '#BFE8F5', dark: false, bar: '#6B4423', art: ['🥚', 'Egg box'], el: Eggs },
+  'code/vectorisation': { bg: '#FFE58A', dark: false, bar: '#C2272D', art: ['🏎️', 'Turbo mode'], el: Turbo },
+  'code/broadcasting': { bg: '#17214A', dark: true, bar: '#FF7A3D', art: ['📡', 'Broadcaster'], el: Radio },
+  'code/randomness-and-seeds': { bg: '#FBD3E6', dark: false, bar: '#B0132B', art: ['🎲', 'Seeded dice'], el: Garden },
+  'code/pandas-tables': { bg: '#BBD3EA', dark: false, bar: '#1E2A44', art: ['🐼', 'Panda pal'], el: Detective },
+  'code/group-and-join': { bg: '#CFF3F5', dark: false, bar: '#0F7D8C', art: ['🧺', 'Laundry sorter'], el: Laundry },
+  'code/plots-that-talk': { bg: '#EFD9A8', dark: false, bar: '#A3172A', art: ['🖼️', 'Plot artist'], el: Gallery },
+  'code/files-json-and-the-web': { bg: '#241C4A', dark: true, bar: '#5CE0B8', art: ['🌐', 'Web weaver'], el: Spider },
+  'code/how-fast-is-it': { bg: '#BEE6F7', dark: false, bar: '#A3172A', art: ['🐢', 'Slow and steady'], el: Snail },
+  'code/think-like-an-algorithm': { bg: '#0F2E2A', dark: true, bar: '#E8C15A', art: ['♟️', 'Deep thinker'], el: Wizard },
+  'code/stacks-queues-and-trees': { bg: '#FFE7BF', dark: false, bar: '#D9472B', art: ['🥞', 'Pancake stack'], el: Cafe4 },
+  'code/the-coder-s-toolbox': { bg: '#E8CFA0', dark: false, bar: '#F28C28', art: ['🧰', 'Toolbox'], el: Workshop },
+  'code/clean-code-tests-debugging': { bg: '#C9EDF2', dark: false, bar: '#0E7D94', art: ['🧼', 'Squeaky clean'], el: Bath },
 };

@@ -13,8 +13,6 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
 import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
-import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Medium';
-import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold';
 import { initAudio, sfx } from './src/audio';
 import { LESSONS } from './src/content';
 import { useDue } from './src/engine/useDue';
@@ -68,7 +66,7 @@ function Oops({ retry }: { retry: () => void }) {
 }
 
 export default function App() {
-  const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium, JetBrainsMono_700Bold });
+  const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium: require('./assets/fonts/JetBrainsMono_500Medium.ttf'), JetBrainsMono_700Bold: require('./assets/fonts/JetBrainsMono_700Bold.ttf') }); // the same font without joined-up signs: beginners must see == and !=, not ═ and ≠
   const ready = useStore(s => s.ready), onboarded = useStore(s => s.onboarded), th = useTheme(), first = useRef(false), [late, setLate] = useState(false);
   useEffect(() => {
     initAudio();
