@@ -22,8 +22,8 @@ test('every hand-made lesson exists, has its own game and practises all of its i
   assert.equal(new Set(Object.values(games).map(g => g.name)).size, Object.keys(games).length, 'two lessons share a game');
   for (const [id, g] of Object.entries(games)) {
     const l = LESSON_BY_ID[id]; assert.ok(l, `${id} is not a lesson`); assert.ok(g.src, `${id} has no source`);
-    for (const c of l.concepts) assert.ok(g.src.includes(`'${c}'`), `${id} never practises ${c}`);
-    for (const m of g.src.matchAll(/g\.(?:ok|no)\('([a-z0-9-]+)'/g)) assert.ok(CONCEPT[m[1]], `${id} reports an unknown idea ${m[1]}`);
+    for (const c of l.concepts) assert.ok(g.src.includes(`'${c}'`) || g.src.includes(` c="${c}"`), `${id} never practises ${c}`);
+    for (const m of g.src.matchAll(/(?:g\.(?:ok|no)\('|<Ask [^>]*? c=")([a-z0-9-]+)['"]/g)) assert.ok(CONCEPT[m[1]], `${id} reports an unknown idea ${m[1]}`);
     assert.ok(g.src.includes('g.end()'), `${id} never ends`);
   }
 });
