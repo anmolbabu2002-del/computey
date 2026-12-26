@@ -4,6 +4,10 @@ import { npModule } from './np';
 import { pdModule } from './pd';
 import { pltModule } from './plt';
 import { MT } from './rand';
+import { fastModule } from './fast';
+import { torchModule } from './torch';
+import { NN, NNP } from './torchpy';
+import { IRIS, SK, SKP } from './skpy';
 import type { Py } from './run';
 import { PyBuiltin, PyDict, PyIter, PyList, PyModule, PyObj, PySet, PyTuple, type V, big, err, fl, hk, isInt, isNum, tname } from './values';
 export { type Kw } from './values';
@@ -52,5 +56,8 @@ export const MODS: Record<string, (py: Py) => Map<string, V>> = {
   pandas: py => pdModule(py), 'matplotlib.pyplot': py => pltModule(py), matplotlib: py => new Map([['pyplot', py.mod('matplotlib.pyplot')]]),
   typing: () => mk({ List: null, Dict: null, Optional: null, Any: null, Tuple: null }), dataclasses: () => { throw err('ImportError', 'dataclasses is not built into Computey yet'); },
   numpy: py => npModule(py), 'numpy.random': py => (npModule(py).get('random') as PyModule).attrs, csv: py => mk({ reader: (a: V[]) => new PyIter((function* () { for (const l of py.iter(a[0])) yield new PyList(String(l).replace(/\r?\n$/, '').split(',')); })(), '_csv.reader'), DictReader: (a: V[]) => new PyIter((function* () { let h: string[] | null = null; for (const l of py.iter(a[0])) { const c = String(l).replace(/\r?\n$/, '').split(','); if (!h) { h = c; continue; } const d = new PyDict(); h.forEach((k, i) => d.set(k, c[i] ?? null)); yield d; } })(), 'DictReader') }),
+  _fast: py => fastModule(py), _torch: py => torchModule(py), torch: py => { const nn = py.lib('torch', NN), M = (n: string) => py.mod('torch.' + n); return new Map([...[...torchModule(py)].filter(([k]) => k[0] !== '_' || k === '__version__'), ['no_grad', nn.get('no_grad')], ['inference_mode', nn.get('no_grad')], ['nn', M('nn')], ['optim', M('optim')], ['utils', M('utils')], ['cuda', new PyModule('torch.cuda', mk({ is_available: () => false }))]]); }, 'torch.utils': py => new Map([['data', py.mod('torch.utils.data')]]),
+  ...Object.fromEntries(Object.keys(NNP).map(k => ['torch.' + k, (py: Py) => { const all = py.lib('torch', NN), m = new Map<string, V>(NNP[k].split(' ').map(n => [n, all.get(n)])); if (k === 'nn') for (const q of ['functional', 'init', 'utils']) m.set(q, py.mod('torch.nn.' + q)); if (k === 'optim') m.set('lr_scheduler', py.mod('torch.optim.lr_scheduler')); return m; }])), ...Object.fromEntries(Object.keys(SKP).map(k => ['sklearn.' + k, (py: Py) => { const all = py.lib('sklearn', SK, { IRIS }); return new Map(SKP[k].split(' ').map(n => [n, all.get(n)])); }])),
+  sklearn: py => new Map<string, V>([['__version__', '1.7.0'], ['clone', py.mod('sklearn.base').attrs.get('clone')], ...Object.keys(SKP).filter(k => !k.includes('.')).map(k => [k, py.mod('sklearn.' + k)] as [string, V])]), 'sklearn.feature_extraction': py => new Map([['text', py.mod('sklearn.feature_extraction.text')]]),
 };
 void PyErr; void PySet;

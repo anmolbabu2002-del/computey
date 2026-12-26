@@ -1,0 +1,10 @@
+ValueError Expected 2D array, got 1D array instead:
+ValueError Found input variables with inconsistent numbers of samples: [2, 3]
+NotFittedError This LinearRegression instance is not fitted yet. Call 'fit' with appropriate arguments before using this estimator.
+ValueError Input X contains NaN.
+ValueError Expected n_neighbors <= n_samples_fit, but n_neighbors = 5, n_samples_fit = 2, n_samples = 1
+ValueError X has 1 features, but LinearRegression is expecting 2 features as input.
+ValueError y contains previously unseen labels: ['b']
+ValueError Found input variables with inconsistent numbers of samples: [3, 2]
+ValueError This solver needs samples of at least 2 classes in the data, but the data contains only one class: 1
+TypeError LinearRegression.__init__() takes 1 positional argument but 2 were given
