@@ -3,12 +3,13 @@ import { Kernel } from '../py/kernel';
 import { parse } from '../py/parse';
 import { type Files, HOME, at, base, isDir, list, up } from '../py/path';
 import { luck } from '../py/rand';
+import type { Fig } from '../py/plt';
 import { run as runPy } from '../py/run';
 import { GitErr, type Repo, diffText, git, newRepo, state } from './git';
 
 /** Everything that survives when the app is closed. */
 export type Disk = { files: Files; dirs: string[]; git: Record<string, Repo> };
-export type Reply = { out: string; code: number; clear?: boolean; open?: string };
+export type Reply = { out: string; code: number; clear?: boolean; open?: string; /** Pictures a program put on the screen. */ figs?: Fig[] };
 export const strip = (s: string) => s.replace(/\x1b\[\d+m/g, '');
 /** Libraries that live inside the app; everything else cannot be installed on a phone. */
 export const LIBS: Record<string, string> = { numpy: '2.3.5', pandas: '2.3.3', matplotlib: '3.10.7', 'scikit-learn': '1.7.2', torch: '2.8.0', joblib: '1.5.2', tqdm: '4.67.1' };
@@ -70,7 +71,7 @@ export class Shell {
   private fail(e: unknown): Reply { if (e instanceof Fail) return { out: e.message + (e.message.endsWith('\n') || !e.message ? '' : '\n'), code: e.code }; if (e instanceof GitErr) return { out: e.message + '\n', code: e.code }; if (e instanceof RangeError) return { out: 'bash: that went too deep\n', code: 1 }; throw e; }
   private line(s: string): Reply {
     const t = this.split(s), parts: { sep: string; t: Tok[] }[] = [{ sep: '', t: [] }]; for (const x of t) if ('op' in x && ['&&', '||', ';', '&'].includes(x.op)) parts.push({ sep: x.op, t: [] }); else parts[parts.length - 1].t.push(x);
-    let out = '', code = 0, clear = false, open: string | undefined; for (const p of parts) { if (!p.t.length) { if (p.sep && p.sep !== ';' && p.sep !== '&') throw new Fail(`bash: syntax error near unexpected token \`${p.sep}'`, 2); continue; } if ((p.sep === '&&' && code) || (p.sep === '||' && !code)) continue; let r: Reply; try { r = this.pipe(p.t); } catch (e) { r = this.fail(e); } if (r.clear) { out = ''; clear = true; } out += r.out; code = r.code; open = r.open ?? open; } return { out, code, clear, open };
+    let out = '', code = 0, clear = false, open: string | undefined, figs: Fig[] = []; for (const p of parts) { if (!p.t.length) { if (p.sep && p.sep !== ';' && p.sep !== '&') throw new Fail(`bash: syntax error near unexpected token \`${p.sep}'`, 2); continue; } if ((p.sep === '&&' && code) || (p.sep === '||' && !code)) continue; let r: Reply; try { r = this.pipe(p.t); } catch (e) { r = this.fail(e); } if (r.clear) { out = ''; clear = true; } out += r.out; code = r.code; open = r.open ?? open; if (r.figs) figs = [...figs, ...r.figs]; } return { out, code, clear, open, figs };
   }
   private pipe(t: Tok[]): Reply {
     const cs: Tok[][] = [[]]; for (const x of t) if ('op' in x && x.op === '|') cs.push([]); else cs[cs.length - 1].push(x); let r: Reply = { out: '', code: 0 }, inp: string | undefined;
@@ -95,7 +96,7 @@ export class Shell {
         const file = names.filter(n => this.path(n, c) in this.files), dir = names.filter(n => !(this.path(n, c) in this.files)); dir.forEach(n => { if (!this.isDir(this.path(n, c))) throw new Fail(`ls: cannot access '${n}': No such file or directory`, 2); }); return ok((file.length ? file.map(f => (flags.has('l') ? `-rw-r--r-- me ${String(this.files[this.path(f, c)].length).padStart(7)} ${f}` : f)).join(flags.has('l') ? '\n' : '  ') + '\n' : '') + dir.map(d => (names.length > 1 ? `${file.length ? '\n' : ''}${d}:\n` : '') + show(this.path(d, c))).join('\n'));
       }
       case 'tree': { const o: string[] = [args[0] ?? '.'], n = [0, 0], go = (p: string, pre: string) => { const l = list(this.files, this.dirs, p).filter(x => x.n[0] !== '.' && x.n !== '__pycache__'); l.forEach((x, i) => { const e = i === l.length - 1; o.push(pre + (e ? '└── ' : '├── ') + (x.dir ? B(x.n) : x.n)); n[x.dir ? 0 : 1]++; if (x.dir) go(p ? p + '/' + x.n : x.n, pre + (e ? '    ' : '│   ')); }); }; const p = this.path(args[0] ?? '.', c); if (!this.isDir(p)) throw new Fail(`${args[0]} [error opening dir]`); go(p, ''); return back([...o, '', `${n[0]} director${n[0] === 1 ? 'y' : 'ies'}, ${n[1]} file${n[1] === 1 ? '' : 's'}`]); }
-      case 'cat': { if (!args.length && inp === undefined) throw new Fail('cat: which file? Try: cat notes.txt'); const s = text(args); return ok(a.includes('-n') ? ls(s).map((l, i) => `${String(i + 1).padStart(6)}  ${l}\n`).join('') : s && !s.endsWith('\n') ? s + '\n' : s); } case 'less': case 'more': return this.cmd(['cat', ...a], inp);
+      case 'cat': { if (!args.length && inp === undefined) throw new Fail('cat: which file? Try: cat notes.txt'); const s = text(args); if (s.startsWith('PNG{')) throw new Fail(`cat: ${args[0]}: this is a picture. Try: open ${args[0]}`); return ok(a.includes('-n') ? ls(s).map((l, i) => `${String(i + 1).padStart(6)}  ${l}\n`).join('') : s && !s.endsWith('\n') ? s + '\n' : s); } case 'less': case 'more': return this.cmd(['cat', ...a], inp);
       case 'head': case 'tail': { const { n, rest } = num(10), one = (s: string) => { const l = ls(s); return (c === 'head' ? l.slice(0, n) : n ? l.slice(-n) : []).map(x => x + '\n').join(''); }; return ok(rest.length > 1 ? rest.map(f => `==> ${f} <==\n${one(this.read(f, c))}`).join('\n') : one(text(rest))); }
       case 'wc': { const row = (s: string, n: string) => { const v = [(s.match(/\n/g) ?? []).length, s.trim() ? s.trim().split(/\s+/).length : 0, s.length], k = ['l', 'w', 'c'].filter(x => flags.has(x)); return `${(k.length ? k.map(x => v['lwc'.indexOf(x)]) : v).map(x => String(x).padStart(k.length === 1 ? 0 : 5)).join(' ')}${n ? ' ' + n : ''}\n`; }; return ok(args.length ? args.map(f => row(this.read(f, c), f)).join('') + (args.length > 1 ? row(args.map(f => this.read(f, c)).join(''), 'total') : '') : row(inp ?? '', '')); }
       case 'mkdir': { need(1, 'mkdir: missing operand'); for (const n of args) { const p = this.path(n, c); if (p in this.files || (this.isDir(p) && !flags.has('p'))) throw new Fail(`mkdir: cannot create directory ‘${n}’: File exists`); if (!flags.has('p') && !this.isDir(up(p))) throw new Fail(`mkdir: cannot create directory ‘${n}’: No such file or directory`); this.dirs.add(p); } return ok(); }
@@ -146,7 +147,7 @@ export class Shell {
   private exec(src: string, name: string, argv: string[], inp?: string, got: string[] = [], seed = Math.floor(Math.random() * 1e9), snap: Files = { ...this.files }): Reply {
     luck.seed = got.length || /\binput\s*\(/.test(src) ? seed : null; const dir = up(name), file = !name.startsWith('<'); void dir; const r = runPy(src, { live: this.files, dirs: this.dirs, cwd: this.cwd, argv, name, env: this.env, ms: 12000, limit: 8e6, have: this.have(), input: inp !== undefined ? inp.split('\n') : got, here: file ? up(at(this.cwd, name) ?? '') : undefined }); luck.seed = null;
     if (inp === undefined && r.err?.type === 'EOFError' && !/EOFError/.test(src)) { const shown = this.ask?.shown ?? 0, all = r.out, tail = all.slice(all.lastIndexOf('\n') + 1); for (const k of Object.keys(this.files)) delete this.files[k]; Object.assign(this.files, snap); this.ask = { cmd: JSON.stringify([src, name, argv]), got, shown: all.length, snap, seed, tail }; return { out: all.slice(shown), code: 0 }; }
-    const shown = this.ask?.shown ?? 0; this.ask = null; return { out: r.out.slice(shown) + (r.err ? (r.out && !r.out.endsWith('\n') ? '\n' : '') + R(r.err.text) + '\n' : ''), code: r.py.code };
+    const shown = this.ask?.shown ?? 0; this.ask = null; return { out: r.out.slice(shown) + (r.err ? (r.out && !r.out.endsWith('\n') ? '\n' : '') + R(r.err.text) + '\n' : ''), code: r.py.code, figs: r.py.figs.filter(f => f.shown) };
   }
   /** The program asked something and you typed the answer: it runs again up to that point with everything you said. */
   private answer(line: string): Reply { const q = this.ask!, [src, name, argv] = JSON.parse(q.cmd), snap = { ...q.snap }; q.shown += line.length + 1; const r = this.exec(src, name, argv, undefined, [...q.got, line], q.seed, snap); this.code = r.code; this.onSave?.(); return r; }
@@ -155,7 +156,7 @@ export class Shell {
   private talk(line: string): Reply {
     const p = this.repl!; if (!p.buf.length && /^(exit|quit)(\(\))?;?$/.test(line.trim())) { this.repl = null; return { out: '', code: 0 }; } if (!p.buf.length && !line.trim()) return { out: '', code: 0 }; p.buf.push(line); const src = p.buf.join('\n'), block = /:\s*(#.*)?$/.test(p.buf[0]) || p.buf[0].trim().startsWith('@');
     if (block && line.trim()) return { out: '', code: 0 }; if (!block) { try { parse(src); } catch (e: any) { if (/was never closed|unterminated triple|unexpected EOF/.test(e?.msg ?? '') && line.trim()) return { out: '', code: 0 }; } }
-    p.buf = []; if (line.trim()) this.hist.push(line); const r = p.k.run(src); this.onSave?.(); return { out: r.outs.map(o => (o.k === 'text' ? o.s : o.k === 'value' ? o.s + '\n' : o.k === 'table' ? p.k.py.repr(r.val, true) + '\n' : o.k === 'err' ? R(o.text.replace(/ {2}File "Cell In\[\d+\]", line \d+\n( {4}.*\n)?/, '  File "<stdin>", line 1\n')) + '\n' : '(a plot: open a notebook to see it)\n')).join(''), code: r.bad ? 1 : 0 };
+    p.buf = []; if (line.trim()) this.hist.push(line); const r = p.k.run(src); this.onSave?.(); return { out: r.outs.map(o => (o.k === 'text' ? o.s : o.k === 'value' ? o.s + '\n' : o.k === 'table' ? p.k.py.repr(r.val, true) + '\n' : o.k === 'err' ? R(o.text.replace(/ {2}File "Cell In\[\d+\]", line \d+\n( {4}.*\n)?/, '  File "<stdin>", line 1\n')) + '\n' : '')).join(''), code: r.bad ? 1 : 0, figs: r.figs };
   }
   private pip(a: string[]): Reply {
     const env = (this.pkgs[this.venv] ??= {}), [c, ...rest] = a, ns = rest.filter(x => x[0] !== '-'), nm = (n: string) => ALIAS[n.toLowerCase()] ?? n.toLowerCase();

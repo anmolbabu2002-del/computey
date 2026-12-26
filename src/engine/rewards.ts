@@ -38,7 +38,7 @@ export const PROMOTE = 5, DEMOTE = 4;
 export { dayKey, weekKey };
 
 // ------------------------------------------------------------------ achievements
-export type Stats = { lessons: number; xp: number; streak: number; perfect: number; flash: number; reviews: number; bosses: number; exams: number; labs: number; combo: number; concepts: number; solid: number; projects: number; papers: number; night: number; early: number; comeback: number; correct: number; sprint: number; digit: number };
+export type Stats = { lessons: number; xp: number; streak: number; perfect: number; flash: number; reviews: number; bosses: number; exams: number; labs: number; combo: number; concepts: number; solid: number; projects: number; papers: number; night: number; early: number; comeback: number; correct: number; sprint: number; digit: number; built: number };
 export const ACHIEVEMENTS: { id: string; name: string; icon: IconName; color: string; stat: keyof Stats; steps: number[]; text: (n: number) => string }[] = [
   { id: 'first', name: 'Hello, World', icon: 'power', color: '#12A862', stat: 'lessons', steps: [1], text: () => 'Finish your very first lesson' },
   { id: 'lessons', name: 'One Percent Club', icon: 'slope', color: '#1B93E6', stat: 'lessons', steps: [5, 25, 75, 150, 250, 360], text: n => `Finish ${n} lessons` },
@@ -47,6 +47,7 @@ export const ACHIEVEMENTS: { id: string; name: string; icon: IconName; color: st
   { id: 'perfect', name: 'Zero Loss', icon: 'target', color: '#EC4247', stat: 'perfect', steps: [1, 10, 40, 100], text: n => `Finish ${n} lesson${n > 1 ? 's' : ''} without a mistake` },
   { id: 'flash', name: 'Elephant RAM', icon: 'brain', color: '#8656F0', stat: 'flash', steps: [10, 50, 200, 600], text: n => `Recall ${n} flashbacks correctly` },
   { id: 'solid', name: 'Long-term Memory', icon: 'shield', color: '#12B3A6', stat: 'solid', steps: [5, 25, 100, 300, 600, 1000], text: n => `Bring ${n} concepts to Solid memory` },
+  { id: 'built', name: 'Maker', icon: 'code', color: '#2F6FE8', stat: 'built', steps: [1, 5, 12, 25, 42], text: n => `Finish ${n} build${n > 1 ? 's' : ''} in the Studio` },
   { id: 'bosses', name: 'Bug Squasher', icon: 'swords', color: '#F0529C', stat: 'bosses', steps: [1, 10, 30, 60, 80], text: n => `Defeat ${n} boss${n > 1 ? 'es' : ''}` },
   { id: 'exams', name: 'World Champion', icon: 'crown', color: '#D99700', stat: 'exams', steps: [1, 5, 10, 18], text: n => `Pass ${n} world exam${n > 1 ? 's' : ''}` },
   { id: 'labs', name: 'Lab Rat', icon: 'flask', color: '#1B93E6', stat: 'labs', steps: [5, 40, 120, 250], text: n => `Solve ${n} hands-on labs` },

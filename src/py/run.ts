@@ -84,7 +84,7 @@ export class Py {
   }
   bin(o: string, a: V, b: V): V {
     if (typeof a === 'bigint' && typeof b === 'bigint') { if (o === '+') return a + b; if (o === '-') return a - b; if (o === '*') return a * b; }
-    if (a instanceof Nd || b instanceof Nd) { const x = b instanceof PyObj ? this.dunder(o, a, b) : undefined; return x !== undefined ? x : ndBin(this, o, a, b); }
+    if ((a instanceof Nd || b instanceof Nd) && !a?.binop && !b?.binop) { const x = b instanceof PyObj ? this.dunder(o, a, b) : undefined; return x !== undefined ? x : ndBin(this, o, a, b); }
     if (isNum(a) && isNum(b)) return this.num(o, a, b);
     if (a?.binop) { const r = a.binop(o, b, false); if (r !== undefined) return r; } if (b?.binop) { const r = b.binop(o, a, true); if (r !== undefined) return r; }
     if (o === '+') {
@@ -132,7 +132,7 @@ export class Py {
   has(a: V, b: V): boolean { if (typeof b === 'string') { if (typeof a !== 'string') throw err('TypeError', `'in <string>' requires string as left operand, not ${tname(a)}`); return b.includes(a); } if (b instanceof PyDict || b instanceof PySet) return b.has(a); if (b instanceof PyRange) { const x = Number(a); return isNum(a) && Number.isInteger(x) && (b.c > 0 ? x >= b.a && x < b.b : x <= b.a && x > b.b) && (x - b.a) % b.c === 0; } if (b instanceof PyObj) { const f = b.cls.find('__contains__'); if (f) return this.truth(this.call(new PyBound(b, f), [a])); } if (b instanceof Nd) return b.d.some(x => this.eq(x, a)); if (b?.contains) return b.contains(a); for (const x of this.iter(b, `argument of type '${tname(b)}' is not iterable`)) if (this.eq(x, a)) return true; return false; }
   cmp(o: string, a: V, b: V): V {
     if (o === 'is') return a === b || (a instanceof PyList ? false : typeof a !== 'object' && a === b); if (o === 'is not') return !(a === b); if (o === 'in') return this.has(a, b); if (o === 'not in') return !this.has(a, b);
-    if (a instanceof Nd || b instanceof Nd) return ndCmp(this, o, a, b); if (a?.cmpop) return a.cmpop(o, b); 
+    if ((a instanceof Nd && !b?.cmpop) || (b instanceof Nd && !a?.cmpop)) return ndCmp(this, o, a, b); if (a?.cmpop) return a.cmpop(o, b); 
     if (a instanceof PySet && b instanceof PySet && o !== '==' && o !== '!=') { const sub = (x: PySet, y: PySet) => [...x.m.keys()].every(k => y.m.has(k)); return o === '<=' ? sub(a, b) : o === '>=' ? sub(b, a) : o === '<' ? sub(a, b) && a.m.size < b.m.size : sub(b, a) && b.m.size < a.m.size; }
     if (o === '==') return this.eq(a, b); if (o === '!=') return !this.eq(a, b);
     if (a instanceof PyObj) { const f = a.cls.find(({ '<': '__lt__', '>': '__gt__', '<=': '__le__', '>=': '__ge__' } as any)[o]); if (f) return this.call(new PyBound(a, f), [b]); }

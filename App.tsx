@@ -26,6 +26,8 @@ import { Btn, MAXW, T } from './src/ui/kit';
 import { Guide, Learn, WorldMap } from './src/screens/Learn';
 import { Codex, ConceptPage, Memory } from './src/screens/Memory';
 import { Formulas, Interview, LabTab, NetLab, Papers, ProjectPage, Projects, Sandbox } from './src/screens/Lab';
+import { QuestPage } from './src/screens/QuestPage';
+import { Studio } from './src/screens/Studio';
 import { Album, Badges, Me, Quests, Road, Settings, Shop } from './src/screens/Me';
 import { Onboarding } from './src/screens/Onboarding';
 import { Player } from './src/screens/Player';
@@ -92,7 +94,7 @@ export default function App() {
             <Stack.Screen name="Codex" component={Codex} /><Stack.Screen name="Concept" component={ConceptPage} />
             <Stack.Screen name="Shop" component={Shop} /><Stack.Screen name="Badges" component={Badges} /><Stack.Screen name="Album" component={Album} /><Stack.Screen name="Settings" component={Settings} /><Stack.Screen name="Road" component={Road} />
             <Stack.Screen name="Projects" component={Projects} /><Stack.Screen name="Project" component={ProjectPage} /><Stack.Screen name="Papers" component={Papers} /><Stack.Screen name="Interview" component={Interview} /><Stack.Screen name="Formulas" component={Formulas} />
-            <Stack.Screen name="Sandbox" component={Sandbox} /><Stack.Screen name="NetLab" component={NetLab} />
+            <Stack.Screen name="Sandbox" component={Sandbox} /><Stack.Screen name="NetLab" component={NetLab} /><Stack.Screen name="Studio" component={Studio} options={{ gestureEnabled: false }} /><Stack.Screen name="Quest" component={QuestPage} options={{ gestureEnabled: false }} />
             {__DEV__ && <Stack.Screen name="Stage" component={Stage} />}
           </Stack.Navigator>
         </NavigationContainer>

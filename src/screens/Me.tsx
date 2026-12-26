@@ -17,6 +17,7 @@ import { Bar, Btn, Bubble, Card, Confetti, IconBtn, Page, Row, Seg, Sheet, T, Ta
 import { Rich } from '../ui/Rich';
 import { Axes, Curve, Panel, frame, useW } from '../visuals';
 import { useNav } from '../nav';
+import { resetStudio } from '../studio/useStudio';
 
 export function Quests() {
   const s = useStore(), th = useTheme(), foc = useIsFocused(), [yay, setY] = useState(0), rows = useMemo(() => leagueBoard(s.week, s.tier, s.weekXp, s.name || 'You'), [s.weekXp, s.tier, s.week, foc]), [tn, tc] = TIERS[s.tier], me = rows.findIndex(r => r.me) + 1, left = Math.max(0, new Date(s.week + 'T00:00:00').getTime() + 7 * DAY - Date.now()), d = Math.floor(left / DAY), h = Math.floor(left % DAY / 3600000), today = s.xpDays[dayKey()] ?? 0;
@@ -95,6 +96,6 @@ export function Settings() {
     <Card style={{ gap: 10 }}><T w="h" s={17}>Daily reminder</T><Seg opts={[['off', 'Off'], ['8', '8:00'], ['13', '13:00'], ['19', '19:00'], ['21', '21:00']]} v={s.settings.remind === null ? 'off' : String(s.settings.remind)} onChange={v => remind(v === 'off' ? null : +v)} />{!!note && <T w="b" s={14} c={th.sub}>{note}</T>}</Card>
     <Card style={{ gap: 6 }}><T w="h" s={17}>About</T><T w="b" s={14.5} c={th.sub}>Computey teaches machine learning from zero, 1% at a time. Your progress stays on this device: no account, no tracking.</T></Card>
     <Btn ghost label="Reset all progress" color={th.bad} onPress={() => setW(true)} />
-    <Sheet open={wipe} onClose={() => setW(false)}><View style={{ alignItems: 'center', gap: 12 }}><Mascot mood="shock" size={110} /><T w="h" s={22} a="center">Erase everything?</T><T w="b" s={16} c={th.sub} a="center">Your XP, streak and all {Object.keys(s.mem).length} ideas will be gone for good.</T><Btn label="Keep my progress" style={{ alignSelf: 'stretch' }} onPress={() => setW(false)} /><Btn ghost label="Yes, erase it" color={th.bad} style={{ alignSelf: 'stretch' }} onPress={() => { setW(false); nav.popToTop(); s.reset(); }} /></View></Sheet>
+    <Sheet open={wipe} onClose={() => setW(false)}><View style={{ alignItems: 'center', gap: 12 }}><Mascot mood="shock" size={110} /><T w="h" s={22} a="center">Erase everything?</T><T w="b" s={16} c={th.sub} a="center">Your XP, streak and all {Object.keys(s.mem).length} ideas will be gone for good.</T><Btn label="Keep my progress" style={{ alignSelf: 'stretch' }} onPress={() => setW(false)} /><Btn ghost label="Yes, erase it" color={th.bad} style={{ alignSelf: 'stretch' }} onPress={() => { setW(false); nav.popToTop(); s.reset(); resetStudio(); }} /></View></Sheet>
   </Page>;
 }

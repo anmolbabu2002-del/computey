@@ -8,13 +8,13 @@ import { sane } from './sane';
 import { addDays, clamp, dayKey, daysBetween, weekKey } from '../engine/util';
 
 export const MAX_HEARTS = 5, HEART_MS = 25 * 60000;
-export type SessionKind = 'lesson' | 'review' | 'quiz' | 'boss' | 'exam' | 'jump' | 'mistakes' | 'sprint' | 'interview' | 'concept';
+export type SessionKind = 'lesson' | 'review' | 'quiz' | 'boss' | 'exam' | 'jump' | 'mistakes' | 'sprint' | 'interview' | 'concept' | 'quest';
 export type Answer = { c?: string; ok: boolean; id: string; flash?: boolean; retry?: boolean; lab?: boolean; ms: number };
 export type Result = { kind: SessionKind; key: string; answers: Answer[]; learned: string[]; best: number; passed: boolean; score?: number; unlocks?: string[] };
 export type Reward = { xp: number; parts: [string, number][]; gems: number; streakUp: boolean; streak: number; level?: number; title?: string; quests: Quest[]; badges: { id: string; tier: number }[]; acc: number; perfect: boolean; goalHit: boolean; stronger: number };
 export type Mistake = { id: string; c?: string; at: number };
 
-const zero: Stats = { lessons: 0, xp: 0, streak: 0, perfect: 0, flash: 0, reviews: 0, bosses: 0, exams: 0, labs: 0, combo: 0, concepts: 0, solid: 0, projects: 0, papers: 0, night: 0, early: 0, comeback: 0, correct: 0, sprint: 0, digit: 0 };
+const zero: Stats = { lessons: 0, xp: 0, streak: 0, perfect: 0, flash: 0, reviews: 0, bosses: 0, exams: 0, labs: 0, combo: 0, concepts: 0, solid: 0, projects: 0, papers: 0, night: 0, early: 0, comeback: 0, correct: 0, sprint: 0, digit: 0, built: 0 };
 
 type Data = {
   ready: boolean; onboarded: boolean; name: string; why: string; goal: number; joined: string;
@@ -107,8 +107,8 @@ export const useStore = create<State>()(persist((set, get) => ({
     // --- xp
     const parts: [string, number][] = [];
     const isNew = r.kind === 'lesson' && !s.done[r.key];
-    const base = { lesson: isNew ? 12 : 6, review: 12, quiz: 10, boss: 30, exam: 80, jump: 40, mistakes: 8, sprint: 0, interview: 20, concept: 5 }[r.kind];
-    if (r.passed && base) parts.push([({ lesson: 'Lesson complete', review: 'Memory workout', quiz: 'Pop quiz', boss: 'Boss defeated', exam: 'World exam', jump: 'Jumped ahead', mistakes: 'Mistakes fixed', sprint: '', interview: 'Interview round', concept: 'Focus session' })[r.kind], base]);
+    const base = { lesson: isNew ? 12 : 6, review: 12, quiz: 10, boss: 30, exam: 80, jump: 40, mistakes: 8, sprint: 0, interview: 20, concept: 5, quest: r.score ?? 0 }[r.kind], built = r.kind === 'quest' && r.passed && !s.chests['quest:' + r.key];
+    if (r.passed && base) parts.push([({ lesson: 'Lesson complete', review: 'Memory workout', quiz: 'Pop quiz', boss: 'Boss defeated', exam: 'World exam', jump: 'Jumped ahead', mistakes: 'Mistakes fixed', sprint: '', interview: 'Interview round', concept: 'Focus session', quest: 'Built it yourself' })[r.kind], base]);
     if (right) parts.push(['Correct answers', right]);
     if (r.passed && perfect && first.length >= 4) parts.push(['Perfect run', 8]);
     if (r.best >= 5) parts.push([`Combo x${r.best}`, Math.min(10, Math.floor(r.best / 2))]);
@@ -138,6 +138,7 @@ export const useStore = create<State>()(persist((set, get) => ({
       if (r.kind === 'jump') p.skipped = { ...s.skipped, ...Object.fromEntries((r.unlocks ?? []).map(k => [k, true as const])) };
       if (r.kind === 'review' || r.kind === 'mistakes' || r.kind === 'concept') p.hearts = Math.min(MAX_HEARTS, s.hearts + 2);
       if (r.kind === 'review') gems += 3;
+      if (built) { gems += 10; p.chests = { ...s.chests, ['quest:' + r.key]: true }; }
     }
     if (goalHit) gems += 5;
     p.gems = s.gems + gems;
@@ -145,6 +146,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     Object.assign(st, { xp: s.xp + xp, streak: Math.max(st.streak, streak), combo: Math.max(st.combo, r.best), concepts: Object.keys(mem).length, solid: Math.max(st.solid, solid) });
     st.correct += right; st.flash += fl + (r.kind === 'review' ? right : 0); st.labs += labs; st.comeback += comeback;
     if (r.passed) { if (isNew) st.lessons++; if (r.kind === 'lesson' && perfect) st.perfect++; if (r.kind === 'review') st.reviews++; if (r.kind === 'boss' && !s.bosses[r.key]) st.bosses++; if (r.kind === 'exam' && !s.exams[r.key]) st.exams++; }
+    if (built) st.built++;
     if (r.kind === 'sprint') st.sprint = Math.max(st.sprint, r.score ?? 0);
     if (hour >= 22) st.night++; if (hour < 8 && hour >= 4) st.early++;
     p.stats = st;

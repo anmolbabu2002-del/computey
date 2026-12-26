@@ -1,0 +1,209 @@
+{
+"head": "import pandas as pd, numpy as np\nfrom sklearn.linear_model import LinearRegression, LogisticRegression, Ridge\nfrom sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV, KFold, StratifiedKFold\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder, MinMaxScaler, LabelEncoder, PolynomialFeatures\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline, make_pipeline\nfrom sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, GradientBoostingClassifier\nfrom sklearn.tree import DecisionTreeClassifier, export_text\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.metrics import accuracy_score, confusion_matrix, classification_report, mean_absolute_error, r2_score, roc_auc_score\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.cluster import KMeans\nfrom sklearn.decomposition import PCA\nfrom sklearn.dummy import DummyClassifier\nr = np.random.default_rng(0)\nn = 60\ndf = pd.DataFrame({\"size\": r.integers(40, 160, n), \"age\": r.integers(0, 70, n), \"city\": r.choice([\"Oslo\", \"Rome\", \"Lima\"], n), \"w\": r.normal(size=n).round(2)})\ndf[\"price\"] = df[\"size\"] * 2 - df[\"age\"] + (df[\"city\"] == \"Rome\") * 30 + r.integers(0, 20, n)\ndf[\"big\"] = (df[\"price\"] > df[\"price\"].median()).astype(int)\n",
+"out": [
+[
+"[x.shape for x in train_test_split(df[[\"size\", \"age\"]], df[\"price\"], test_size=0.25, random_state=1)]",
+"[(45, 2), (15, 2), (45,), (15,)]"
+],
+[
+"train_test_split(df[[\"size\", \"age\"]], df[\"price\"], test_size=0.25, random_state=1)[0].head()",
+"    size  age\n36    49    3\n21   137   40\n10   117   26\n52    95   60\n19   152   25"
+],
+[
+"train_test_split(df[[\"size\", \"age\"]], df[\"price\"], test_size=0.25, random_state=1)[3].head()",
+"39    158\n41     50\n2     155\n48     99\n50    227\nName: price, dtype: int64"
+],
+[
+"train_test_split(df, random_state=3)[1].index[:5]",
+"Index([47, 18, 56, 13, 37], dtype='int64')"
+],
+[
+"train_test_split(df, df[\"big\"], stratify=df[\"big\"], random_state=3)[3].value_counts()",
+"big\n0    8\n1    7\nName: count, dtype: int64"
+],
+[
+"LinearRegression().fit(df[[\"size\", \"age\"]], df[\"price\"]).coef_.round(4)",
+"[ 1.9407 -0.8908]"
+],
+[
+"LinearRegression().fit(df[[\"size\", \"age\"]], df[\"price\"]).feature_names_in_",
+"['size' 'age']"
+],
+[
+"LinearRegression().fit(df[[\"size\"]], df[\"price\"]).predict(df[[\"size\"]])[:3]",
+"[265.88628203 216.04520011 187.29072978]"
+],
+[
+"LinearRegression().fit(df[[\"size\"]], df[\"price\"]).predict(pd.DataFrame({\"size\": [100, 50]}))",
+"[185.37376509  89.52553064]"
+],
+[
+"StandardScaler().fit_transform(df[[\"size\", \"age\"]])[:2]",
+"[[1.16460722 1.20373034]\n [0.45242091 0.66434408]]"
+],
+[
+"StandardScaler().fit(df[[\"size\", \"age\"]]).mean_",
+"[99.48333333 35.68333333]"
+],
+[
+"MinMaxScaler().fit_transform(df[[\"size\"]])[:3]",
+"[[0.85714286]\n [0.63865546]\n [0.51260504]]"
+],
+[
+"OneHotEncoder(sparse_output=False).fit_transform(df[[\"city\"]])[:3]",
+"[[0. 0. 1.]\n [0. 0. 1.]\n [1. 0. 0.]]"
+],
+[
+"OneHotEncoder(sparse_output=False).fit(df[[\"city\"]]).get_feature_names_out()",
+"['city_Lima' 'city_Oslo' 'city_Rome']"
+],
+[
+"ColumnTransformer([(\"num\", StandardScaler(), [\"size\", \"age\"]), (\"cat\", OneHotEncoder(), [\"city\"])]).fit_transform(df)[:2].round(3)",
+"[[1.165 1.204 0.    0.    1.   ]\n [0.452 0.664 0.    0.    1.   ]]"
+],
+[
+"ColumnTransformer([(\"num\", StandardScaler(), [\"size\", \"age\"]), (\"cat\", OneHotEncoder(), [\"city\"])]).fit(df).get_feature_names_out()",
+"['num__size' 'num__age' 'cat__city_Lima' 'cat__city_Oslo' 'cat__city_Rome']"
+],
+[
+"Pipeline([(\"prep\", ColumnTransformer([(\"num\", StandardScaler(), [\"size\", \"age\"]), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"city\"])])), (\"m\", LogisticRegression())]).fit(df, df[\"big\"]).score(df, df[\"big\"])",
+"0.9833333333333333"
+],
+[
+"cross_val_score(make_pipeline(StandardScaler(), LogisticRegression()), df[[\"size\", \"age\"]], df[\"big\"], cv=5)",
+"[1.         0.91666667 1.         1.         1.        ]"
+],
+[
+"cross_val_score(LinearRegression(), df[[\"size\", \"age\"]], df[\"price\"], cv=3).round(5)",
+"[0.96033 0.94609 0.96883]"
+],
+[
+"-cross_val_score(LinearRegression(), df[[\"size\", \"age\"]], df[\"price\"], cv=3, scoring=\"neg_mean_absolute_error\").round(4)",
+"[12.5692 15.4635 10.5068]"
+],
+[
+"GridSearchCV(KNeighborsClassifier(), {\"n_neighbors\": [1, 3, 5]}, cv=3).fit(df[[\"size\", \"age\"]], df[\"big\"]).best_params_",
+"{'n_neighbors': 1}"
+],
+[
+"pd.DataFrame(GridSearchCV(KNeighborsClassifier(), {\"n_neighbors\": [1, 3, 5]}, cv=3).fit(df[[\"size\", \"age\"]], df[\"big\"]).cv_results_)[[\"param_n_neighbors\", \"mean_test_score\", \"rank_test_score\"]]",
+"   param_n_neighbors  mean_test_score  rank_test_score\n0                  1         0.983333                1\n1                  3         0.966667                2\n2                  5         0.950000                3"
+],
+[
+"DecisionTreeClassifier(max_depth=2, random_state=0).fit(df[[\"size\", \"age\"]], df[\"big\"]).predict(df[[\"size\", \"age\"]])[:8]",
+"[1 1 0 0 0 0 0 0]"
+],
+[
+"export_text(DecisionTreeClassifier(max_depth=2, random_state=0).fit(df[[\"size\", \"age\"]], df[\"big\"]), feature_names=[\"size\", \"age\"])",
+"|--- size <= 105.50\n|   |--- size <= 102.00\n|   |   |--- class: 0\n|   |--- size >  102.00\n|   |   |--- class: 0\n|--- size >  105.50\n|   |--- class: 1"
+],
+[
+"pd.Series(DecisionTreeClassifier(max_depth=3, random_state=0).fit(df[[\"size\", \"age\"]], df[\"big\"]).feature_importances_, index=[\"size\", \"age\"]).sort_values().round(4)",
+"age     0.0\nsize    1.0\ndtype: float64"
+],
+[
+"SimpleImputer().fit_transform(pd.DataFrame({\"a\": [1.0, None, 3.0]}))",
+"[[1.]\n [2.]\n [3.]]"
+],
+[
+"SimpleImputer(strategy=\"most_frequent\").fit_transform(pd.DataFrame({\"a\": [\"x\", None, \"x\"]}))",
+"[['x']\n ['x']\n ['x']]"
+],
+[
+"accuracy_score(df[\"big\"], (df[\"size\"] > 100).astype(int))",
+"0.95"
+],
+[
+"confusion_matrix(df[\"big\"], (df[\"size\"] > 100).astype(int))",
+"[[27  3]\n [ 0 30]]"
+],
+[
+"print(classification_report(df[\"big\"], (df[\"size\"] > 100).astype(int)))",
+"              precision    recall  f1-score   support\n\n           0       1.00      0.90      0.95        30\n           1       0.91      1.00      0.95        30\n\n    accuracy                           0.95        60\n   macro avg       0.95      0.95      0.95        60\nweighted avg       0.95      0.95      0.95        60"
+],
+[
+"mean_absolute_error(df[\"price\"], df[\"size\"] * 2)",
+"21.116666666666667"
+],
+[
+"r2_score(df[\"price\"], df[\"size\"] * 2)",
+"0.8720656984514397"
+],
+[
+"roc_auc_score(df[\"big\"], df[\"size\"])",
+"0.9977777777777778"
+],
+[
+"LabelEncoder().fit_transform(df[\"city\"])[:6]",
+"[2 2 0 1 0 1]"
+],
+[
+"PCA(1).fit(df[[\"size\", \"age\"]]).explained_variance_ratio_.round(5)",
+"[0.79574]"
+],
+[
+"DummyClassifier(strategy=\"most_frequent\").fit(df[[\"size\"]], df[\"city\"]).predict(df[[\"size\"]])[:2]",
+"['Lima' 'Lima']"
+],
+[
+"KNeighborsClassifier(3).fit(df[[\"size\", \"age\"]], df[\"city\"]).predict(df[[\"size\", \"age\"]])[:5]",
+"['Lima' 'Rome' 'Lima' 'Oslo' 'Rome']"
+],
+[
+"KNeighborsClassifier(3).fit(df[[\"size\", \"age\"]], df[\"city\"]).classes_",
+"['Lima' 'Oslo' 'Rome']"
+],
+[
+"LogisticRegression().fit(df[[\"size\", \"age\"]], df[\"big\"]).predict_proba(df[[\"size\", \"age\"]])[:2].round(3)",
+"[[0. 1.]\n [0. 1.]]"
+],
+[
+"[(len(a), len(b)) for a, b in KFold(4, shuffle=True, random_state=0).split(df)]",
+"[(45, 15), (45, 15), (45, 15), (45, 15)]"
+],
+[
+"PolynomialFeatures(2, include_bias=False).fit(df[[\"size\", \"age\"]]).get_feature_names_out()",
+"['size' 'age' 'size^2' 'size age' 'age^2']"
+],
+[
+"df[[\"size\", \"age\"]].assign(guess=LinearRegression().fit(df[[\"size\", \"age\"]], df[\"price\"]).predict(df[[\"size\", \"age\"]]).round(1)).head(3)",
+"   size  age  guess\n0   142   58  247.0\n1   116   48  205.5\n2   101   49  175.5"
+],
+[
+"df.groupby(\"city\")[\"price\"].agg([\"mean\", \"count\"]).round(1)",
+"       mean  count\ncity              \nLima  179.8     23\nOslo  201.5     15\nRome  177.5     22"
+],
+[
+"np.sqrt(((df[\"price\"] - df[\"price\"].mean()) ** 2).mean())",
+"73.2238785430606"
+],
+[
+"RandomForestClassifier(n_estimators=20, random_state=0).fit(df[[\"size\", \"age\"]], df[\"big\"]).score(df[[\"size\", \"age\"]], df[\"big\"]) > 0.9",
+"True"
+],
+[
+"LinearRegression().fit(df[\"size\"], df[\"price\"])",
+"ValueError: Expected a 2-dimensional container but got <class 'pandas.Series'> instead. Pass a DataFrame containing a single row (i.e. single sample) or a single column (i.e. single feature) instead."
+],
+[
+"LogisticRegression().fit(df[[\"size\", \"city\"]], df[\"big\"])",
+"ValueError: could not convert string to float: 'Rome'"
+],
+[
+"LinearRegression().fit(df[[\"size\", \"age\"]], df[\"price\"]).predict(df[[\"age\", \"size\"]])",
+"ValueError: The feature names should match those that were passed during fit."
+],
+[
+"LinearRegression().fit(pd.DataFrame({\"a\": [1.0, None, 3.0]}), [1, 2, 3])",
+"ValueError: Input X contains NaN."
+],
+[
+"pd.DataFrame(StandardScaler().fit_transform(df[[\"size\", \"age\"]]), columns=[\"size\", \"age\"]).describe().round(3)",
+"         size     age\ncount  60.000  60.000\nmean   -0.000   0.000\nstd     1.008   1.008\nmin    -1.629  -1.763\n25%    -0.767  -0.738\n50%     0.137   0.044\n75%     0.781   0.813\nmax     1.630   1.581"
+],
+[
+"StandardScaler().set_output(transform=\"pandas\").fit_transform(df[[\"size\", \"age\"]]).head(2).round(3)",
+"    size    age\n0  1.165  1.204\n1  0.452  0.664"
+]
+]
+}

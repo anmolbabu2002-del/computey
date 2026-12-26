@@ -19,9 +19,14 @@ class csr:
     def __repr__(self):
         return f"<Compressed Sparse Row sparse matrix of dtype '{self.a.dtype}'\n\twith {int((self.a != 0).sum())} stored elements and shape {self.shape}>"
 
+def _names(X):
+    return [c for c in X.columns] if hasattr(X, 'columns') and all(isinstance(c, str) for c in X.columns) else None
+
 def _X(X, who="", nan=False):
     if isinstance(X, csr):
         return X.a
+    if hasattr(X, 'iloc') and not hasattr(X, 'columns'):
+        raise ValueError(f"Expected a 2-dimensional container but got <class 'pandas.Series'> instead. Pass a DataFrame containing a single row (i.e. single sample) or a single column (i.e. single feature) instead.")
     a = np.asarray(X)
     if a.ndim == 0:
         raise ValueError(f"Expected 2D array, got scalar array instead:\narray={a}.\nReshape your data either using array.reshape(-1, 1) if your data has a single feature or array.reshape(1, -1) if it contains a single sample.")
@@ -75,12 +80,30 @@ class Base:
     def _need(self, q):
         if not hasattr(self, q):
             _no(type(self).__name__)
-    def _in(self, X):
-        X = _X(X, type(self).__name__)
+    def _note(self, X):
+        n = _names(X)
+        if n:
+            self.feature_names_in_ = np.array(n)
+        elif hasattr(self, 'feature_names_in_'):
+            del self.feature_names_in_
+    def _in(self, X, nan=False):
+        n, old = _names(X), list(self.feature_names_in_) if hasattr(self, 'feature_names_in_') else None
+        if n and old and n != old:
+            new, gone = sorted([q for q in n if q not in old]), sorted([q for q in old if q not in n])
+            m = "The feature names should match those that were passed during fit.\n"
+            if new:
+                m += "Feature names unseen at fit time:\n" + ''.join([f"- {q}\n" for q in new])
+            if gone:
+                m += "Feature names seen at fit time, yet now missing:\n" + ''.join([f"- {q}\n" for q in gone])
+            if not new and not gone:
+                m += "Feature names must be in the same order as they were in fit.\n"
+            raise ValueError(m)
+        X = _X(X, type(self).__name__, nan)
         if hasattr(self, 'n_features_in_') and X.shape[1] != self.n_features_in_:
             raise ValueError(f"X has {X.shape[1]} features, but {type(self).__name__} is expecting {self.n_features_in_} features as input.")
         return X
     def _start(self, X, y=None):
+        self._note(X)
         X = _X(X, type(self).__name__)
         self.n_features_in_ = X.shape[1]
         if y is None:
@@ -95,6 +118,21 @@ def clone(m):
 class Trans(Base):
     def fit_transform(self, X, y=None):
         return self.fit(X, y).transform(X)
+    def _old(self, names=None):
+        return list(names) if names is not None else list(self.feature_names_in_) if hasattr(self, 'feature_names_in_') else [f"x{j}" for j in range(self.n_features_in_)]
+    def get_feature_names_out(self, names=None):
+        return np.array(self._old(names))
+    def set_output(self, transform=None):
+        if transform == 'pandas':
+            import pandas as pd
+            def go(X, y=None):
+                a = type(self).transform(self, X)
+                return pd.DataFrame(a.a if isinstance(a, csr) else a, columns=list(self.get_feature_names_out()), index=X.index if hasattr(X, 'index') and hasattr(X, 'columns') else None)
+            def both(X, y=None):
+                self.fit(X, y)
+                return go(X)
+            self.transform, self.fit_transform = go, both
+        return self
 
 class Reg(Base):
     kind = 'reg'
@@ -613,6 +651,7 @@ class PCA(Trans):
 class StandardScaler(Trans):
     P = {'with_mean': True, 'with_std': True}
     def fit(self, X, y=None):
+        self._note(X)
         X = _X(X, 'StandardScaler', True)
         self.n_features_in_ = X.shape[1]
         self.mean_, self.var_ = np.nanmean(X, axis=0) if np.isnan(X).any() else X.mean(axis=0), np.nanvar(X, axis=0) if np.isnan(X).any() else X.var(axis=0)
@@ -672,7 +711,9 @@ def _cols(X):
 class OneHotEncoder(Trans):
     P = {'drop': None, 'sparse_output': True, 'handle_unknown': 'error'}
     def fit(self, X, y=None):
+        self._note(X)
         c, self._n = _cols(X)
+        self.n_features_in_ = len(c)
         self.categories_ = [np.array(sorted(set(q))) for q in c]
         return self
     def transform(self, X):
@@ -691,9 +732,9 @@ class OneHotEncoder(Trans):
                 o.append([1.0 if q == v else 0.0 for q in c[j]])
         a = np.array(o).T
         return csr(a) if self.sparse_output else a
-    def get_feature_names_out(self):
+    def get_feature_names_out(self, names=None):
         self._need('categories_')
-        return np.array([f"{n}_{v}" for n, k in zip(self._n, self.categories_) for v in (k.tolist()[1:] if self.drop == 'first' else k.tolist())])
+        return np.array([f"{n}_{v}" for n, k in zip(self._n if names is None else names, self.categories_) for v in (k.tolist()[1:] if self.drop == 'first' else k.tolist())])
 
 class PolynomialFeatures(Trans):
     P = {'degree': 2, 'interaction_only': False, 'include_bias': True}
@@ -713,30 +754,41 @@ class PolynomialFeatures(Trans):
         X = self._in(X)
         return np.stack([np.prod(X[:, list(c)], axis=1) if c else np.ones(len(X)) for c in self._c], axis=1)
     def get_feature_names_out(self, names=None):
-        n = names if names is not None else [f"x{j}" for j in range(self.n_features_in_)]
+        n = self._old(names)
         return np.array([' '.join([n[j] + (f"^{c.count(j)}" if c.count(j) > 1 else '') for j in sorted(set(c))]) or '1' for c in self._c])
+
+def _gone(v):
+    return v is None or (isinstance(v, float) and v != v)
 
 class SimpleImputer(Trans):
     P = {'strategy': 'mean', 'fill_value': None}
     def fit(self, X, y=None):
-        X = _X(X, 'SimpleImputer', True)
-        self.n_features_in_ = X.shape[1]
-        r = []
-        for j in range(X.shape[1]):
-            v = X[:, j]
-            v = v[~np.isnan(v)]
+        self._note(X)
+        c, _ = _cols(X)
+        self.n_features_in_ = len(c)
+        r, self._text = [], any(isinstance(v, str) for q in c for v in q)
+        if self._text and self.strategy in ('mean', 'median'):
+            w = [v for q in c for v in q if isinstance(v, str)][0]
+            raise ValueError(f"Cannot use {self.strategy} strategy with non-numeric data:\ncould not convert string to float: {w!r}")
+        for q in c:
+            v = [x for x in q if not _gone(x)]
             if self.strategy == 'constant':
-                r.append(0.0 if self.fill_value is None else self.fill_value)
+                r.append(('missing_value' if self._text else 0.0) if self.fill_value is None else self.fill_value)
             elif self.strategy == 'most_frequent':
-                u, c = np.unique(v, return_counts=True)
-                r.append(u[np.argmax(c)])
+                k = sorted(set(v))
+                r.append(k[int(np.argmax([v.count(x) for x in k]))])
             else:
+                v = np.array(v, dtype=float)
                 r.append(np.median(v) if self.strategy == 'median' else np.mean(v))
-        self.statistics_ = np.array(r, dtype=float)
+        self.statistics_ = np.array(r) if self._text else np.array(r, dtype=float)
         return self
     def transform(self, X):
         self._need('statistics_')
-        X = _X(X, 'SimpleImputer', True)
+        if self._text:
+            c, _ = _cols(X)
+            f = self.statistics_.tolist()
+            return np.array([[f[j] if _gone(v) else v for v in q] for j, q in enumerate(c)]).T
+        X = self._in(X, True)
         return np.where(np.isnan(X), self.statistics_, X)
 
 STOP = set("a about all an and are as at be been but by can do for from had has have he her his how i if in into is it its me my no not of on or our she so some than that the their them then there they this to up was we were what when which who will with would you your".split())
@@ -782,9 +834,9 @@ class CountVectorizer(Trans):
     def transform(self, docs):
         self._need('vocabulary_')
         return csr(self._count(list(docs)))
-    def get_feature_names_out(self):
+    def get_feature_names_out(self, names=None):
         self._need('vocabulary_')
-        return np.array(list(self.vocabulary_))
+        return np.array(sorted(self.vocabulary_))
 
 class TfidfVectorizer(CountVectorizer):
     def _after(self, docs):
@@ -815,6 +867,11 @@ class Pipeline(Base):
         return dict(self.steps)[i] if isinstance(i, str) else self.steps[i][1]
     def __len__(self):
         return len(self.steps)
+    def set_output(self, transform=None):
+        for _, m in self.steps:
+            if hasattr(m, 'set_output'):
+                m.set_output(transform=transform)
+        return self
     def get_params(self, deep=True):
         return {'steps': [(n, clone(m) if isinstance(m, Base) else m) for n, m in self.steps]}
     def set_params(self, **k):
@@ -839,6 +896,11 @@ class Pipeline(Base):
         return self
     def predict(self, X):
         return self.steps[-1][1].predict(self._go(X))
+    def get_feature_names_out(self, names=None):
+        n = names
+        for _, m in self.steps:
+            n = m.get_feature_names_out() if isinstance(m, ColumnTransformer) else m.get_feature_names_out(n)
+        return n
     def predict_proba(self, X):
         return self.steps[-1][1].predict_proba(self._go(X))
     def decision_function(self, X):
@@ -846,7 +908,9 @@ class Pipeline(Base):
     def transform(self, X):
         return self.steps[-1][1].transform(self._go(X))
     def fit_transform(self, X, y=None):
-        return self.fit(X, y).transform(X)
+        for n, m in self.steps[:-1]:
+            X = m.fit_transform(X, y)
+        return self.steps[-1][1].fit_transform(X, y)
     def score(self, X, y):
         return self.steps[-1][1].score(self._go(X), y)
 
@@ -861,8 +925,12 @@ class ColumnTransformer(Trans):
         return X[c] if hasattr(X, 'columns') else np.asarray(X)[:, c]
     def _all(self, X, fit):
         o = []
+        if fit:
+            self._seen = _names(X)
         for n, m, c in self.transformers:
             p = self._take(X, c)
+            if m == 'drop':
+                continue
             a = p if m == 'passthrough' else m.fit_transform(p) if fit else m.transform(p)
             o.append(_X(a, n, True))
         if self.remainder == 'passthrough' and hasattr(X, 'columns'):
@@ -879,6 +947,19 @@ class ColumnTransformer(Trans):
     def transform(self, X):
         self._need('ok_')
         return self._all(X, False)
+    @property
+    def named_transformers_(self):
+        return {n: m for n, m, _ in self.transformers}
+    def get_feature_names_out(self, names=None):
+        self._need('ok_')
+        o = []
+        for n, m, c in self.transformers:
+            q = [c] if isinstance(c, str) else [v if isinstance(v, str) else (self._seen[v] if self._seen else f"x{v}") for v in c]
+            o += [f"{n}__{v}" for v in (q if m == 'passthrough' else m.get_feature_names_out() if hasattr(m, 'get_feature_names_out') else q)]
+        if self.remainder == 'passthrough':
+            used = [v for _, _, c in self.transformers for v in c]
+            o += [f"remainder__{v}" for v in (self._seen or []) if v not in used]
+        return np.array(o)
 
 # ------------------------------------------------------------ splitting and testing
 def _at(a, ix):
@@ -1020,7 +1101,7 @@ class GridSearchCV(Base):
         s = [cross_val_score(clone(self.estimator).set_params(**p), X, y, scoring=self.scoring, cv=self.cv) for p in ps]
         a = np.array([q.mean() for q in s])
         i = int(np.argmax(a))
-        self.cv_results_ = {'params': ps, 'mean_test_score': a, 'std_test_score': np.array([q.std() for q in s])}
+        self.cv_results_ = {**{f'param_{k}': [p.get(k) for p in ps] for k in sorted(set([k for p in ps for k in p]))}, 'params': ps, **{f'split{j}_test_score': np.array([q[j] for q in s]) for j in range(len(s[0]))}, 'mean_test_score': a, 'std_test_score': np.array([q.std() for q in s]), 'rank_test_score': np.array([1 + int((a > v + 1e-12).sum()) for v in a])}
         self.best_index_, self.best_params_, self.best_score_ = i, ps[i], a[i]
         self.best_estimator_ = clone(self.estimator).set_params(**ps[i]).fit(X, y)
         return self
