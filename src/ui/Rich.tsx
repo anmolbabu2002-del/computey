@@ -3,6 +3,7 @@ import { Text, View, StyleProp, TextStyle } from 'react-native';
 import { F, useTheme } from '../theme';
 import Svg, { Path } from 'react-native-svg';
 import { N, parseFx } from './fx';
+import { glyphs } from './glyph';
 
 /** Inline markup: **bold**, *stress*, `code`. */
 export function Rich({ s, size = 17, c, align, style, bold }: { s: string; size?: number; c?: string; align?: 'left' | 'center'; style?: StyleProp<TextStyle>; bold?: string }) {
@@ -29,7 +30,7 @@ export function Formula({ f, size = 26, c, max = 21 }: { f: string; size?: numbe
 }
 function Nodes({ ns, s, c }: { ns: N[]; s: number; c: string }): React.ReactElement {
   const th = useTheme();
-  const T = ({ v, z = s, st }: { v: string; z?: number; st?: TextStyle }) => <Text maxFontSizeMultiplier={1.15} style={[{ fontFamily: F.hm, fontSize: z, lineHeight: z * 1.3, color: c }, st]}>{v}</Text>;
+  const T = ({ v, z = s, st }: { v: string; z?: number; st?: TextStyle }) => <Text maxFontSizeMultiplier={1.15} style={[{ fontFamily: F.hm, fontSize: z, lineHeight: z * 1.3, color: c }, st]}>{glyphs(v, z)}</Text>;
   const R = ({ a, z = s, cc = c }: { a: N[]; z?: number; cc?: string }) => <View style={{ flexDirection: 'row', alignItems: 'center' }}><Nodes ns={a} s={z} c={cc} /></View>;
   return <>{ns.map((n, i) => {
     switch (n.k) {

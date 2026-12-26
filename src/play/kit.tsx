@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { F, shade } from '../theme';
 import { buzz, sfx } from '../audio';
 import { Btn, ND, Pop, T } from '../ui/kit';
+import { glyphs } from '../ui/glyph';
 import type { IconName } from '../ui/Icon';
 
 export type Game = {
@@ -46,7 +47,7 @@ export function Say({ s, c = '#fff', hi = '#FFD84A', size: want = 22, top = 2 }:
   const size = useWindowDimensions().width < 350 ? Math.min(want, 19) : want;
   const ws = useMemo(() => { let b = false; return s.split(/(\*\*|\s+)/).filter(x => x).flatMap(x => { if (x === '**') { b = !b; return []; } return [{ x: /^\s+$/.test(x) ? ' ' : x, b }]; }); }, [s]), [n, setN] = useState(0), tell = React.useContext(SayBox);
   useEffect(() => { setN(0); const i = setInterval(() => setN(k => { if (k >= ws.length) clearInterval(i); return k + 2; }), 48); return () => clearInterval(i); }, [ws]);
-  return <View pointerEvents="none" accessibilityLiveRegion="polite" onLayout={e => tell(top + e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 18, right: 18, top, minHeight: 60, alignItems: 'center', justifyContent: 'center', zIndex: 20 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: F.h, fontSize: size, lineHeight: size * 1.27, textAlign: 'center', color: c }}>{ws.map((w, i) => <Text key={i} style={{ color: i > n ? 'transparent' : w.b ? hi : c }}>{w.x}</Text>)}</Text></View>;
+  return <View pointerEvents="none" accessibilityLiveRegion="polite" onLayout={e => tell(top + e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 18, right: 18, top, minHeight: 60, alignItems: 'center', justifyContent: 'center', zIndex: 20 }}><Text maxFontSizeMultiplier={1.15} style={{ fontFamily: F.h, fontSize: size, lineHeight: size * 1.27, textAlign: 'center', color: c }}>{ws.map((w, i) => <Text key={i} style={{ color: i > n ? 'transparent' : w.b ? hi : c }}>{glyphs(w.x, size)}</Text>)}</Text></View>;
 }
 export const Go = ({ s, on, c = '#12A862', ink, dis, icon, id = 'go' }: { s: string; on: () => void; c?: string; ink?: string; dis?: boolean; icon?: IconName; id?: string }) => <View style={{ position: 'absolute', left: 20, right: 20, bottom: 16, zIndex: 30 }}><Pop from="up"><Btn testID={id} label={s} color={c} ink={ink} disabled={dis} icon={icon} onPress={on} /></Pop></View>;
 

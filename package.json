@@ -31,6 +31,9 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
@@ -40,6 +43,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "tsx --test tests/*.test.ts",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "curriculum": "tsx scripts/curriculum.ts"
   },

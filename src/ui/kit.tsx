@@ -6,6 +6,7 @@ import { F, shade, useTheme } from '../theme';
 import { useStore } from '../store';
 import { Sfx, buzz, sfx } from '../audio';
 import { Icon, IconName } from './Icon';
+import { glyphs } from './glyph';
 
 export const ND = Platform.OS !== 'web';
 export const MAXW = 560;
@@ -13,7 +14,7 @@ export const MAXW = 560;
 /** Text. `w`: h display, x extra bold, b bold, r regular, m mono. */
 export function T({ children, w = 'b', s = 16, c, a, style, n, up }: { children: React.ReactNode; w?: keyof typeof F; s?: number; c?: string; a?: 'left' | 'center' | 'right'; style?: StyleProp<TextStyle>; n?: number; up?: boolean }) {
   const th = useTheme();
-  return <Text maxFontSizeMultiplier={1.25} numberOfLines={n} style={[{ fontFamily: F[w], fontSize: s, lineHeight: Math.round(s * (w === 'h' ? 1.2 : 1.36)), color: c ?? th.ink, textAlign: a, textTransform: up ? 'uppercase' : undefined, letterSpacing: up ? 0.6 : 0 }, style]}>{children}</Text>;
+  return <Text maxFontSizeMultiplier={1.25} numberOfLines={n} style={[{ fontFamily: F[w], fontSize: s, lineHeight: Math.round(s * (w === 'h' ? 1.2 : 1.36)), color: c ?? th.ink, textAlign: a, textTransform: up ? 'uppercase' : undefined, letterSpacing: up ? 0.6 : 0 }, style]}>{w !== 'h' ? children : typeof children === 'string' ? glyphs(children, s) : Array.isArray(children) ? React.Children.map(children, x => (typeof x === 'string' ? glyphs(x, s) : x)) : children}</Text>;
 }
 export const Row = ({ children, g = 8, style, wrap }: { children: React.ReactNode; g?: number; style?: StyleProp<ViewStyle>; wrap?: boolean }) => <View style={[{ flexDirection: 'row', alignItems: 'center', gap: g, flexWrap: wrap ? 'wrap' : 'nowrap' }, style]}>{children}</View>;
 

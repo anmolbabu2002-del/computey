@@ -24,11 +24,11 @@ const T = async (p, ms) => p.waitForTimeout(ms);
   for (const id of ids.split(',')) {
     cur = id; n = 0; const t0 = Date.now();
     try {
-      await p.evaluate(i => { __computey.nav.navigate('Player', { kind: 'lesson', id: 'boot/' + i }); }, id);
-      await c.see('board'); await T(p, 900); await c.shot(); await require('./gamebook.js')[id](c);
+      await p.evaluate(i => { const l = __computey.LESSONS.find(x => x.id.endsWith('/' + i)); __computey.nav.navigate('Player', { kind: 'lesson', id: l.id }); }, id);
+      await c.see('board'); await T(p, 900); await c.shot(); await { ...require('./gamebook.js'), ...require('./gamebook2.js') }[id](c);
       await p.waitForFunction(() => /New sticker|XP earned/.test(document.body.innerText), null, { timeout: 6000 }).catch(() => { throw new Error(id + ': no results screen'); });
       await T(p, 1300); await c.shot();
-      const r = await p.evaluate(i => { const st = __computey.store.getState(), l = __computey.LESSONS.find(x => x.id === 'boot/' + i); return { done: !!st.done['boot/' + i], miss: l.concepts.filter(k => !st.mem[k]), best: st.done['boot/' + i]?.best, book: st.mistakes.filter(m => m.id.startsWith('~')).length }; }, id);
+      const r = await p.evaluate(i => { const st = __computey.store.getState(), l = __computey.LESSONS.find(x => x.id.endsWith('/' + i)); return { done: !!st.done[l.id], miss: l.concepts.filter(k => !st.mem[k]), best: st.done[l.id]?.best, book: st.mistakes.filter(m => m.id.startsWith('~')).length }; }, id);
       res.push(`${id}: ${r.done ? 'ok' : 'NOT DONE'} ${((Date.now() - t0) / 1000).toFixed(0)}s best ${r.best?.toFixed(2)}${r.miss.length ? ' MISSING ' + r.miss : ''}${r.book ? ' BADBOOK' : ''}`);
       await p.evaluate(() => { __computey.store.setState({ mem: {}, sinceQuiz: 0 }); __computey.nav.reset({ index: 0, routes: [{ name: 'Tabs' }] }); }); await T(p, 500);
     } catch (e) { await c.shot(); res.push('FAIL ' + e.message.split('\n')[0] + ' :: ' + (await c.say().catch(() => ''))); await p.evaluate(() => { __computey.store.setState({ mem: {} }); __computey.nav.reset({ index: 0, routes: [{ name: 'Tabs' }] }); }).catch(() => {}); await T(p, 600); }
