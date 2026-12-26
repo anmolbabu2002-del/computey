@@ -85,7 +85,7 @@ export function Burst({ x, y, k, c = ['#FFD84A', '#FF7FA5', '#6FE3FF', '#8CF0A8'
 /** Shakes its children whenever `k` changes. */
 export function Shake({ k, children, style, amt = 9 }: { k: number; children: React.ReactNode; style?: StyleProp<ViewStyle>; amt?: number }) {
   const a = useVal(); useEffect(() => { if (!k) return; Animated.sequence([1, -1, .7, -.5, 0].map(v => Animated.timing(a, { toValue: v, duration: 55, useNativeDriver: ND }))).start(); }, [k]);
-  return <Animated.View style={[{ transform: [{ translateX: a.interpolate({ inputRange: [-1, 1], outputRange: [-amt, amt] }) }] }, style]}>{children}</Animated.View>;
+  return <Animated.View pointerEvents="box-none" style={[{ transform: [{ translateX: a.interpolate({ inputRange: [-1, 1], outputRange: [-amt, amt] }) }] }, style]}>{children}</Animated.View>;
 }
 /** Gentle endless motion: bob, spin or sway. */
 export function Move({ kind, ms = 1600, amt = 6, children, style, on = true }: { kind: 'bob' | 'spin' | 'sway'; ms?: number; amt?: number; children: React.ReactNode; style?: StyleProp<ViewStyle>; on?: boolean }) {

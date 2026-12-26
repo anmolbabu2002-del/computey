@@ -96,6 +96,24 @@ import { Road } from './w05/road';
 import { Spy } from './w05/spy';
 import { Golf } from './w05/golf';
 import { Fair } from './w05/fair';
+import { Odds } from './w06/odds';
+import { Rainy } from './w06/rainy';
+import { Clue } from './w06/clue';
+import { Cafe } from './w06/cafe';
+import { Doc } from './w06/doc';
+import { Gift } from './w06/gift';
+import { Balloon } from './w06/balloon';
+import { Ringer } from './w06/ringer';
+import { Zoo } from './w06/zoo';
+import { Flam } from './w06/flam';
+import { Whale } from './w06/whale';
+import { Dance } from './w06/dance';
+import { Socks } from './w06/socks';
+import { Bar } from './w06/bar';
+import { Pond } from './w06/pond';
+import { DiceHill } from './w06/dicehill';
+import { Hoops } from './w06/hoops';
+import { Octo } from './w06/octo';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -194,4 +212,22 @@ export const PLAY: Record<string, PlayDef> = {
   'calc/smarter-ways-down': { bg: '#0F1A2B', dark: true, bar: '#5CF0C8', art: ['🦿', 'Smart legs'], el: Spy },
   'calc/how-far-should-i-step': { bg: '#CFEFF7', dark: false, bar: '#C8321F', art: ['🪜', 'Step picker'], el: Golf },
   'calc/corners-limits-and-trade-offs': { bg: '#F3E3FA', dark: false, bar: '#D0246B', art: ['🚧', 'Edge walker'], el: Fair },
+  'prob/what-are-the-odds': { bg: '#4B2A7B', dark: true, bar: '#FFC93C', art: ['🎟️', 'Lucky ticket'], el: Odds },
+  'prob/and-or': { bg: '#CFE6F5', dark: false, bar: '#2F6FD0', art: ['☔', 'Rain and shine'], el: Rainy },
+  'prob/given-that': { bg: '#1C2536', dark: true, bar: '#FFC93C', art: ['🔎', 'Clue keeper'], el: Clue },
+  'prob/tables-of-two': { bg: '#F9DDB5', dark: false, bar: '#C8321F', art: ['🏓', 'Table talk'], el: Cafe },
+  'prob/bayes-rule': { bg: '#CFEFE8', dark: false, bar: '#0F8B7A', art: ['🩺', 'Bayes doctor'], el: Doc },
+  'prob/random-variables': { bg: '#FFE1E8', dark: false, bar: '#D0246B', art: ['🎁', 'Random gift'], el: Gift },
+  'prob/spread': { bg: '#CDE9FA', dark: false, bar: '#E0452F', art: ['🎈', 'Wide spread'], el: Balloon },
+  'prob/the-bell-curve': { bg: '#0F3D4C', dark: true, bar: '#FFC93C', art: ['🔔', 'Bell ringer'], el: Ringer },
+  'prob/a-zoo-of-distributions': { bg: '#DDF0C4', dark: false, bar: '#2E8B3D', art: ['🦒', 'Zoo keeper'], el: Zoo },
+  'prob/more-useful-shapes': { bg: '#FFDDE8', dark: false, bar: '#D0246B', art: ['🦩', 'Odd shapes'], el: Flam },
+  'prob/heavy-tails': { bg: '#0A3A5E', dark: true, bar: '#7BE0F2', art: ['🐋', 'Whale tail'], el: Whale },
+  'prob/moving-together': { bg: '#4A1766', dark: true, bar: '#FFC93C', art: ['💃', 'Dance pair'], el: Dance },
+  'prob/which-kind-of-together': { bg: '#BFE3F7', dark: false, bar: '#E0452F', art: ['🧦', 'Matching pair'], el: Socks },
+  'prob/middle-ground': { bg: '#F6E3C5', dark: false, bar: '#C93A2B', art: ['⚖️', 'Middle ground'], el: Bar },
+  'prob/samples-and-populations': { bg: '#D3F0DC', dark: false, bar: '#D2452C', art: ['🥣', 'Soup taster'], el: Pond },
+  'prob/the-central-limit-theorem': { bg: '#E4DBFA', dark: false, bar: '#7B4FE0', art: ['🏔️', 'Sum of dice'], el: DiceHill },
+  'prob/how-sure-are-you': { bg: '#CDEBFB', dark: false, bar: '#E5484D', art: ['🎯', 'Ninety-five'], el: Hoops },
+  'prob/real-or-just-luck': { bg: '#0F3B5C', dark: true, bar: '#FFD84A', art: ['🍀', 'Not just luck'], el: Octo },
 };

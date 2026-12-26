@@ -25,7 +25,7 @@ const T = async (p, ms) => p.waitForTimeout(ms);
     cur = id; n = 0; const t0 = Date.now();
     try {
       await p.evaluate(i => { const l = __computey.LESSONS.find(x => x.id.endsWith('/' + i)); __computey.nav.navigate('Player', { kind: 'lesson', id: l.id }); }, id);
-      await c.see('board'); await T(p, 900); await c.shot(); await { ...require('./gamebook.js'), ...require('./gamebook2.js'), ...require('./gamebook3.js'), ...require('./gamebook4.js'), ...require('./gamebook5.js') }[id](c);
+      await c.see('board'); await T(p, 900); await c.shot(); await { ...require('./gamebook.js'), ...require('./gamebook2.js'), ...require('./gamebook3.js'), ...require('./gamebook4.js'), ...require('./gamebook5.js'), ...require('./gamebook6.js') }[id](c);
       await p.waitForFunction(() => /New sticker|XP earned/.test(document.body.innerText), null, { timeout: 6000 }).catch(() => { throw new Error(id + ': no results screen'); });
       await T(p, 1300); await c.shot();
       const r = await p.evaluate(i => { const st = __computey.store.getState(), l = __computey.LESSONS.find(x => x.id.endsWith('/' + i)); return { done: !!st.done[l.id], miss: l.concepts.filter(k => !st.mem[k]), best: st.done[l.id]?.best, book: st.mistakes.filter(m => m.id.startsWith('~')).length }; }, id);
