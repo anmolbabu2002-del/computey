@@ -202,7 +202,7 @@ export class Py {
     try { if (f.e) return this.ev(f.e, env); const r = this.exec(f.b!, env).next().value as Sig; const v = r && 'ret' in r ? r.ret : null; this.line = l; return v; } catch (e) { if (e instanceof PyErr) { if (!e.line) e.line = this.line; } throw e; } finally { this.depth--; this.stack.pop(); }
   }
   *genIter(f: PyFunc, env: Scope, _it: PyIter): Generator<V> { yield* this.exec(f.b!, env) as Generator<V>; }
-  next(i: V, d?: V): V { if (i instanceof PyIter) { const r = i.it.next(); if (!r.done) return r.value; } else if (i instanceof PyObj) { const f = i.cls.find('__next__'); if (!f) throw err('TypeError', `'${tname(i)}' object is not an iterator`); return this.call(new PyBound(i, f), []); } else throw err('TypeError', `'${tname(i)}' object is not an iterator`); if (d !== undefined) return d; throw err('StopIteration', ''); }
+  next(i: V, d?: V): V { if (i instanceof PyIter) { const r = i.it.next(); if (!r.done) return r.value; } else if (i instanceof PyObj) { const f = i.cls.find('__next__'); if (!f) throw err('TypeError', `'${tname(i)}' object is not an iterator`); try { return this.call(new PyBound(i, f), []); } catch (e) { if (d === undefined || !(e instanceof PyErr) || e.type !== 'StopIteration') throw e; } } else if (i?.pyType === 'TextIOWrapper') { const r = i.pyIter().next(); if (!r.done) return r.value; } else throw err('TypeError', `'${tname(i)}' object is not an iterator`); if (d !== undefined) return d; throw err('StopIteration', ''); }
 
   // ---------------------------------------------------------------- statements
   *exec(b: Node[], env: Scope): Generator<V, Sig> {

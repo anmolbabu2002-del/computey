@@ -18,6 +18,8 @@ import { Guard } from '../ui/Guard';
 import { Exercise, Report } from '../exercises';
 import { GOALS } from '../labs';
 import { PLAY } from '../play';
+import { CODE } from '../play/code';
+import { useKeyboard } from '../editor/Editor';
 import { Host } from '../play/host';
 import { useNav } from '../nav';
 import { Results } from './Results';
@@ -52,7 +54,7 @@ export function Player() {
   const total = first.length, need = PASS[kind], allowed = need ? Math.floor(total * (1 - need)) : Infinity;
   const [queue, setQueue] = useState(first), [at, setAt] = useState(0), [rep, setRep] = useState<Report>({ ready: false, ok: false }), [phase, setPhase] = useState<'play' | 'intro' | 'ask' | 'told' | 'end'>(game ? 'play' : kind === 'boss' || kind === 'exam' || kind === 'quiz' || kind === 'sprint' || kind === 'jump' ? 'intro' : 'ask');
   const [combo, setCombo] = useState(0), [best, setBest] = useState(0), [line, setLine] = useState(''), [flash, setFlash] = useState<{ s: string; k: number } | null>(null), [quit, setQuit] = useState(false), [broke, setBroke] = useState(false), [hit, setHit] = useState(0), [left, setLeft] = useState(SPRINT_S), [reward, setReward] = useState<Reward | null>(null), [passed, setPassed] = useState(true);
-  const answers = useRef<Answer[]>([]), t0 = useRef(Date.now()), start = useRef(Date.now()), solved = useRef(0), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), ended = useRef(false), aided = useRef(false), fresh = useRef(kind === 'lesson' && !useStore.getState().done[id]), peak = useRef(0), tall = useRef(0);
+  const answers = useRef<Answer[]>([]), t0 = useRef(Date.now()), start = useRef(Date.now()), solved = useRef(0), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), ended = useRef(false), aided = useRef(false), fresh = useRef(kind === 'lesson' && !useStore.getState().done[id]), peak = useRef(0), tall = useRef(0), root = useRef<React.ComponentRef<typeof View>>(null), kb = useKeyboard(root);
   const hearts = useStore(s => s.hearts), heartsOn = useStore(s => s.settings.hearts), usesHearts = heartsOn && kind === 'lesson';
   const it = queue[at], isLearn = it?.step.k === 'learn', wrong = answers.current.filter(a => !a.ok && !a.retry).length, right = answers.current.filter(a => a.ok).length;
 
@@ -70,6 +72,7 @@ export function Player() {
   useEffect(() => { const h = BackHandler.addEventListener('hardwareBackPress', () => { if (phase === 'end') return true; if (phase === 'intro') { nav.goBack(); return true; } setQuit(true); return true; }); return () => h.remove(); }, [phase]);
   useEffect(() => { if (phase === 'intro' && (kind === 'boss' || kind === 'exam')) sfx('boss'); if (!total && !game) nav.goBack(); }, []);
   useEffect(() => { if (kind !== 'sprint' || phase === 'intro' || phase === 'end') return; const i = setInterval(() => setLeft(x => { if (x === 6 || x === 4 || x === 3 || x === 2) sfx('tick'); return x - 1; }), 1000); return () => clearInterval(i); }, [phase === 'intro' || phase === 'end']);
+  useEffect(() => { if (!kb || phase !== 'ask' || it?.step.k !== 'code') return; const t = setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 60); return () => clearTimeout(t); }, [kb > 0, at]);
   useEffect(() => { if (kind === 'sprint' && left <= 0) end(true); }, [left]);
 
   // a card that fails to draw is swapped for a friendly note and never counts against the learner
@@ -108,7 +111,7 @@ export function Player() {
   useEffect(() => { if (phase !== 'ask' || !rep.ready) return; if (rep.auto) { const i = setTimeout(() => check(rep), 260); return () => clearTimeout(i); } if (kind === 'sprint') { check(rep); return; } if (mustReach && rep.ok) { sfx('unlock'); const i = setTimeout(() => check(rep), 1100); return () => clearTimeout(i); } }, [rep]);
 
   const leave = <Sheet open={quit} onClose={() => setQuit(false)}><View style={{ alignItems: 'center', gap: 12 }}><Mascot mood="sad" size={110} /><T w="h" s={23} a="center">Wait, don’t go!</T><T w="b" s={16} c={th.sub} a="center">You’ll lose the progress of this session. You’re doing great, I promise.</T><Btn label="Keep learning" onPress={() => setQuit(false)} style={{ alignSelf: 'stretch', marginTop: 6 }} /><Pressable testID="quit" accessibilityRole="button" onPress={() => { setQuit(false); nav.goBack(); }} style={{ minHeight: 44, justifyContent: 'center' }}><T w="h" s={16} c={th.bad}>End session</T></Pressable></View></Sheet>;
-  if (phase === 'play' && game) return <><Host def={game} lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = b; t0.current = Date.now(); if (total) { sfx('whoosh'); setPhase('ask'); } else end(true); }} />{leave}</>;
+  if (phase === 'play' && game) return <><Host def={game} code={CODE[id]} lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = b; t0.current = Date.now(); if (total) { sfx('whoosh'); setPhase('ask'); } else end(true); }} />{leave}</>;
   if (!total && phase !== 'end') return <View style={{ flex: 1, backgroundColor: th.bg }} />;
   if (phase === 'end' && reward) return <Results kind={kind} id={id} reward={reward} passed={passed} seconds={Math.round((Date.now() - start.current) / 1000)} best={best} color={color} boss={unit ? world : undefined} right={right} missed={answers.current.filter(a => !a.ok).map(a => a.c)} fresh={fresh.current} />;
   if (phase === 'intro') return <Intro kind={kind} world={world} unitName={unit?.name} total={total} allowed={allowed} color={color} go={() => { sfx('whoosh'); setPhase('ask'); t0.current = start.current = Date.now(); }} back={() => nav.goBack()} />;
@@ -116,7 +119,7 @@ export function Player() {
   if (__DEV__) (globalThis as any).__now = { it, rep, phase, at, skip: skipBroken };
   const prog = kind === 'sprint' ? left / SPRINT_S : (at +(phase === 'told' ? 1 : 0)) / queue.length, told = phase === 'told', ok = rep.ok, fight = kind === 'boss' || kind === 'exam';
   return (
-    <View style={{ flex: 1, backgroundColor: th.bg, paddingTop: ins.top }}>
+    <View ref={root} collapsable={false} style={{ flex: 1, backgroundColor: th.bg, paddingTop: ins.top, paddingBottom: kb }}>
       <Row style={{ height: 54, paddingHorizontal: 8, paddingRight: 16, width: '100%', maxWidth: MAXW, alignSelf: 'center' }} g={8}>
         <IconBtn n="cross" s={22} label="Leave session" onPress={() => setQuit(true)} />
         <Bar v={prog} color={kind === 'sprint' ? (left < 11 ? th.bad : th.orange) : combo >= 5 ? th.orange : color} h={16} style={{ flex: 1 }} />
@@ -124,14 +127,14 @@ export function Player() {
           : usesHearts ? <Row g={4}><Icon n="heart" s={25} c={th.bad} /><T w="h" s={18} c={th.bad}>{hearts}</T></Row> : need ? <Row g={4}><Icon n="shield" s={22} c={th.blue} /><T w="h" s={18} c={th.blueInk}>{Math.max(0, allowed - wrong)}</T></Row> : null}
       </Row>
       {fight && <Row g={12} style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 6 }}><Boss seed={world.seed + (unit?.idx ?? 7)} color={world.color} size={66} hurt={hit} /><View style={{ flex: 1, gap: 4 }}><T w="h" s={15}>{world.boss}</T><Bar v={1 - right / (total - allowed)} color={th.bad} h={12} /></View></Row>}
-      <ScrollView ref={scroll} onContentSizeChange={(_, h) => { if (it.step.k === 'lab' && phase === 'ask' && Date.now() - t0.current > 1200 && h > tall.current + 20) scroll.current?.scrollToEnd({ animated: true }); tall.current = h; }} style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView ref={scroll} onContentSizeChange={(_, h) => { if (it.step.k === 'lab' && phase === 'ask' && Date.now() - t0.current > 1200 && h > tall.current + 20) scroll.current?.scrollToEnd({ animated: true }); tall.current = h; if (kb && it.step.k === 'code' && phase === 'ask') scroll.current?.scrollToEnd({ animated: false }); }} style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', padding: 20, paddingTop: 8, flexGrow: 1 }}>
           <Pop key={it.uid + it.step.k} from="right" style={{ flexGrow: 1 }}><Guard onFail={skipBroken}><Exercise step={it.step} seed={it.seed} locked={told} report={onReport} color={color} flash={it.flash && !fight && kind !== 'sprint' && kind !== 'jump'} retry={it.retry} help={it.tries} onSkip={skipLab} onShown={() => { aided.current = true; }} topic={kind !== 'lesson' || it.flash ? topicOf(it.step) : null} /></Guard></Pop>
         </View>
       </ScrollView>
       {flash && <ComboFlash key={flash.k} s={flash.s} onDone={() => setFlash(null)} />}
       {kind !== 'sprint' && <View style={{ backgroundColor: told && !isLearn ? (ok ? th.primarySoft : th.badSoft) : th.bg, borderTopWidth: told ? 0 : 2, borderColor: th.line }}>
-        <View style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', padding: 16, paddingBottom: Math.max(16, ins.bottom + 8), gap: 12 }}>
+        <View style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', padding: 16, paddingBottom: kb ? 10 : Math.max(16, ins.bottom + 8), gap: 12 }}>
           {told && !isLearn && <Pop from="up"><Row g={12} style={{ alignItems: 'flex-start' }}><Pop><View style={{ width: 42, height: 42, borderRadius: 42, backgroundColor: ok ? th.primary : th.bad, alignItems: 'center', justifyContent: 'center' }}><Icon n={ok ? 'check' : 'cross'} s={24} c="#fff" /></View></Pop><View style={{ flex: 1, gap: 3 }} accessibilityLiveRegion="polite"><T w="h" s={19.5} c={ok ? th.primaryInk : th.badInk}>{line}</T><ScrollView style={{ maxHeight: 150 }}><Rich s={'why' in it.step ? (it.step as any).why : ok ? 'Every pair is in the right place.' : 'A few mix-ups there. You’ll see this set again soon.'} size={15.5} c={ok ? th.primaryInk : th.badInk} /></ScrollView></View></Row></Pop>}
           {isLearn ? <Btn testID="go" label="Got it!" color={color} onPress={next} sound="select" /> : told ? <Btn testID="go" label="Continue" color={ok ? th.primary : th.bad} onPress={next} /> : <Btn testID="go" label={mustReach && !rep.ok ? 'Reach the goal' : 'Check'} color={th.primary} disabled={!rep.ready || (mustReach && !rep.ok)} sound={null} onPress={() => check()} />}
         </View>

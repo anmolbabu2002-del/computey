@@ -52,8 +52,14 @@ async function main() {
     const s = n.step;
     if (n.k === 'mc' || n.k === 'tf' || n.k === 'bug') return tid(miss ? 'opt' : 'opt-right');
     if (n.k === 'multi') { await every1('opt-right'); if (miss) await tid('opt'); return; }
-    if (n.k === 'fill' || n.k === 'code') {
-      const want = [...(n.k === 'fill' ? s.q : s.src).matchAll(/\[\[(.*?)\]\]/g)].map(m => m[1]);
+    if (n.k === 'code') { // typed into the real editor, gap by gap
+      const want = [...s.src.matchAll(/\[\[(.*?)\]\]/g)].map(m => m[1]); if (miss) want[0] = s.no[0];
+      const ed = p.locator('[data-testid="editor"]').last(); await ed.click({ force: true }); 
+      for (const t of want) { await ed.evaluate(e => { const i = e.value.indexOf('____'); e.focus(); e.setSelectionRange(i, i + 4); document.dispatchEvent(new Event('selectionchange')); }); await p.waitForTimeout(140); await p.keyboard.type(t, { delay: 4 }); await p.waitForTimeout(30); }
+      return;
+    }
+    if (n.k === 'fill') {
+      const want = [...s.q.matchAll(/\[\[(.*?)\]\]/g)].map(m => m[1]);
       if (miss) want[0] = s.no[0];
       for (const t of want) await tid('tok-' + t.split('\\').join('\\\\').split('"').join('\\"'));
       return;

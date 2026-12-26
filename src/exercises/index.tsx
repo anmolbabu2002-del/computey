@@ -10,11 +10,14 @@ import { CodeLine, Vis, codeSize, useW } from '../visuals';
 import { fmt, rngOf, shuffle } from '../engine/util';
 import { Pad, parseNum } from '../ui/Pad';
 import { Lab } from '../labs';
+import { CodeBox, Console, KeyRow, TopBar, sizeFor, useEditor } from '../editor/Editor';
+import { answers, gradeHoles, holes, solution, unfilled } from '../editor/grade';
+import { run } from '../py/run';
 
 export type Report = { ready: boolean; ok: boolean; auto?: boolean };
 export type ExProps<K extends Step['k'] = Step['k']> = { step: Extract<Step, { k: K }>; seed: number; locked: boolean; report: (r: Report) => void; color: string; help?: number; onSkip?: () => void; onShown?: () => void };
 
-const ASK: Record<string, string> = { mc: 'Pick the best answer', multi: 'Select all that apply', tf: 'True or false?', fill: 'Fill in the blanks', num: 'Work it out', match: 'Match the pairs', order: 'Tap in the right order', sort: 'Sort them out', code: 'Complete the code', bug: 'Find the buggy line', lab: 'Hands-on lab' };
+const ASK: Record<string, string> = { mc: 'Pick the best answer', multi: 'Select all that apply', tf: 'True or false?', fill: 'Fill in the blanks', num: 'Work it out', match: 'Match the pairs', order: 'Tap in the right order', sort: 'Sort them out', code: 'Write the missing code', bug: 'Find the buggy line', lab: 'Hands-on lab' };
 
 export function Exercise(p: ExProps & { flash?: boolean; retry?: boolean; topic?: string | null }) {
   const th = useTheme(), s = p.step;
@@ -120,21 +123,19 @@ function Fill({ step: s, seed, locked, report }: ExProps<'fill'>) {
       <Bank {...b} locked={locked} /></>
   );
 }
-function CodeFill({ step: s, seed, locked, report }: ExProps<'code'>) {
-  const th = useTheme(), b = useBlanks(s.src, s.no, seed, locked, report); let k = -1;
-  const sz = codeSize(useW() - 34, Math.max(...s.src.split('\n').map(l => l.replace(/\[\[|\]\]/g, '').length + 2.4 * (l.split('[[').length - 1))));
-  const lines: React.ReactNode[][] = [[]];
-  b.parts.forEach((p, pi) => {
-    if (p.startsWith('[[')) { k++; const i = k, v = b.put[i], ok = v !== null && b.bank[v] === b.want[i]; lines[lines.length - 1].push(<Pressable key={pi} accessibilityRole="button" accessibilityLabel={v === null ? 'empty blank' : b.bank[v]} onPress={() => b.lift(i)} style={{ minWidth: 44, minHeight: 28, borderRadius: 7, borderWidth: 2, borderColor: locked ? (ok ? '#2AD384' : '#FF7A7A') : v === null ? '#4A6775' : '#FFC21A', backgroundColor: '#20404F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ fontFamily: F.mb, fontSize: sz, lineHeight: 21, color: locked && !ok ? '#FF9B9B' : '#FFE08A' }}>{v === null ? ' ' : b.bank[v]}</Text></Pressable>); }
-    else p.split('\n').forEach((l, j) => { if (j > 0) lines.push([]); if (l) lines[lines.length - 1].push(<CodeLine key={pi + '.' + j} s={l} size={sz} />); });
-  });
+/** A gap in real code: you type into the editor, and the finished program decides whether it's right. */
+function CodeFill({ step: s, seed, locked, report, help = 0 }: ExProps<'code'>) {
+  const th = useTheme(), w = useW(), want = useMemo(() => answers(s.src), [s]), sol = useMemo(() => solution(s.src), [s]), [t, setT] = useState(() => holes(s.src)), size = sizeFor(sol, w - 4), small = useWindowDimensions().height < 700, ed = useEditor(holes(s.src), n => { setT(n); report({ ready: !unfilled(n) && n.trim().length > 0, ok: gradeHoles(s.src, s.no, n) }); });
+  const picks = useMemo(() => (help > 0 ? shuffle([...new Set([...want, ...s.no])], rngOf(seed)) : []), [s, help, seed]), good = locked && gradeHoles(s.src, s.no, t), ran = useMemo(() => { if (!locked) return null; const r = run(sol, { ms: 900 }); return r.err || !r.out.trim() ? null : r.out; }, [locked, sol]);
+  useEffect(() => { if (locked) ed.blur(); }, [locked]);
   return (
-    <><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderRadius: 16, backgroundColor: th.codeBg, flexGrow: 0 }} contentContainerStyle={{ padding: 15 }}><View style={{ gap: 3 }}>{lines.map((l, i) => <Row key={i} g={0} style={{ minHeight: 26 }}>{l}</Row>)}</View></ScrollView>
-      {locked && !b.put.every((v, i) => v !== null && b.bank[v] === b.want[i]) && <Text style={{ fontFamily: F.mb, fontSize: 14, lineHeight: 21, color: th.primaryInk }}>{b.want.join('  ·  ')}</Text>}
-      <Bank {...b} mono locked={locked} /></>
+    <><View style={{ borderRadius: 16, overflow: 'hidden', borderWidth: 2.5, borderColor: locked ? (good ? th.primary : th.bad) : ed.on ? th.blue : th.line, backgroundColor: th.codeBg }}>{!(ed.on && small) && <TopBar ed={ed} name={/^SELECT|^\[\[SELECT/.test(s.src) ? 'query.sql' : /^(FROM|\[\[FROM\]\]) \S+:/.test(s.src) ? 'Dockerfile' : 'main.py'} w={w - 5} />}<CodeBox ed={ed} w={w - 5} h={Math.max(sol.split('\n').length + 1, 3) * Math.round(size * 1.56) + 18} size={size} ro={locked} />{!locked && <KeyRow ed={ed} w={w - 5} />}</View>
+      {!locked && !ed.on && unfilled(t) && <T w="b" s={15} c={th.sub} a="center">Tap the code and type what’s missing.</T>}
+      {!locked && picks.length > 0 && <View style={{ gap: 8 }}><T w="x" s={14} c={th.sub}>{help > 1 ? 'Type this:' : 'A little help. These could fit:'}</T><Row g={8} wrap>{picks.map(x => <Tile key={x} testID={'pick-' + x} label={x} pad={10} onPress={() => { sfx('select'); ed.paste(x); }}><Text style={{ fontFamily: F.mb, fontSize: 15, lineHeight: 20, color: th.ink }}>{x}</Text></Tile>)}</Row></View>}
+      {locked && !good && <View style={{ borderRadius: 14, backgroundColor: th.primarySoft, padding: 12, gap: 4 }}><T w="x" s={13.5} c={th.primaryInk}>This is what works</T>{sol.split('\n').map((l, i) => <Text key={i} style={{ fontFamily: F.mb, fontSize: size, lineHeight: size * 1.5, color: th.primaryInk }}>{l || ' '}</Text>)}</View>}
+      {ran && <View style={{ borderRadius: 14, overflow: 'hidden' }}><Console v={{ out: ran }} w={w} title="It prints" /></View>}</>
   );
 }
-
 function Num({ step: s, locked, report }: ExProps<'num'>) {
   const th = useTheme(), [v, setV] = useState(''), tol = s.tol ?? 1e-6, ok = Math.abs(parseNum(v) - s.a) <= tol + 1e-9;
   return (
