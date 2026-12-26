@@ -28,7 +28,7 @@ test('every hand-made lesson exists, has its own game and practises all of its i
   }
 });
 
-test('the first eight worlds are entirely hand-made', () => WORLDS.slice(0, 8).flatMap(w => w.units).flatMap(u => u.lessons).forEach(l => assert.ok(games[l.id], l.id)));
+test('the first nine worlds are entirely hand-made', () => WORLDS.slice(0, 9).flatMap(w => w.units).flatMap(u => u.lessons).forEach(l => assert.ok(games[l.id], l.id)));
 
 test('every lesson has its own sticker', () => {
   const all = LESSONS.map(l => STICKER[l.id]);
@@ -60,7 +60,7 @@ test('wrong numbers never sit within the accepted range', () => { for (const a o
 test('every idea has a card to look at again', () => LESSONS.flatMap(l => l.concepts).forEach(c => { const k = lessonCard(c); assert.ok(k && k.k === 'learn' && k.body.length > 10, c); }));
 
 test('a hand-made lesson is followed by a few old ideas, never its own', () => {
-  const l = LESSONS[8], now = Date.UTC(2026, 0, 9), mem = Object.fromEntries(LESSONS.slice(0, 8).flatMap(x => x.concepts).map(c => [c, firstMemory(3, now - 4 * DAY)]));
+  const l = LESSONS[8], now = Date.UTC(2026, 0, 9), mem = Object.fromEntries(LESSONS.slice(0, 9).flatMap(x => x.concepts).map(c => [c, firstMemory(3, now - 4 * DAY)]));
   const f = flashbacks(l, { mem, mistakes: [] } as any, now, rngOf(1), 3);
   assert.ok(f.length >= 1 && f.length <= 3); f.forEach(x => assert.ok(x.flash && !l.concepts.includes(x.step.c!)));
   assert.equal(flashbacks(LESSONS[0], { mem: {}, mistakes: [] } as any, now, rngOf(1), 3).length, 0);

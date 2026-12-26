@@ -167,6 +167,32 @@ import { Raft } from './w08/raft';
 import { Truffle } from './w08/truffle';
 import { Derby } from './w08/derby';
 import { Teddy } from './w08/teddy';
+import { Hungry } from './w09/hungry';
+import { Cosmos } from './w09/cosmos';
+import { Oracle } from './w09/oracle';
+import { Volcano } from './w09/volcano';
+import { Guess } from './w09/guess';
+import { Bonsai } from './w09/bonsai';
+import { Ox } from './w09/ox';
+import { Rocket } from './w09/rocket';
+import { Owlet } from './w09/owlet';
+import { Street } from './w09/street';
+import { Magic } from './w09/magic';
+import { Picnic } from './w09/picnic';
+import { Kin } from './w09/kin';
+import { Citylights } from './w09/citylights';
+import { Clouds } from './w09/clouds';
+import { Shadow } from './w09/shadow';
+import { Globe } from './w09/globe';
+import { Oddball } from './w09/oddball';
+import { Party } from './w09/party';
+import { Kiosk } from './w09/kiosk';
+import { Canyon } from './w09/canyon';
+import { Sleuth } from './w09/sleuth';
+import { Timewiz } from './w09/timewiz';
+import { Cinema } from './w09/cinema';
+import { Ribbon } from './w09/ribbon';
+import { Paddock } from './w09/paddock';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -336,4 +362,30 @@ export const PLAY: Record<string, PlayDef> = {
   'classic/tuning-the-knobs': { bg: '#D8E8B4', dark: false, bar: '#D9502F', art: ['🎸', 'Tuned up'], el: Truffle },
   'classic/stop-the-losers-early': { bg: '#CDE9BE', dark: false, bar: '#2B9A5C', art: ['🥇', 'Race winner'], el: Derby },
   'classic/start-simple': { bg: '#F8DDE3', dark: false, bar: '#DB4B57', art: ['🧸', 'Baseline bear'], el: Teddy },
+  'forest/k-nearest-neighbours': { bg: '#A9C8E8', dark: false, bar: '#D9482F', art: ['🏘️', 'Good neighbour'], el: Hungry },
+  'forest/the-curse-of-dimensions': { bg: '#1B1846', dark: true, bar: '#B79BFF', art: ['🌌', 'Lost in space'], el: Cosmos },
+  'forest/naive-bayes': { bg: '#3E1859', dark: true, bar: '#FFCF4A', art: ['🔮', 'Naive oracle'], el: Oracle },
+  'forest/lda-and-qda': { bg: '#9BD8EE', dark: false, bar: '#E0533F', art: ['🏝️', 'Two islands'], el: Volcano },
+  'forest/decision-trees': { bg: '#F6C9B8', dark: false, bar: '#D63A4A', art: ['🌳', 'Decision tree'], el: Guess },
+  'forest/taming-a-tree': { bg: '#CFE6BC', dark: false, bar: '#3E9A4E', art: ['🪚', 'Tree trimmer'], el: Bonsai },
+  'forest/random-forests': { bg: '#CFE8F2', dark: false, bar: '#CF4A2C', art: ['🌲', 'Forest ranger'], el: Ox },
+  'forest/boosting': { bg: '#151D47', dark: true, bar: '#FFD24D', art: ['🚀', 'Booster'], el: Rocket },
+  'forest/what-does-the-forest-think': { bg: '#1F4636', dark: true, bar: '#FFD15C', art: ['🦉', 'Wise owl'], el: Owlet },
+  'forest/support-vector-machines': { bg: '#DCE6EE', dark: false, bar: '#2F74D0', art: ['🛤️', 'Widest street'], el: Street },
+  'forest/the-kernel-trick': { bg: '#34195E', dark: true, bar: '#FFD65A', art: ['🎩', 'Kernel magic'], el: Magic },
+  'forest/k-means': { bg: '#B5DE8D', dark: false, bar: '#E04B4B', art: ['🧲', 'Centre puller'], el: Picnic },
+  'forest/trees-of-clusters': { bg: '#F9CFD8', dark: false, bar: '#D9466A', art: ['🧬', 'Cluster kin'], el: Kin },
+  'forest/dbscan': { bg: '#111838', dark: true, bar: '#FFD766', art: ['🌃', 'Dense city'], el: Citylights },
+  'forest/gaussian-mixtures-and-em': { bg: '#BCD8F6', dark: false, bar: '#E2508C', art: ['☁️', 'Soft clouds'], el: Clouds },
+  'forest/pca-in-practice': { bg: '#4A2A1C', dark: true, bar: '#FFD36B', art: ['🥏', 'Flat disc'], el: Shadow },
+  'forest/maps-of-data': { bg: '#A7DCC6', dark: false, bar: '#F28A2E', art: ['🗺️', 'Map folder'], el: Globe },
+  'forest/finding-oddballs': { bg: '#FBD79C', dark: false, bar: '#D4442E', art: ['🦂', 'Oddball'], el: Oddball },
+  'forest/unmixing-the-world': { bg: '#F6D6EC', dark: false, bar: '#E8468E', art: ['🍹', 'Unmixer'], el: Party },
+  'forest/time-series': { bg: '#A6E0EE', dark: false, bar: '#E5533D', art: ['📆', 'Time teller'], el: Kiosk },
+  'forest/forecasting-tools': { bg: '#F5B98A', dark: false, bar: '#2C82BE', art: ['🌤️', 'Forecaster'], el: Canyon },
+  'forest/hidden-states': { bg: '#222A4C', dark: true, bar: '#6DB6FF', art: ['🎭', 'Hidden mask'], el: Sleuth },
+  'forest/forecasting-grown-up': { bg: '#33216E', dark: true, bar: '#66DDA4', art: ['🧙', 'Time wizard'], el: Timewiz },
+  'forest/recommenders': { bg: '#5B1E34', dark: true, bar: '#FFCE4E', art: ['🍿', 'Movie matcher'], el: Cinema },
+  'forest/ranking': { bg: '#D9CCF5', dark: false, bar: '#8757D6', art: ['🥉', 'Podium'], el: Ribbon },
+  'forest/learning-to-rank': { bg: '#B9E3B0', dark: false, bar: '#DA4E3E', art: ['🏁', 'Rank racer'], el: Paddock },
 };
