@@ -114,6 +114,18 @@ import { Pond } from './w06/pond';
 import { DiceHill } from './w06/dicehill';
 import { Hoops } from './w06/hoops';
 import { Octo } from './w06/octo';
+import { LabRoom } from './w06/lab';
+import { Lemon } from './w06/lemon';
+import { Oven } from './w06/oven';
+import { Torch } from './w06/torch';
+import { Squeeze } from './w06/squeeze';
+import { Hunt } from './w06/hunt';
+import { Ring } from './w06/ring';
+import { Blocks } from './w06/blocks';
+import { Secret } from './w06/secret';
+import { Laser } from './w06/laser';
+import { Wander } from './w06/wander';
+import { Seal } from './w06/seal';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -230,4 +242,16 @@ export const PLAY: Record<string, PlayDef> = {
   'prob/the-central-limit-theorem': { bg: '#E4DBFA', dark: false, bar: '#7B4FE0', art: ['🏔️', 'Sum of dice'], el: DiceHill },
   'prob/how-sure-are-you': { bg: '#CDEBFB', dark: false, bar: '#E5484D', art: ['🎯', 'Ninety-five'], el: Hoops },
   'prob/real-or-just-luck': { bg: '#0F3B5C', dark: true, bar: '#FFD84A', art: ['🍀', 'Not just luck'], el: Octo },
+  'prob/which-test-do-i-use': { bg: '#E6ECFA', dark: false, bar: '#2F6FE0', art: ['🧪', 'Test picker'], el: LabRoom },
+  'prob/a-b-testing': { bg: '#FFF3C2', dark: false, bar: '#E0452F', art: ['🅰️', 'A or B'], el: Lemon },
+  'prob/a-b-tests-for-grown-ups': { bg: '#EADCF5', dark: false, bar: '#E5484D', art: ['🎓', 'Grown-up tester'], el: Oven },
+  'prob/maximum-likelihood': { bg: '#121C3D', dark: true, bar: '#FFD257', art: ['🔦', 'Best guess'], el: Torch },
+  'prob/how-much-can-data-tell-you': { bg: '#E3F0BE', dark: false, bar: '#D9402B', art: ['💧', 'Last drop'], el: Squeeze },
+  'prob/entropy': { bg: '#1B1246', dark: true, bar: '#FFD257', art: ['🎆', 'Surprise!'], el: Hunt },
+  'prob/cross-entropy-and-kl': { bg: '#5A1420', dark: true, bar: '#FFCE3A', art: ['🥊', 'Belief clash'], el: Ring },
+  'prob/more-ways-to-compare': { bg: '#E2DBFA', dark: false, bar: '#E5484D', art: ['📏', 'Gap measurer'], el: Blocks },
+  'prob/shared-information': { bg: '#CDEEE8', dark: false, bar: '#E4572E', art: ['🤫', 'Shared secret'], el: Secret },
+  'prob/clever-dice': { bg: '#24124F', dark: true, bar: '#FF5C8A', art: ['🎲', 'Clever dice'], el: Laser },
+  'prob/where-do-chains-settle': { bg: '#F7E1C4', dark: false, bar: '#D94F30', art: ['🐾', 'Settled wanderer'], el: Wander },
+  'prob/famous-guarantees': { bg: '#F2DFB6', dark: false, bar: '#C73528', art: ['📜', 'Guarantee'], el: Seal },
 };
