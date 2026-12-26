@@ -184,5 +184,5 @@ const ALL: Record<SceneId, React.FC<P>> = { arrows: Arrows, nline: NLine, warp: 
 /** Any scene can carry the formula it illustrates (fx) or the matrix at work (mat). */
 export function Scene({ s, p, col }: { s: SceneId; p: any; col: string }) {
   const th = useTheme(), C = ALL[s];
-  return <View style={{ alignSelf: 'stretch', gap: 8 }}><Row g={14} style={{ justifyContent: 'center' }}><C p={p} col={col} />{p.mat && <Matrix m={p.mat} cell={34} />}</Row>{p.fx && <View style={{ borderRadius: 14, backgroundColor: th.soft, paddingVertical: 9, paddingHorizontal: 12, alignItems: 'center' }}><Formula f={p.fx} size={21} /></View>}</View>;
+  return <View style={{ alignSelf: 'stretch', gap: 8 }}><Row g={14} wrap style={{ justifyContent: 'center' }}><C p={p} col={col} />{p.mat && <Matrix m={p.mat} cell={34} />}</Row>{p.fx && <View style={{ borderRadius: 14, backgroundColor: th.soft, paddingVertical: 9, paddingHorizontal: 12, alignItems: 'center' }}><Formula f={p.fx} size={21} /></View>}</View>;
 }

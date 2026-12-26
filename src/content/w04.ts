@@ -55,7 +55,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       lab('embed', 'Each song is an arrow from the corner. Which one points most like **Rock A**?', { rays: true, from: 'Rock A', words: [['Rock A', 5.2, 2.4], ['Rock B', 9, 4.7], ['Lullaby', 1.5, 8], ['Jazz', 5, 6.6]], ans: 'Rock B' }, 'Rock B is further out but points nearly the same way. That’s what cosine measures.'),
       mc('Why do search engines prefer cosine to plain distance?', ['Long and short texts can still match', 'It is always positive', 'It needs no numbers'], 'Length mostly measures how long the text is, not what it’s about.'),
       tf('If two vectors both have length 1, their cosine similarity is just their dot product.', true, 'Dividing by 1 × 1 changes nothing. That’s why big systems normalise first, for speed.'),
-      code('Cosine in NumPy', 'c = (a [[@]] b) / (norm(a) [[*]] norm(b))', ['+', '%', '-'], '`@` is the dot product in NumPy.'),
+      code('Cosine in NumPy', 'dot = a [[@]] b\nsize = norm(a) [[*]] norm(b)\nc = dot / size', ['+', '%', '-'], '`@` is the dot product in NumPy.'),
     ]),
     L('Shadows and right angles', 'Project one arrow on another', [
       learn('Projection', 'The shadow one vector casts along another.', 'Shine a light straight down onto a line. The **shadow** of your arrow is its projection.\n\nIt’s the closest point on that line.', scene('arrows', { line: .5, x: [-.8, 5.4], y: [-.6, 4.4], v: [[2, 4, 'v', 0, 0, 0, 0, -1], [3.2, 1.6, '', 4, 2, 4, 1], [3.2, 1.6, 'shadow', 2]], right: [[3.2, 1.6], [2, 4], [0, 0]] })),
