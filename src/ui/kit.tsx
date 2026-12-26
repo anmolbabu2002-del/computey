@@ -140,6 +140,8 @@ export function Seg<K extends string>({ opts, v, onChange, color }: { opts: [K, 
   return <Row g={4} style={{ backgroundColor: th.soft, borderRadius: 14, padding: 4 }}>{opts.map(([k, l]) => <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: v === k }} onPress={() => { sfx('select'); buzz('pick'); onChange(k); }} style={{ flex: 1, minHeight: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, backgroundColor: v === k ? th.card : 'transparent', borderWidth: v === k ? 2 : 0, borderColor: th.line }}><T w="x" s={14} n={2} a="center" c={v === k ? color ?? th.primaryInk : th.sub}>{l}</T></Pressable>)}</Row>;
 }
 /** Speech bubble used next to the mascot. */
+/** A quiet tinted note at the top of a page. */
+export function Note({ children }: { children: React.ReactNode }) { const th = useTheme(); return <View style={{ backgroundColor: th.soft, borderRadius: 18, borderLeftWidth: 6, borderColor: th.gold, paddingHorizontal: 15, paddingVertical: 12 }}>{children}</View>; }
 export function Bubble({ children, tail = 'left', style }: { children: React.ReactNode; tail?: 'left' | 'down' | 'none'; style?: StyleProp<ViewStyle> }) {
   const th = useTheme();
   return (

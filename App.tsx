@@ -79,7 +79,7 @@ export default function App() {
   useEffect(() => { if (show) Splash.hideAsync().catch(() => {}); }, [show]);
   useEffect(() => { SystemUI.setBackgroundColorAsync(th.bg).catch(() => {}); }, [th.bg]);
   const onReady = useCallback(() => { if (first.current) { first.current = false; ref.navigate('Player', { kind: 'lesson', id: LESSONS[0].id }); } }, []);
-  if (!show) return <View style={{ flex: 1, backgroundColor: '#1EC9B6' }} />; // same colour as the splash screen, so there is no flash
+  if (!show) return <View style={{ flex: 1, backgroundColor: '#6E43DB' }} />; // same colour as the splash screen, so there is no flash
   const base = th.dark ? DarkTheme : DefaultTheme;
   return (
     <SafeAreaProvider style={{ backgroundColor: th.bg }}>

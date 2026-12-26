@@ -20,10 +20,30 @@ Play every tenth lesson for up to a minute:
 node e2e/play.js 0 1 10 60
 ```
 
-The arguments are `part parts every seconds [filter] [width] [mode]`:
+The arguments for `play.js` are `part parts every seconds [filter] [width] [mode]`:
 
 - `part parts`: split the work, so four terminals can run `0 4`, `1 4`, `2 4` and `3 4` side by side
 - `every`: play one session in this many (`1` plays them all)
 - `filter`: a pattern for lesson ids, such as `calc/`
 - `width`: screen width in points (`320` for the smallest phones)
 - `mode`: `lesson`, `boss`, `exam`, `jump`, `quiz` or `review`
+
+## Hand-made lessons
+
+`games.js` plays them with real gestures, following `gamebook.js`, and photographs every scene into your temp folder. When you add a game, add its entry to the game book:
+
+```bash
+node e2e/games.js a 390 844 rules-vs-examples,treats-and-trials
+```
+
+`coach.js` fiddles with every slider activity like a lost beginner and checks that the hints and “Show me how” always lead to a win:
+
+```bash
+node e2e/coach.js 0 1
+```
+
+`ladder.js` misses one question every single time and prints what the app does about it:
+
+```bash
+node e2e/ladder.js
+```

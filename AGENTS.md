@@ -21,6 +21,8 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 | `src/engine/session.ts` | Builds lessons, flashbacks, quizzes, bosses, exams and decides what is unlocked |
 | `src/engine/ml.ts` | Real ML algorithms used by the labs |
 | `src/labs/` | Hands-on activities. `src/exercises/`: the question types |
+| `src/play/` | Hand-made lessons: one small game per lesson, registered in `src/play/index.ts`. `kit.tsx` has the shared hands (drag, swipe, burst…), `host.tsx` runs a game |
+| `src/engine/help.ts`, `src/labs/coach.tsx` | What happens after repeated misses; hints and demos for hands-on activities |
 | `src/visuals/` | Pictures (`index.tsx`), animated scenes (`scenes.tsx`), shared drawing tools (`base.tsx`) |
 | `src/store/` | All saved state, XP, streaks, hearts, quests |
 | `src/screens/` | The screens |
@@ -33,6 +35,13 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 - Pick the exercise that suits the idea. If the idea can be touched, build or reuse a lab.
 - `tests/content.test.ts` enforces lengths, unique ids, answerable questions and winnable labs, and names the lesson that breaks a rule.
 - After changing content run `npm run curriculum` to refresh `docs/CURRICULUM.md`.
+
+## Making a hand-made lesson
+
+- Start from the idea: what would you *do* with your hands to feel it? Build that. Never reuse another lesson's activity, look or flow.
+- Report every challenge with `g.ok('Concept id', key)` / `g.no(…)`; each of the lesson's concepts must be practised (`tests/play.test.ts` checks).
+- A miss never ends anything: react, explain in one line, make the next try easier. Show the hand after a few idle seconds.
+- One short line of text on screen at a time. Must work at 320×568 and 390×844.
 
 ## Playing the app automatically
 

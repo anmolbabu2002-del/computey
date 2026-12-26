@@ -7,30 +7,29 @@ const path = require('path');
 const { chromium } = require('playwright');
 const OUT = path.join(__dirname, '../assets');
 
-/** Computey's face in a 0..100 box, centred on 50,50. */
-const face = `
-  <rect x="5" y="15.500" width="90" height="70" rx="22" fill="#0B8C80" opacity=".55"/>
-  <rect x="5" y="12" width="90" height="70" rx="22" fill="#0E2733"/>
-  <path d="M17 26c2.500-4 7-6 12-6h13" stroke="#fff" stroke-width="3.600" stroke-linecap="round" fill="none" opacity=".16"/>
-  <ellipse cx="32" cy="41" rx="8.200" ry="10.400" fill="#8CFFE9"/><circle cx="35" cy="36.800" r="3" fill="#fff"/>
-  <ellipse cx="68" cy="41" rx="8.200" ry="10.400" fill="#8CFFE9"/><circle cx="71" cy="36.800" r="3" fill="#fff"/>
-  <path d="M36 58c3 9.500 25 9.500 28 0z" fill="#8CFFE9" stroke="#8CFFE9" stroke-width="4.400" stroke-linejoin="round"/>
-  <path d="M44 63.600c2.500-2.200 9.500-2.200 12 0-2.600 2.700-9.400 2.700-12 0z" fill="#FF7FA5"/>
-  <ellipse cx="17.500" cy="56" rx="5.600" ry="3.900" fill="#FF7FA5" opacity=".75"/>
-  <ellipse cx="82.500" cy="56" rx="5.600" ry="3.900" fill="#FF7FA5" opacity=".75"/>`;
-const lights = `<rect x="33" y="90" width="22" height="4.400" rx="2.200" fill="#0F9F90"/><circle cx="62.500" cy="92.200" r="2.700" fill="#FFC21A"/><circle cx="70.500" cy="92.200" r="2.700" fill="#FF8FB4"/>`;
-const mono = `<path fill-rule="evenodd" fill="#fff" d="M27 12h46a22 22 0 0 1 22 22v26a22 22 0 0 1-22 22H27A22 22 0 0 1 5 60V34a22 22 0 0 1 22-22zM32 30.600c-4.500 0-8.200 4.700-8.200 10.400S27.500 51.400 32 51.400 40.200 46.700 40.200 41 36.500 30.600 32 30.600zM68 30.600c-4.500 0-8.200 4.700-8.200 10.400S63.500 51.400 68 51.400 76.200 46.700 76.200 41 72.500 30.600 68 30.600zM34 57c3.500 13 28.500 13 32 0z"/>`;
-const shell = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35DCC9"/><stop offset="1" stop-color="#16B8A6"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/>`;
-const glow = `<path d="M12 9c4-2.600 9-3.400 15-3.400h20" stroke="#A9F5EA" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/>`;
-const at = (inner, k, dy = 0) => `<g transform="translate(50 ${50 + dy}) scale(${k}) translate(-50 -47)">${inner}</g>`;
+const B = '#FF9DBB', BD = '#F27A9F', BL = '#FFC6D8', GI = '#E8447A', GL = '#FF7FA8', EY = '#3A1526';
+/** One feathery gill; the same drawing as in src/ui/Mascot.tsx. */
+const gill = (x, y, r, k, flip) => `<g transform="translate(${flip ? 140 - x : x} ${y - 6})${flip ? '' : ' scale(-1 1)'} rotate(${r}) scale(${k})"><path d="M0 7C8 9 15 8 21 2 26-3 31-5 35-4c-1 5-5 9-10 11C17 12 8 14 0 12z" fill="${GI}"/>${[[9, 1, 5.5], [16, -3, 6], [23, -7, 5.6], [30, -8, 4.6]].map(([a, b, q]) => `<circle cx="${a}" cy="${b}" r="${q}" fill="${GL}"/>`).join('')}<path d="M2 9C12 11 20 7 29-2" stroke="${GI}" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>`;
+const gills = [[30, 58, -42], [23, 74, -10], [28, 92, 18]].flatMap(([x, y, r], i) => [gill(x, y, r, i === 1 ? 1.02 : .9, false), gill(x, y, r, i === 1 ? 1.02 : .9, true)]).join('');
+const eye = x => `<circle cx="${x}" cy="75" r="9.4" fill="${EY}"/><circle cx="${x + 2.8}" cy="71.4" r="3.5" fill="#fff"/><circle cx="${x - 2.8}" cy="78.600" r="1.6" fill="#fff" opacity=".8"/>`;
+/** Axi's face in the mascot's own coordinates, centred on 70,75 and about 140 wide. */
+const face = `${gills}<path d="M70 38c30 0 52 14 52 39s-22 40-52 40S18 102 18 77s22-39 52-39z" fill="${BD}"/><path d="M70 36c30 0 52 14 52 39 0 24-22 38.500-52 38.500S18 99 18 75c0-25 22-39 52-39z" fill="${B}"/>
+  <path d="M33 56c5-7 13-11 23-12.500" stroke="${BL}" stroke-width="6" stroke-linecap="round" fill="none"/>${[[62, 47, 2.6], [71, 44, 3.2], [80, 48, 2.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BD}" opacity=".75"/>`).join('')}
+  ${eye(44)}${eye(96)}<path d="M52 87h36c0 13-8 19-18 19s-18-6-18-19z" fill="${EY}"/><path d="M59 100c5-5 17-5 22 0-5 7.500-17 7.500-22 0z" fill="#FF6E8F"/>
+  <ellipse cx="33" cy="89" rx="7" ry="4.600" fill="#FF5E92" opacity=".5"/><ellipse cx="107" cy="89" rx="7" ry="4.600" fill="#FF5E92" opacity=".5"/>`;
+const mono = `<g fill="#fff">${[[30, 58, -42], [23, 74, -10], [28, 92, 18]].flatMap(([x, y, r]) => [0, 1].map(f => `<g transform="translate(${f ? 140 - x : x} ${y - 6})${f ? '' : ' scale(-1 1)'} rotate(${r})"><rect x="0" y="-1" width="33" height="13" rx="6.5"/></g>`)).join('')}<path fill-rule="evenodd" d="M70 36c30 0 52 14 52 39 0 24-22 38.500-52 38.500S18 99 18 75c0-25 22-39 52-39zM44 65.600a9.400 9.400 0 1 0 .1 0zM96 65.600a9.400 9.400 0 1 0 .1 0zM52 87c0 13 8 19 18 19s18-6 18-19z"/></g>`;
+const shell = `<defs><linearGradient id="g" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#8E63F5"/><stop offset="1" stop-color="#5A2FC2"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/>`;
+/** Little dots that thin out, like a falling loss curve. */
+const dots = [[10, 14, 3.4, '#FFD84A'], [23, 9, 2.2, '#8CF0E0'], [88, 13, 2.8, '#FF8FB4'], [79, 7, 1.8, '#FFD84A'], [9, 88, 2.4, '#FF8FB4'], [90, 89, 3.2, '#8CF0E0'], [50, 6, 1.6, '#fff'], [20, 94, 1.7, '#fff']].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".9"/>`).join('');
+const at = (inner, k, dy = 0) => `<g transform="translate(50 ${50 + dy}) scale(${k}) translate(-70 -76)">${inner}</g>`;
 
 const FILES = {
-  'icon.png': [1024, shell + glow + at(face, 0.84, 1.5) + `<g transform="translate(0 -1.500)">${lights}</g>`],
+  'icon.png': [1024, shell + dots + at(face, .57, 1)],
   'android-icon-background.png': [512, shell],
-  'android-icon-foreground.png': [512, at(face, 0.56)],
-  'android-icon-monochrome.png': [432, at(mono, 0.56)],
-  'splash-icon.png': [1024, at(face, 0.94)],
-  'favicon.png': [48, `<defs><clipPath id="c"><rect width="100" height="100" rx="24"/></clipPath></defs><g clip-path="url(#c)">${shell}${at(face, 0.9)}</g>`],
+  'android-icon-foreground.png': [512, at(face, .43)],
+  'android-icon-monochrome.png': [432, at(mono, .43)],
+  'splash-icon.png': [1024, at(face, .57)],
+  'favicon.png': [48, `<defs><clipPath id="c"><rect width="100" height="100" rx="24"/></clipPath></defs><g clip-path="url(#c)">${shell}${at(face, .62)}</g>`],
 };
 
 (async () => {

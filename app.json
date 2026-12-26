@@ -20,7 +20,7 @@
     "android": {
       "package": "app.computey.learn",
       "adaptiveIcon": {
-        "backgroundColor": "#1EC9B6",
+        "backgroundColor": "#6E43DB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -64,7 +64,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 190,
           "resizeMode": "contain",
-          "backgroundColor": "#1EC9B6"
+          "backgroundColor": "#6E43DB"
         }
       ],
       "expo-system-ui"

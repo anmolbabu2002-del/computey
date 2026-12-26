@@ -11,7 +11,7 @@ import { useStore } from '../store';
 import { F, blend, useTheme } from '../theme';
 import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
-import { Bar, Btn, Bubble, Card, Page, Row, T, Tag } from '../ui/kit';
+import { Bar, Btn, Card, Note, Page, Row, T, Tag } from '../ui/kit';
 import { Rich } from '../ui/Rich';
 import { useNav } from '../nav';
 import { Vis } from '../visuals';
@@ -50,7 +50,7 @@ export function Codex() {
 export function ConceptPage({ route }: any) {
   const th = useTheme(), nav = useNav(), c = CONCEPT[route.params.id], m = useStore(s => s.mem[c.id]), w = worldOf(c.world), l = LESSON_BY_ID[c.lesson], card = l.steps.find(x => x.k === 'learn' && x.c === c.id && x.term) as any, r = m ? recall(m) : 0, days = m ? (dueAt(m) - Date.now()) / DAY : 0;
   return <Page title={c.term} onBack={() => nav.goBack()} foot={<Btn label={m ? 'Practise this idea' : 'Try it anyway'} icon="brain" color={w.color} onPress={() => nav.navigate('Player', { kind: 'concept', id: c.id })} />}>
-    <Row g={12} style={{ alignItems: 'flex-end' }}><Mascot mood="read" size={84} /><Bubble style={{ flex: 1, marginBottom: 10 }}><Rich s={c.def} size={17} /></Bubble></Row>
+    <Note><Rich s={c.def} size={17} /></Note>
     {card?.v && <Vis v={card.v} color={w.color} />}
     {card && card.body.split('\n\n').map((b: string, i: number) => <Rich key={i} s={b} size={17} bold={th.primaryInk} />)}
     {m ? <Card style={{ gap: 10 }}><Row style={{ justifyContent: 'space-between' }}><T w="h" s={17}>Your memory of this</T><Tag s={STAGES[stage(m)]} c={th.violetInk} bg={th.violetSoft} icon="brain" /></Row><Bar v={r} color={r > .9 ? th.primary : r > .8 ? th.gold : th.bad} /><T w="b" s={15} c={th.sub}>{Math.round(r * 100)}% chance you’d recall it now. {days > 0 ? `Best reviewed in ${days < 1 ? 'under a day' : fmt(days, 0) + ' days'}.` : 'Now is a perfect time to review it.'} Recalled {m.reps} time{m.reps > 1 ? 's' : ''}{m.lapses ? `, slipped ${m.lapses}` : ''}.</T></Card> : <T w="b" s={15} c={th.sub}>You’ll meet this in {w.name}: “{l.name}”.</T>}

@@ -1,21 +1,23 @@
-<p align="center"><img src="assets/icon.png" width="112" alt="Computey, a smiling teal computer" /></p>
+<p align="center"><img src="assets/icon.png" width="112" alt="Computey, a smiling pink axolotl" /></p>
 <h1 align="center">Computey</h1>
 <p align="center"><b>Learn machine learning from absolute zero to expert, 1% at a time.</b></p>
 
 A playful mobile app that starts with “what is a program?” and ends with transformers, diffusion, reinforcement learning, MLOps, safety and reading research papers. Every step is tiny, you touch every idea with your own hands, and the app keeps testing you so that nothing you learned slips away.
 
-![The learning path, a lesson card, a hands-on lab and the celebration screen](docs/img/screens-1.png)
-![A boss fight, the memory gym, the neural net playground and dark mode](docs/img/screens-2.png)
+![The learning path and three lessons that are games: a slingshot, a puppy and a planet of aliens](docs/img/screens-1.png)
+![A hands-on lab with a hint, a boss fight, a new sticker and the album in dark mode](docs/img/screens-2.png)
 
 ## What’s inside
 
 - **18 worlds, 81 units, 372 lessons, 1,305 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
-- **2,167 hand-written exercises**, plus generators that make new numbers every time. No template: each lesson is built around its own topic.
+- **Lessons that are little games.** You bounce guests at a cat party, sling cannonballs to learn what training is, teach a puppy with treats, lasso aliens into clusters. The whole first world is hand-made this way, one game per lesson, no two alike. More worlds are on their way.
+- **You can’t get stuck.** Miss something and you see why. Miss it again and the idea is taught once more, then asked in an easier way. A third miss shows the answer and moves on; the idea returns another day. Hands-on activities give hints, can show you how, and never cost a heart.
+- **2,167 hand-written exercises**, plus generators that make new numbers every time.
 - **144 hands-on labs of 59 different kinds.** Fit a line, roll down a loss valley, run k-means and backprop by hand, slide a convolution kernel, tune a decision threshold, train a robot.
 - **Animated pictures** drawn for the idea they explain, in light and dark mode.
 - **Playgrounds** with real algorithms running on your phone: a neural net builder, a digit reader (97% accurate, trained on real handwriting), Q-learning, a tiny language model and more.
 - **Become employable:** 14 portfolio projects, 30 key papers with reading guides, 40 interview questions and a formula vault.
-- **XP, levels, streaks, gems, hearts, quests, leagues, 18 achievements, outfits**, original sound effects and a mascot that celebrates every small win.
+- **XP, levels, streaks, gems, hearts, quests, leagues, 18 achievements, outfits**, a sticker to win in every single lesson, original sound effects and Axi, an axolotl who turns up for the big moments.
 - **Yours:** no account, no ads, no tracking, no purchases. Works offline. Hearts can be switched off.
 
 ## How it makes you remember

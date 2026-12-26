@@ -22,7 +22,7 @@ import { useNav } from '../nav';
 import { PLAY } from '../play';
 
 /** What grows beside each world's path. */
-const SCENE: Record<string, string> = { boot: '🎪 🌴 🛸 ⛺ 🎈 🍄', nums: '🏝️ 🌴 ⛵ 🐚 🦀 🗼', code: '🌵 🏜️ 🐪 🌞 🦎 🏺', linalg: '🏙️ 🌉 🚏 🛵 🏢 🚦', calc: '🏔️ 🌲 ⛷️ 🏕️ 🦅 🌋', prob: '🎡 🎪 🎠 🍭 🎯 🎈', data: '🚜 🌾 🐄 🏡 🌻 🐓', classic: '🏛️ 🏺 🕊️ 🫒 🌿 🌞', forest: '🌲 🍄 🦌 🌳 🦉 🐿️', neuron: '🌌 🪐 🌠 🔭 🛰️ 🌙', vision: '🌈 🦋 🌷 🐠 🎨 🌺', lang: '📚 🏰 ✒️ 🕯️ 🦜 🗝️', llm: '🚀 🛰️ 🌍 ☄️ 🌌 🛸', dream: '☁️ 🌙 🦄 🎠 🫧 🌟', reward: '🕹️ 🏆 🍒 👾 🎳 🧸', ship: '⚓ 🚢 🏗️ 🐳 🌊 🗼', trust: '🏞️ 🕊️ 🌳 ⛲ 🦢 🌼', frontier: '🌋 🧊 🏔️ 🐧 🌌 🗿' };
+const SCENE: Record<string, string> = { boot: '🎪 🌴 🛸 🪁 🎈 🍄 🐿️', nums: '🏝️ 🌴 ⛵ 🐚 🦀 🗼', code: '🌵 🏜️ 🐪 🌞 🦎 🏺', linalg: '🏙️ 🌉 🚏 🛵 🏢 🚦', calc: '🏔️ 🌲 ⛷️ 🏕️ 🦅 🌋', prob: '🎡 🎪 🎠 🍭 🎯 🎈', data: '🚜 🌾 🐄 🏡 🌻 🐓', classic: '🏛️ 🏺 🕊️ 🫒 🌿 🌞', forest: '🌲 🍄 🦌 🌳 🦉 🐿️', neuron: '🌌 🪐 🌠 🔭 🛰️ 🌙', vision: '🌈 🦋 🌷 🐠 🎨 🌺', lang: '📚 🏰 ✒️ 🕯️ 🦜 🗝️', llm: '🚀 🛰️ 🌍 ☄️ 🌌 🛸', dream: '☁️ 🌙 🦄 🎠 🫧 🌟', reward: '🕹️ 🏆 🍒 👾 🎳 🧸', ship: '⚓ 🚢 🏗️ 🐳 🌊 🗼', trust: '🏞️ 🕊️ 🌳 ⛲ 🦢 🌼', frontier: '🌋 🧊 🏔️ 🐧 🌌 🗿' };
 const sceneOf = (w: string, i: number) => { const a = (SCENE[w] ?? '🌳').split(' '); return a[i % a.length]; };
 const STEP = 106, OFF = [0, .62, 1, .62, 0, -.62, -1, -.62];
 type Node = { t: 'lesson'; l: Lesson } | { t: 'chest'; id: string } | { t: 'boss' };

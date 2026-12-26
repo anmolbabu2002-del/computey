@@ -21,7 +21,7 @@ async function main() {
   const now = () => p.evaluate(() => {
     const n = globalThis.__now, text = document.body.innerText;
     if (!n || !n.it) return null;
-    return { k: n.it.step.k, step: JSON.parse(JSON.stringify(n.it.step)), rep: n.rep, phase: n.phase, at: n.at, flash: !!n.it.flash, broke: text.includes('out of hearts'), body: text.includes('fell off my desk') };
+    return { k: n.it.step.k, step: JSON.parse(JSON.stringify(n.it.step)), rep: n.rep, tries: n.it.tries || 0, phase: n.phase, at: n.at, flash: !!n.it.flash, broke: text.includes('out of hearts'), body: text.includes('fell off my desk') };
   });
   const tid = async t => {
     const e = await p.$(`[data-testid="${t}"]`);
@@ -46,7 +46,7 @@ async function main() {
     });
     return out.slice(0, 2);
   });
-  const ended = () => p.evaluate(() => document.body.innerText.includes('XP earned'));
+  const ended = () => p.evaluate(() => /XP earned|New sticker/.test(document.body.innerText));
 
   async function answer(n, miss, id) {
     const s = n.step;
@@ -89,6 +89,7 @@ async function main() {
         const r = await p.evaluate(() => (globalThis.__now.phase === 'told' ? { ready: true, ok: true } : globalThis.__now.rep));
         return r.ready ? (r.ok ? 'OK' : 'NO') : 'WAIT';
       };
+      const helped = rnd() < .25; if (helped) { for (let q = 0; q < 6 && await st() !== 'OK'; q++) { if (await tid('show-me')) { S.shown = (S.shown || 0) + 1; await p.waitForTimeout(1500); break; } if (!await tid('hint')) break; S.hints = (S.hints || 0) + 1; await p.waitForTimeout(60); } if (await st() === 'OK') return; }
       await solve(p, s.id, s.id2, st).catch(e => S.labfail.push(`${id} ${s.id2} ${e.message.slice(0, 80)}`));
       await p.waitForTimeout(40);
       const r = await explore(p, st);
@@ -118,12 +119,12 @@ async function main() {
       if (n.broke) { await byText(['Refill for']); await p.waitForTimeout(350); continue; }
       (await over()).forEach(x => S.over.add(`${id}#${n.at} ${n.k} ${n.phase}: ${x}`));
       if (n.phase === 'told' || n.k === 'learn') { if (n.k === 'learn') { S.steps++; S.kinds.learn = (S.kinds.learn || 0) + 1; } await tid('go'); await p.waitForTimeout(30); continue; }
-      const miss = n.k !== 'lab' && rnd() < 0.14;
+      const miss = n.k !== 'lab' && rnd() < (n.tries ? 0.5 : 0.14) && !(n.k === 'fill' && !n.step.no.length) && !(n.k === 'code' && !n.step.no.length);
       S.steps++; S.kinds[n.k] = (S.kinds[n.k] || 0) + 1;
       if (n.flash) S.flash++;
-      if (miss) S.wrong++;
+      if (miss) S.wrong++; if (n.tries === 1) S.again = (S.again || 0) + 1; if (n.tries === 2) S.third = (S.third || 0) + 1; if (n.tries > 2) S.stuck.push('TOO MANY TRIES ' + id);
       await answer(n, miss, id);
-      await p.waitForTimeout(20);
+      await p.waitForTimeout(n.k === 'lab' ? 1300 : 20);
       const r = await now();
       if (r && r.phase === 'ask' && r.at === n.at) {
         if (!r.rep.ready) {
@@ -137,7 +138,7 @@ async function main() {
     const fin = await p.evaluate(([id, kind]) => {
       const s = globalThis.__computey.store.getState();
       const done = kind === 'boss' ? !!s.bosses[id] : kind === 'exam' ? !!s.exams[id] : kind === 'lesson' ? !!s.done[id] : true;
-      return { done, end: document.body.innerText.includes('XP earned'), fail: !!document.querySelector('[data-testid="retry"]') };
+      return { done, end: /XP earned|New sticker/.test(document.body.innerText), fail: !!document.querySelector('[data-testid="retry"]') };
     }, [id, kind]);
     if (fin.end && fin.fail) S.failed++;
     else if (fin.end && fin.done) S.played++;
@@ -164,7 +165,7 @@ async function main() {
     if (Date.now() - T0 > secs * 1000) { S.left++; continue; }
     await play(id, i, mode);
   }
-  console.log(`part ${part}: passed ${S.played}, failed ${S.failed}, not reached ${S.left}, steps ${S.steps}, missed on purpose ${S.wrong}, flashbacks ${S.flash}, labs ${S.labs}`, JSON.stringify(S.kinds));
+  console.log(`part ${part}: passed ${S.played}, failed ${S.failed}, not reached ${S.left}, steps ${S.steps}, missed on purpose ${S.wrong}, flashbacks ${S.flash}, labs ${S.labs}, hints ${S.hints || 0}, shown ${S.shown || 0}, second/third tries ${S.again || 0}/${S.third || 0}`, JSON.stringify(S.kinds));
   S.stuck.forEach(x => console.log('STUCK', x));
   S.labfail.forEach(x => console.log('LABFAIL', x));
   [...S.over].slice(0, 25).forEach(x => console.log('OVER', x));
