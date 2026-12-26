@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, tree, graph, scene, nn } from './dsl';
+import * as M6 from './more6';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -90,6 +91,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       tf('Adding more trees to a random forest makes it overfit badly.', false, 'More trees just make the average steadier. It only gets slower.'),
       code('Grow a forest', 'm = [[RandomForestClassifier]](\n    n_estimators=[[500]])\nm.fit(X, y)', ['ManyTrees', '-1', 'OneTree'], '500 trees, barely any tuning, great results. A fantastic first model.'),
     ]),
+    M6.slips,
     L('Boosting', 'Learn from the last mistake', [
       learn('Boosting', 'Models trained one after another, each fixing the last one’s mistakes.', 'Forests ask everyone at once. Boosting is a **relay race**: each runner repairs what the previous one got wrong.', flow('Tree 1', 'its mistakes', 'Tree 2', 'its mistakes', 'Tree 3')),
       sort('Bagging or boosting?', { 'Bagging': ['Trees in parallel', 'Deep trees', 'Cuts variance'], 'Boosting': ['Trees in sequence', 'Small trees', 'Cuts bias'] }, 'Independent crowd versus teamwork.'),
@@ -102,6 +104,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       learn('Early stopping', 'Stop adding or training when validation stops improving.', 'Watch the validation score. No improvement for 50 rounds? **Stop, and go back to the best one.**', plot({ f: [x => 3.4 * Math.exp(-x / 1.6) + .3, x => 3.4 * Math.exp(-x / 1.5) + .5 + .035 * x * x], x: [0, 8], y: [0, 4], names: ['train', 'validation'], xl: 'trees' })),
       mc('Validation error hits its minimum at round 240 and then rises. Which model do you keep?', ['Round 240', 'The last one', 'Round 1'], 'Everything after 240 is memorising.'),
     ]),
+    M6.racers,
     L('What does the forest think?', 'Importance and stacking', [
       learn('Feature importance', 'How much each feature helped the trees make good splits.', 'Trees keep score: which question sorted the data best, and how often? That’s a feature’s **importance**.', bars([['income', 41], ['age', 27], ['city', 18], ['shoe size', 2]], { unit: '%' })),
       learn('Permutation importance', 'Shuffle one feature and see how much the score drops.', 'Scramble one column. Does the model **panic**? Then it mattered.', table(['shuffled', 'accuracy'], [['nothing', '91%'], ['income', '72%'], ['shoe size', '91%']])),
@@ -142,6 +145,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       tf('SVMs with kernels are the best choice for 10 million rows.', false, 'They compare every pair of points. That gets painfully slow beyond some tens of thousands.'),
       on('Kernel trick', fill('A kernel gives you the [[dot product]] in a huge space without [[visiting]] it.', ['matrix inverse', 'deleting'], 'That’s the whole trick.')),
     ]),
+    M6.tube,
   ]),
   unit('No labels? No problem', 'Discover groups, shapes and oddities.', [
     L('k-means', 'Find k tribes', [
@@ -170,6 +174,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       num('Average distance to its own group: 2. To the nearest other group: 8. Silhouette = (8 − 2) ÷ 8 = ?', .75, '6 ÷ 8 = 0.75. Feels at home.'),
       on('Hierarchical clustering', mc('What’s the main drawback of hierarchical clustering?', ['Slow on big data', 'It needs labels', 'It only finds two groups'], 'It compares all pairs. 100,000 points means 5 billion pairs.')),
     ]),
+    M6.gradegroups,
     L('DBSCAN', 'Follow the crowd', [
       learn('DBSCAN', 'Clusters are dense crowds; lonely points are noise.', 'Stand in a crowd. Can you reach someone? Can they reach someone? **Follow the chain** and you’ve found the cluster, whatever its shape.', emo('👥', '👥', '👥', '🧍')),
       lab('dbscan', 'Slide the reach until you find exactly **2** crowds.', { pts: [[-.8, .1], [-.7, .3], [-.55, .45], [-.35, .55], [-.15, .58], [.05, .5], [.2, .38], [-.3, -.3], [-.15, -.45], [.05, -.52], [.25, -.5], [.45, -.4], [.6, -.25], [.7, -.05], [.95, .75]], min: 2, goal: 2, noise: 1, eps: [.08, .9] }, 'Two curved crowds and one loner. k-means could never do that!'),
@@ -180,6 +185,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       mc('You set the reach far too large. What happens?', ['Everything becomes one cluster', 'Everything is noise', 'Nothing changes'], 'Everybody can reach everybody.'),
       tf('DBSCAN can tell you that a point belongs to no cluster.', true, 'It’s called noise. Handy for spotting outliers.'),
     ]),
+    M6.moregroups,
     L('Gaussian mixtures and EM', 'Soft membership', [
       learn('Gaussian mixture model', 'Data modelled as several overlapping bell curves.', 'k-means says: you’re in group A. Full stop. A **mixture** says: 70% A, 30% B. More honest!', plot({ f: [x => .6 * Math.exp(-((x + 1.2) ** 2) / .9), x => .45 * Math.exp(-((x - 1.4) ** 2) / 1.6)], x: [-4, 5], y: [0, .8] })),
       learn('Soft assignment', 'A point can belong partly to several clusters.', 'Is a tomato a fruit or a vegetable? **A bit of both.** Soft assignments allow that.', bars([['cluster A', .7], ['cluster B', .3]], { max: 1 })),
@@ -204,6 +210,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       multi('What is PCA good for?', ['Plotting many features', 'Removing noise', 'Speeding up other models'], ['Finding curved shapes', 'Adding labels'], 'PCA only uses straight directions.'),
       on('Dimensionality reduction', tf('Compressing 784 pixels into 50 numbers is dimensionality reduction.', true, 'And you can still read most digits afterwards.')),
     ]),
+    M6.unroll,
     L('Maps of data', 't-SNE and UMAP', [
       learn('t-SNE', 'A 2D map that keeps close points close.', 'Flattening a globe always tears something. **t-SNE** protects the neighbourhoods and sacrifices the long distances.', emo('🌍', '→', '🗺️')),
       sort('PCA or t-SNE?', { 'PCA': ['Straight directions', 'Keeps big distances'], 't-SNE': ['Curved shapes', 'Keeps neighbours'] }, 'PCA for the big picture, t-SNE for the local groups.'),
@@ -226,9 +233,11 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       lab('outlier', 'You’re the isolation forest. Tap the **two** points that are easiest to isolate.', { pts: [[2, 2], [2.3, 2.5], [2.6, 2.1], [1.8, 2.6], [2.2, 1.7], [2.7, 2.7], [1.9, 2.2], [5.3, 4.8], [.4, 5.2]], bad: [7, 8], x: [0, 6], y: [0, 6] }, 'One straight cut each and they’re alone.'),
       mc('A credit card is used in Paris and, 10 minutes later, in Tokyo. What kind of anomaly is this?', ['Odd because of the context', 'A large amount', 'A typing error'], 'Each payment looks normal on its own. **Together** they’re impossible.'),
     ]),
+    M6.oddneighbour,
     M1.unmixing,
+    M6.onecause,
   ]),
-  unit('Time and taste', 'Forecasting and recommending.', [
+  unit('Time travel', 'Learn from yesterday, guess tomorrow.', [
     L('Time series', 'Yesterday, today, tomorrow', [
       learn('Time series', 'Data in time order, where neighbours depend on each other.', 'Temperature each hour. Sales each day. The **order is the information**. Shuffle it and it’s gone.', plot({ f: [x => 2 + .22 * x + Math.sin(x * 1.6)], x: [0, 12], y: [0, 6.5], xl: 'months', yl: 'sales' })),
       mc('Which one is a time series?', ['Your heart rate each second', 'Heights of 100 people', 'Colours of parked cars'], 'It has an order in time, and neighbours depend on each other.'),
@@ -255,8 +264,11 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       mc('Your forecast has an error of 8%. The naive forecast has 7%. What now?', ['Your model isn’t worth using yet', 'Ship it', 'Ignore the naive forecast'], 'If you can’t beat “same as yesterday”, simplify.'),
       on('ARIMA', tf('Boosted trees with lag features are a strong rival to ARIMA.', true, 'They’ve won large forecasting competitions, especially with many related series.')),
     ]),
+    M6.apart,
     M1.hidden,
     M3.forecast2,
+  ]),
+  unit('Matters of taste', 'Recommend, rank and surprise.', [
     L('Recommenders', 'You might also like…', [
       learn('Recommender system', 'Predicts which items a person will like.', 'What to watch, buy, hear, read. Recommenders quietly choose **much of what you see**.', emo('🎬', '🎧', '🛒', '❤️')),
       learn('Collaborative filtering', 'People who agreed before will probably agree again.', 'You and Ana love the same five films. Ana loves a sixth. **You’ll probably like it too.** No need to know what it’s about!', heat([[5, 4, 0, 1], [5, 5, 4, 1], [1, 1, 5, 4]], ['You', 'Ana', 'Bo'], ['Alien', 'Dune', 'Up', 'Cars'])),
@@ -282,6 +294,7 @@ export default world({ id: 'forest', name: 'Algorithm Forest', tag: 'Neighbours,
       on('Two-stage retrieval', mc('Why not run the smart ranker on all billion videos?', ['Far too slow', 'It would be less accurate', 'It’s not allowed'], 'A slow model on a short list, a fast model on a long one.')),
       on('Ranking', tf('For a search engine, the order of results matters as much as which results it finds.', true, 'A perfect answer on page 4 is a lost answer.')),
     ]),
+    M6.hearts,
     M3.rank2,
   ]),
 ]);

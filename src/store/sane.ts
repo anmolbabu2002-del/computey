@@ -1,6 +1,7 @@
 /** Saved data can be old, half-written or edited. Keep every field that makes sense and quietly replace the rest. */
 import { TIERS } from '../engine/rewards';
 import { DAY } from '../engine/util';
+import { newKeys } from './oldkeys';
 const num = (v: any) => typeof v === 'number' && Number.isFinite(v), obj = (v: any) => !!v && typeof v === 'object' && !Array.isArray(v);
 const like = (v: any, d: any): boolean => (Array.isArray(d) ? Array.isArray(v) : typeof d === 'number' ? num(v) : obj(d) ? obj(v) : d === null ? v === null || num(v) : typeof v === typeof d);
 const clean = <T>(o: any, ok: (v: any, k: string) => boolean): Record<string, T> => Object.fromEntries(Object.entries(obj(o) ? o : {}).filter(([k, v]) => ok(v, k))) as Record<string, T>;
@@ -22,6 +23,7 @@ export function sane<T extends Record<string, any>>(saved: any, fresh: T, now = 
   o.done = clean(o.done, d => obj(d) && num(d.n) && num(d.at));
   for (const k of ['xpDays', 'bosses', 'exams', 'badges']) o[k] = clean(o[k], num);
   for (const k of ['skipped', 'papers', 'chests']) o[k] = clean(o[k], v => v === true);
+  for (const k of ['bosses', 'skipped', 'chests']) o[k] = newKeys(o[k]);
   o.projects = clean(o.projects, v => Array.isArray(v) && v.every(num));
   o.mistakes = o.mistakes.filter((m: any) => obj(m) && typeof m.id === 'string' && num(m.at)).slice(0, 80);
   o.frozen = o.frozen.filter((x: any) => typeof x === 'string'); o.outfits = o.outfits.filter((x: any) => typeof x === 'string');

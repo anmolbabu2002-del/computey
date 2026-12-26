@@ -16,8 +16,8 @@ export type Game = {
   tip: (s: string) => void; pop: (s: string) => void; prog: (v: number) => void; end: () => void; name: string;
 };
 export type P = { g: Game; W: number; H: number };
-/** bg: screen colour, dark: light text on it, bar: progress colour, art: the sticker you win. */
-export type PlayDef = { bg: string; dark: boolean; bar: string; art: [string, string]; el: React.ComponentType<P> };
+/** bg: screen colour, dark: light text on it, bar: progress colour. */
+export type PlayDef = { bg: string; dark: boolean; bar: string; el: React.ComponentType<P> };
 
 /** Timers that die with the screen. */
 export function useAfter() {

@@ -2,7 +2,7 @@
 import { CONCEPTS, LESSONS, LESSON_BY_ID, UNITS, WORLDS, stepById, worldOf } from '../content';
 import { GENS } from '../content/gens';
 import type { Concept, Lesson, Step, Unit } from '../content/dsl';
-import { mc, tf } from '../content/dsl';
+import { mc, slug, tf } from '../content/dsl';
 import type { State } from '../store';
 import { Mem, isDue, recall } from './memory';
 import { Rng, hash, pick, rngOf, shuffle } from './util';
@@ -135,7 +135,8 @@ export function buildConcept(cid: string, s: Snapshot, seed = Date.now()): Item[
 
 // ------------------------------------------------------------------ progress along the path
 export type Snap2 = Pick<State, 'done' | 'bosses' | 'exams' | 'skipped' | 'mem' | 'sinceQuiz'>;
-export const bossKey = (u: Unit) => `${u.world}:${u.idx}`;
+/** Units are saved by name, so adding a unit later never mixes up what somebody has already beaten. */
+export const bossKey = (u: Unit) => `${u.world}:${slug(u.name)}`;
 export const unitOpen = (s: Snap2, u: Unit) => { const i = UNITS.indexOf(u); return i === 0 || !!s.skipped[bossKey(u)] || unitDone(s, UNITS[i - 1]); };
 export const unitDone = (s: Snap2, u: Unit): boolean => !!s.bosses[bossKey(u)] || !!s.skipped['done:' + bossKey(u)];
 export const lessonOpen = (s: Snap2, l: Lesson) => { if (s.done[l.id]) return true; const u = UNITS.find(x => x.world === l.world && x.idx === l.unit)!; if (!unitOpen(s, u)) return false; const i = u.lessons.indexOf(l); return i === 0 || !!s.done[u.lessons[i - 1].id] || unitDone(s, u); };

@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph, scene } from './dsl';
+import * as M7 from './more7';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -84,6 +85,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('Exact likelihood', mc('Which model can’t tell you how probable a photo is?', ['GAN', 'Normalising flow', 'Autoregressive model'], 'It only knows how to make them.')),
       sort('Fast or slow to generate?', { 'One step': ['GAN', 'VAE'], 'Many steps': ['Autoregressive', 'Diffusion'] }, 'Quality often takes time.'),
     ]),
+    M7.tiles,
     M2.energy,
     L('Diffusion', 'From snow to picture', [
       say('Ink in water', 'A drop of ink spreads until the water is grey. **Now imagine playing the film backwards.** Grey water becomes a perfect drop of ink. That’s the idea!', emo('💧', '🌫️', '⏪', '✨')),
@@ -115,6 +117,7 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('Text conditioning', mc('Which mechanism lets the picture “read” your prompt?', ['Cross-attention', 'Max pooling', 'Bagging'], 'The picture asks (Q), the text answers (K, V).')),
     ]),
     M2.remix,
+    M7.yourstyle,
     L('Faster and beyond', 'Flow matching, video and music', [
       learn('Few-step sampling', 'Needing only 1 to 8 steps instead of hundreds.', 'Better solvers take **larger strides**. Distilled models go from noise to picture in a few jumps.', bars([['DDPM', 1000], ['DDIM', 50], ['distilled', 4]], { unit: ' steps' })),
       num('Each step takes 0.05 s. How many seconds does it take with 50 steps?', 2.5, '50 × 0.05 = 2.5 s. With 4 steps: 0.2 s, nearly instant!', { unit: 's' }),
@@ -127,6 +130,8 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       match([['Images', 'Remove noise from latents'], ['Speech', 'Turn text into a spectrogram'], ['Music', 'Predict audio tokens'], ['Molecules', 'Denoise 3D positions']], 'The same ideas, everywhere'),
       on('Few-step sampling', mc('What do you usually give up with very few steps?', ['A bit of quality or variety', 'The colours', 'The prompt'], 'Each generation of models makes this loss smaller.')),
     ]),
+    M7.roads,
+    M7.soundshape,
     L('Real or fake?', 'Judging and handling generated media', [
       learn('FID', 'Compares statistics of real and generated images. Lower is better.', 'Don’t look at single pictures. Compare the **crowds**: do fake images as a group look like real ones as a group?', bars([['blurry VAE', 60], ['good GAN', 8], ['top diffusion', 2]])),
       on('FID', mc('Model A has FID 4, model B has FID 25. Which is better?', ['A', 'B', 'Can’t say'], 'A small distance to real images.')),
@@ -140,5 +145,6 @@ export default world({ id: 'dream', name: 'Dream Studio', tag: 'Machines that cr
       on('Deepfake', sort('Fair use or harm?', { 'Fine': ['Film effect with consent', 'Your own voice for an audiobook'], 'Harmful': ['Fake speech by a politician', 'Pretending to be someone'] }, 'Consent and honesty make the difference.')),
       mc('An artist’s pictures were used for training without asking. What kind of question is this?', ['A legal and ethical one, still being argued', 'A purely technical one', 'Already fully settled'], 'Courts around the world are working on it right now.'),
     ]),
+    M7.gradeart,
   ]),
 ]);

@@ -113,3 +113,11 @@ test('progress is saved to disk without functions', async () => {
   S().finish(lesson()); await new Promise(r => setImmediate(r));
   const saved = JSON.parse(disk.get('computey-v1')!); assert.equal(saved.state.xp, S().xp); assert.equal(saved.state.finish, undefined); assert.equal(saved.version, 1);
 });
+
+test('beaten units keep their crowns when new units are added', async () => {
+  const { newKey } = await import('../src/store/oldkeys'), { UNITS } = await import('../src/content'), { bossKey } = await import('../src/engine/session');
+  const now = new Set(UNITS.map(bossKey)); assert.equal(now.size, UNITS.length, 'two units of a world share a name');
+  const OLD: Record<string, number> = { boot: 3, nums: 3, code: 6, linalg: 4, calc: 4, prob: 7, data: 3, classic: 5, forest: 6, neuron: 6, vision: 5, lang: 5, llm: 5, dream: 4, reward: 4, ship: 4, trust: 4, frontier: 4 };
+  for (const w in OLD) for (let i = 0; i < OLD[w]; i++) for (const pre of ['', 'c:', 'done:']) { const k = newKey(`${pre}${w}:${i}`); assert.ok(k.startsWith(pre) && now.has(k.slice(pre.length)), `${pre}${w}:${i} became ${k}`); }
+  assert.equal(newKey('boot:how-machines-learn'), 'boot:how-machines-learn'); assert.equal(newKey('w:boot'), 'w:boot');
+});

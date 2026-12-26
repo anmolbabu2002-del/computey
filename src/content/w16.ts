@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M8 from './more8';
 import * as M3 from './more3';
 import * as M2 from './more2';
 import * as M4 from './more4';
@@ -17,6 +18,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Proxy label', mc('A news app optimises clicks. What does it get?', ['Clickbait', 'Better journalism', 'Fewer visitors'], 'You always get what you measure.')),
       on('Problem framing', tf('You should define success before building the model.', true, 'Otherwise any result can be called a success.')),
     ]),
+    M8.decision,
     L('Keep track of everything', 'Experiments and versions', [
       say('“Which run was the good one?”', 'model_final.pt, model_final2.pt, model_REALLY_final.pt… Three weeks later **nobody knows** what’s what.', emo('📁', '😵', '📁')),
       learn('Experiment tracking', 'Recording settings, code, data and results of every run.', 'A **lab notebook** that writes itself. Tools: MLflow, Weights & Biases.', table(['run', 'lr', 'layers', 'F1'], [['41', '1e-3', 4, .81], ['42', '3e-4', 4, .86], ['43', '3e-4', 8, .85]])),
@@ -28,6 +30,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       multi('What do you need to repeat a result exactly?', ['Code version', 'Data version', 'Settings and seed', 'Library versions'], ['The same chair'], 'Miss one and you’re guessing.'),
       on('Data versioning', tf('Git alone is ideal for storing 500 GB of images.', false, 'Use tools made for that, such as DVC or versioned cloud storage.')),
     ]),
+    M8.followdata,
     L('Test your ML', 'Bugs that don’t crash', [
       say('Silent failure', 'Normal software crashes and screams. A broken ML system **smiles and gives wrong answers**.', emo('🙂', '❌', '🤫')),
       learn('Data validation', 'Automatic checks on incoming data.', 'Is age between 0 and 120? Is anything missing? Are there suddenly **twice as many rows**? Stop before it does damage!', table(['check', 'result'], [['age in 0–120', '✓'], ['no missing id', '✓'], ['rows ≈ yesterday', '✗']])),
@@ -80,6 +83,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       learn('Early exit cascade', 'A cheap model answers easy cases; only hard ones go to the big model.', 'The receptionist answers easy questions. **Only the tough ones** go to the professor.', flow('small model', 'sure? done', 'unsure? big model')),
       on('Early exit cascade', num('90% of requests cost 1 cent, 10% cost 11 cents. What’s the average in cents?', 2, '0.9 × 1 + 0.1 × 11 = 2. Instead of 11 for everyone!')),
     ]),
+    M8.tiny,
     L('Release without fear', 'Shadow, canary and rollback', [
       learn('Shadow deployment', 'The new model runs along in secret; its answers aren’t used.', 'The trainee sits next to the pilot and **says what they’d do**. No risk, lots of insight.', emo('👨‍✈️', '👤', '📝')),
       learn('Canary release', 'Give the new model to a few users first.', 'Miners used to take a canary down the mine. First **1%** of users, then 10%, then everyone.', bars([['Mon', 1], ['Tue', 10], ['Wed', 50], ['Thu', 100]], { unit: '%' })),
@@ -92,6 +96,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Feature flag', tf('A feature flag lets you switch off a model within seconds.', true, 'No new release needed.')),
       on('Canary release', mc('The canary group has 3× more errors. What now?', ['Stop and go back', 'Continue to 100%', 'Hide the numbers'], 'The canary has done its job.')),
     ]),
+    M8.breakit,
   ]),
   unit('Keep it healthy', 'Models age like milk.', [
     L('The world moves on', 'Drift', [
@@ -132,6 +137,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Feature store', tf('Small teams with one model may not need a feature store.', true, 'A tool should solve a problem you really have.')),
     ]),
     M2.llmops,
+    M8.promises,
   ]),
   unit('Big iron', 'Train across many machines.', [
     L('Inside a GPU', 'Why graphics cards rule AI', [
@@ -145,6 +151,8 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('GPU utilisation', mc('Your GPU is at 25% and the CPU at 100%. What do you do?', ['Speed up data loading', 'Buy a second GPU', 'Add layers'], 'The kitchen is waiting for ingredients.')),
       on('GPU', tf('TPUs are chips built specially for neural networks.', true, 'By Google. Other companies build their own too.')),
     ]),
+    M8.chips,
+    M8.feed,
     L('Share the work', 'Data and model parallelism', [
       learn('Data parallelism', 'Each GPU has a full copy of the model and works on different data.', '8 pupils, 8 stacks of exercises. Then they **compare notes** (average the slopes), and go on with the same knowledge.', flow('batch ÷ 8', '8 GPUs', 'average slopes', 'same update')),
       gen('effbatch'),
@@ -171,6 +179,7 @@ export default world({ id: 'ship', name: 'Ship It Station', tag: 'Take models ou
       on('Fault tolerance', num('You save a checkpoint every 60 minutes. A crash happens at a random moment. How many minutes of work do you lose on average?', 30, 'Half the interval on average.')),
       on('Gradient accumulation', bug('The training is wrong. Which line should not run on every batch?', 'for x, y in dl:\n  f(model(x), y).backward()\n  opt.zero_grad()\n  if ready: opt.step()', 3, '`zero_grad()` wipes the slopes before they add up. Move it after `step()`.')),
     ]),
+    M8.splitmore,
     M2.compilers,
     M4.tunesmall,
     L('Design a whole system', 'Put it all together', [

@@ -1,0 +1,40 @@
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Path, Rect } from 'react-native-svg';
+import { At, Back, Burst, Drag, Emo, Go, Hand, Move, P, Pop, Say, Shake, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { Ask, Lab, S, Stage } from '../w06/bits';
+
+/* A kitchen helper that does exactly what it is told. Butter on the table, a bite of nothing, a knife against a closed lid. */
+const DK = '#5A2E12', OR = '#E8702A', CR = '#FFF7E6', GR = '#2C9A60';
+export const Toast = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L}><Back W={W} H={H}><Rect x={0} y={H * .62} width={W} height={H * .38} fill="#E9B872" /><Path d={`M0 ${H * .62}h${W}`} stroke="#C98F45" strokeWidth={8} />{[0, 1, 2, 3, 4].map(i => <Rect key={i} x={i * W / 5 + 6} y={H * .16} width={W / 5 - 12} height={H * .1} rx={8} fill="#fff" opacity={.35} />)}</Back></Stage>;
+const ST = [{ e: '🍞', s: 'take bread' }, { e: '🔥', s: 'toast it' }, { e: '🧈', s: 'add butter' }, { e: '😋', s: 'eat it' }], MIX = [2, 0, 3, 1];
+const OOPS = (have: number, got: number) => (got === 3 ? 'It bites into… nothing. Crunch!' : have === 0 ? (got === 1 ? 'It toasts the air. Very warm air.' : 'It butters the table. Beautifully!') : 'Butter on cold bread. Next step: FIRE!');
+function Recipe({ g, W, H, on, p }: S) {
+  const [q, setQ] = useState<number[]>([]), [at, setAt] = useState(-1), [k, setK] = useState(0), after = useAfter(), idle = useIdle(q.join() + at + k, 4500), sm = H < 600, u = (W - 32) / 4, y = H * (sm ? .46 : .42), end = at > 3, run = at >= 0 && !end, nx = q.length;
+  const step = (i: number) => { setAt(i); if (i > 3) { sfx('gem'); g.ok('algorithm', 'order', 'Perfect toast, step by step!'); return; } if (q[i] !== i) { sfx('hit'); setK(v => v + 1); g.no('algorithm', 'order', OOPS(i, q[i])); after(1500, () => { setQ(q.slice(0, i)); setAt(-1); }); return; } sfx('tick'); p((i + 1) / 4.2); after(620, () => step(i + 1)); };
+  const add = (i: number) => { if (run || end || q.includes(i) || q.length > 3) return; setQ([...q, i]); buzz('light'); };
+  return <><Say c={DK} hi={OR} s={end ? 'An **algorithm** is a list of exact steps. The order matters just as much as the steps!' : 'This helper does **exactly** what you say. Tap the cards in the right order, then start it!'} />
+    <Shake k={k} style={{ position: 'absolute', left: 16, right: 16, top: y - 46, flexDirection: 'row' }}>{[0, 1, 2, 3].map(i => <Pressable key={i} testID={'slot-' + i} accessibilityRole="button" accessibilityLabel={q[i] !== undefined ? `step ${i + 1}: ${ST[q[i]].s}, tap to remove` : `empty step ${i + 1}`} disabled={run || end || i !== q.length - 1} onPress={() => { sfx('tap'); setQ(q.slice(0, -1)); }} style={{ width: u, height: 92, padding: 4 }}><View style={{ flex: 1, borderRadius: 18, borderWidth: 4, borderStyle: q[i] === undefined ? 'dashed' : 'solid', borderColor: at === i ? OR : end ? GR : '#C98F45', backgroundColor: q[i] === undefined ? 'transparent' : CR, alignItems: 'center', justifyContent: 'center' }}>{q[i] === undefined ? <T w="h" s={24} c="#C98F45">{i + 1}</T> : <Pop><View style={{ alignItems: 'center' }}><Emo e={ST[q[i]].e} s={sm ? 30 : 36} /><T w="h" s={W < 350 ? 11 : 12.5} c={DK} n={1}>{ST[q[i]].s}</T></View></Pop>}</View></Pressable>)}</Shake>
+    <At x={W / 2} y={H * (sm ? .665 : .6)} w={130} h={100}><Move kind={run ? 'bob' : 'sway'} ms={run ? 240 : 1400} amt={run ? 6 : 4}><Emo e="🤖" s={sm ? 62 : 80} /></Move></At>
+    {!end && !run && q.length < 4 && <View style={{ position: 'absolute', left: 16, right: 16, bottom: 22, flexDirection: 'row', gap: 8 }}>{MIX.map(i => <Pressable key={i} testID={'card-' + i} accessibilityRole="button" accessibilityLabel={ST[i].s} disabled={q.includes(i)} onPress={() => { sfx('tap'); add(i); }} style={{ flex: 1, height: sm ? 82 : 96, borderRadius: 18, backgroundColor: CR, borderBottomWidth: 6, borderColor: '#D9B98A', opacity: q.includes(i) ? .3 : 1, alignItems: 'center', justifyContent: 'center' }}><Emo e={ST[i].e} s={sm ? 32 : 38} /><T w="h" s={W < 350 ? 11 : 12.5} c={DK} a="center">{ST[i].s}</T></Pressable>)}</View>}
+    {idle && !run && !end && nx < 4 && k > 0 && <Hand x={16 + (MIX.indexOf(nx) + .5) * (W - 32) / 4} y={H - 60} />}
+    {q.length === 4 && !run && !end && <Go id="start" s="Start!" c={OR} icon="play" on={() => step(0)} />}<Burst x={W / 2} y={y} k={end ? 1 : 0} r={150} />{end && <Go s="Now with honey" on={on} />}</>;
+}
+const HO = ['Take the honey pot', 'Dip the knife in', 'Spread the honey'];
+/** One step is missing. The knife goes clonk. */
+function Honey({ g, W, H, on, p }: S) {
+  const [st, setSt] = useState(0), [k, setK] = useState(0), sm = H < 600, idle = useIdle(st + '|' + k, 4500), y0 = H * (sm ? .39 : .35), rh = H * .098, ys = [y0 - rh * .5, y0 + rh * .5, y0 + rh * 1.5], cy = H * (sm ? .87 : .84), hx = W * .8;
+  const drop = (x: number, y: number) => { if (y > y0 + rh * 2.6) return false; const i = ys.reduce((b, v, j) => (Math.abs(v - y) < Math.abs(ys[b] - y) ? j : b), 0); if (i !== 1) { setK(k + 1); g.no('bug', 'gap', i ? 'Too late! The knife already hit the lid. Clonk!' : 'Open what? It hasn’t picked up the pot yet!'); return false; } setSt(1); sfx('match'); buzz('ok'); g.ok('bug', 'gap', 'Bug found, bug fixed!'); p(1); return true; };
+  const rows = st ? [HO[0], 'Open the lid', HO[1], HO[2]] : HO;
+  return <><Say c={DK} hi={OR} s={st ? 'A mistake in the steps is called a **bug**. The helper isn’t stupid. It just does what’s written there.' : '**Clonk, clonk!** The knife hits the lid. One step is **missing**! Drag it to the right place.'} />
+    <Shake k={k} amt={6} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }}>{rows.map((s, i) => { const y = y0 + (i - (st ? .5 : 0)) * rh; return <At key={s} x={W * .38} y={y} w={W * .68} h={rh - 8}><View style={{ alignSelf: 'stretch', height: rh - 12, borderRadius: 14, backgroundColor: st && i === 1 ? '#CDEFD9' : CR, borderWidth: 3, borderColor: st && i === 1 ? GR : '#E3C391', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, gap: 8 }}><T w="h" s={17} c={OR}>{i + 1}</T><T w="h" s={sm ? 14 : 16.5} c={DK} n={1}>{s}</T></View></At>; })}{!st && <><At x={W * .38} y={ys[1]} w={W * .6} h={6}><View style={{ alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: 'rgba(232,112,42,.35)' }} /></At></>}</Shake>
+    <At x={hx} y={y0 + rh} w={110} h={130} z={3}><View style={{ alignItems: 'center' }}><Move kind="bob" ms={st ? 900 : 260} amt={st ? 4 : 9}><Emo e={st ? '😋' : '🔪'} s={sm ? 36 : 46} /></Move><Emo e="🍯" s={sm ? 52 : 66} /></View></At>
+    {!st && <Drag id="lid" label="Open the lid" x={W / 2} y={cy} w={210} h={62} onDrop={drop}><Lab s="Open the lid" size={19} bg="#FFD66B" c={DK} /></Drag>}{idle && !st && <Hand x={W / 2} y={cy} dx={-W * .12} dy={ys[1] - cy} />}<Burst x={hx} y={y0 + rh} k={st} />{st > 0 && <Go s="One more mess" on={on} />}</>;
+}
+function Milk({ g, W, H, p }: S) {
+  const [st, setSt] = useState(0), sm = H < 600, y = H * (sm ? .5 : .46);
+  return <><Say c={DK} hi={OR} s={st ? 'You just did what programmers do all day: write **exact steps**, find the **bug**, fix it. Smile, run again!' : 'You said: “Fetch the milk. Pour it. Bring it to me.” It poured the milk **on the floor**! Which step was missing?'} />
+    <At x={W / 2} y={y} w={W} h={170}><View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}><Move kind="sway" amt={5}><Emo e="🤖" s={sm ? 76 : 96} /></Move><Emo e="🥛" s={st ? (sm ? 60 : 78) : 1} /></View></At>{!st && <At x={W * .62} y={y + (sm ? 52 : 66)} w={150} h={34}><Pop><View style={{ width: 140, height: 26, borderRadius: 20, backgroundColor: '#fff' }} /></Pop></At>}
+    {!st && <Ask g={g} W={W} H={H} c="algorithm" k="milk" size={17} o={['Take a glass', 'Say please', 'Drink it']} y="Take a glass" ok="Of course! Nobody told it." no="That wouldn’t have saved your floor!" on={() => { setSt(1); p(1); g.prog(1); sfx('gem'); }} />}<Burst x={W / 2} y={y} k={st} r={150} />{st > 0 && <Go s="Finish" on={() => g.end()} />}</>;
+}
+const L = [Recipe, Honey, Milk];

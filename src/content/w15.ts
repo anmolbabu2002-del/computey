@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M8 from './more8';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -66,6 +67,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Model-based and model-free', sort('Which one is it?', { 'Model-based': ['Chess program thinking ahead', 'Route planner'], 'Model-free': ['Learning to ride a bike', 'Puppy and treats'] }, 'Do you know the rules in advance?')),
       on('Value iteration', tf('Value iteration needs to know the rules of the world.', true, 'It must know what each action leads to. If you don’t know, you have to learn by trying. That’s next!')),
     ]),
+    M8.lookahead,
   ]),
   unit('Learning by doing', 'No map? No problem.', [
     L('Explore or exploit?', 'The slot machine problem', [
@@ -82,6 +84,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Multi-armed bandit', mc('A website shows different headlines and quickly shifts visitors to the best. What is this?', ['A bandit', 'A k-means', 'A GAN'], 'Like an A/B test that adapts while it runs.')),
     ]),
     M2.curious,
+    M8.evolve,
     L('Learn from every step', 'Monte Carlo and TD', [
       learn('Monte Carlo learning', 'Play to the end, then update values with the real return.', 'Finish the **whole game**, look at the score, then judge every move you made.', flow('play to the end', 'count points', 'update all')),
       num('Three games from the same state gave returns 4, 6 and 8. What’s the Monte Carlo estimate of its value?', 6, 'The average: 18 ÷ 3.'),
@@ -122,6 +125,8 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Deep Q-network', mc('For which actions does DQN not work well?', ['Turning a wheel by any angle', 'Four arrow keys', 'Yes or no'], 'It needs one output for each action. Infinitely many angles? You need another idea.')),
       on('Deep Q-network', match([['Experience replay', 'Varied batches'], ['Target network', 'Stable goals'], ['Double DQN', 'Less optimism'], ['Epsilon-greedy', 'Exploring']], 'Match the trick to its purpose')),
     ]),
+    M8.wobbles,
+    M8.upgrades,
     L('Policy gradients', 'Learn the behaviour directly', [
       learn('Policy gradient', 'Adjusts the policy directly: make good actions more likely.', 'Forget values. **Do more of what worked, less of what didn’t.**', fx('@grad J = @E[@grad log @pi(a|s) @dot G]')),
       order('REINFORCE, the simplest policy gradient', ['Play a full game', 'Compute the return of each move', 'Good return: raise its probability', 'Bad return: lower its probability'], 'Trial, error, adjust.'),
@@ -150,6 +155,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Actor–critic', tf('In actor–critic methods, two things are learned at the same time.', true, 'What to do, and how good things are.')),
     ]),
     M2.fineprint,
+    M8.manyplayers,
     L('AlphaGo and world models', 'Thinking ahead', [
       learn('Monte Carlo tree search', 'Looks ahead by simulating many promising lines of play.', '“If I go there, they go there…” Follow **promising** paths more often, others less. Then make the best move.', graph([['now', .1, .5], ['A', .45, .15], ['B', .45, .5], ['C', .45, .85], ['B1', .85, .35], ['B2', .85, .65]], [[0, 1], [0, 2], [0, 3], [2, 4], [2, 5]], { dir: true, hot: [0, 2, 5] })),
       order('The four phases of the search', ['Select a promising branch', 'Expand it by one move', 'Evaluate the position', 'Pass the result back up'], 'Thousands of times per move.'),
@@ -176,5 +182,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       on('Multi-agent learning', mc('Why is multi-agent learning harder?', ['The world changes as the others learn', 'There are more buttons', 'Robots can’t count'], 'Yesterday’s best move may fail today.')),
       sort('RL, or something simpler?', { 'Good for RL': ['Cooling a data centre', 'Playing Go'], 'Simpler is better': ['Predicting house prices', 'Filtering spam'] }, 'RL is powerful but hungry and fragile. If you have labels, use them!'),
     ]),
+    M8.copyexpert,
+    M8.teamplay,
   ]),
 ]);

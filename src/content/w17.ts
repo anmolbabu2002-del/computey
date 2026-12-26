@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M8 from './more8';
 import * as M3 from './more3';
 import * as M2 from './more2';
 import * as M4 from './more4';
@@ -29,6 +30,7 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Impossibility of fairness', mc('Who should choose the definition of fairness?', ['People affected, experts and law together', 'The GPU', 'Whoever codes fastest'], 'That’s a question of values. Maths can’t answer it for you.')),
       on('Equal opportunity', mc('A cancer screening must not miss ill people in any group. Which fits best?', ['Equal opportunity', 'Demographic parity', 'None'], 'Equal recall: catch the ill equally well everywhere.')),
     ]),
+    M8.morefair,
     L('Making it fairer', 'Before, during and after', [
       sort('Where do you step in?', { 'Before training': ['Collect better data', 'Reweight examples'], 'During training': ['Add a fairness penalty'], 'After training': ['Separate thresholds'] }, 'The earlier, the better.'),
       learn('Reweighting', 'Giving more weight to examples from neglected groups.', 'The quiet voice gets a **microphone**. Each example of a rare group counts more in the loss.', table(['group', 'examples', 'weight'], [['A', 900, 1], ['B', 100, 9]])),
@@ -77,6 +79,8 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Mechanistic interpretability', tf('One neuron in a language model often reacts to several unrelated things.', true, 'It’s called superposition: more ideas than neurons. Sparse autoencoders help to untangle them.')),
       match([['SHAP', 'How much did each feature push?'], ['Counterfactual', 'What would have to change?'], ['Partial dependence', 'What does this knob do on average?'], ['Grad-CAM', 'Where did it look?']], 'Which tool answers it?'),
     ]),
+    M8.mind,
+    M8.rewire,
   ]),
   unit('Keep secrets', 'Privacy and attacks.', [
     L('Private by design', 'Anonymous isn’t anonymous', [
@@ -112,6 +116,7 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Federated learning', sort('Is it a good case for federated learning?', { 'Good fit': ['Keyboard suggestions', 'Hospitals that can’t share records'], 'Poor fit': ['Public weather data'] }, 'If the data is public anyway, just collect it.')),
       on('Federated learning', tf('Federated learning alone guarantees perfect privacy.', false, 'Weight changes can reveal something. Combine it with secure aggregation and noise.')),
     ]),
+    M8.unseen,
     L('Fooled by a sticker', 'Adversarial attacks', [
       learn('Adversarial example', 'An input changed slightly on purpose to fool the model.', 'A panda. Add a whiff of noise you can’t even see. Now the network is **99% sure it’s a gibbon**.', emo('🐼', '➕', '🌫️', '=', '🐒')),
       learn('FGSM', 'Moves each pixel one small step in the direction that raises the loss.', 'In training we go **down** the slope of the loss by changing weights. An attacker goes **up** by changing the picture!', fx('x@sp\' = x + @epsilon @dot sign(@grad_{x} L)')),
@@ -124,7 +129,10 @@ export default world({ id: 'trust', name: 'Trust Tower', tag: 'Fair, explainable
       on('Backdoor', mc('Why is a backdoor hard to find?', ['The model behaves normally in tests', 'It’s very large', 'It’s painted black'], 'Only the secret trigger wakes it up.')),
       on('Data poisoning', sort('When does the attack happen?', { 'Before training': ['Poisoned photos', 'Planting a backdoor'], 'After training': ['Noise on a picture', 'Sticker on a sign'] }, 'Protect both ends: your data, and your inputs.')),
     ]),
+    M8.shields,
     M2.takeback,
+    M8.guard,
+    M8.attacker,
   ]),
   unit('Safe and sound', 'Know your limits.', [
     L('I’m not sure', 'Uncertainty and conformal prediction', [

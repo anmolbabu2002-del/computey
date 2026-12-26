@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, pix, scene } from './dsl';
+import * as M7 from './more7';
 import * as M3 from './more3';
 import * as M2 from './more2';
 import * as M4 from './more4';
@@ -106,6 +107,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Compound scaling', tf('Making only the network deeper is always the best use of extra compute.', false, 'Balance depth, width and resolution.')),
       on('ImageNet', mc('Why was a big labelled dataset so important?', ['Deep networks need lots of examples', 'It was free', 'It had good colours'], 'Ideas from the 80s, plus data and GPUs. That was the recipe.')),
     ]),
+    M7.blocks,
     L('Transfer learning', 'Stand on the shoulders of giants', [
       say('500 photos is enough', 'You want to recognise 5 kinds of mushroom but only have 500 photos. From scratch: hopeless. With this trick: **an hour’s work**.', emo('🍄', '📸', '→', '🎉')),
       learn('Transfer learning', 'Reusing a network trained on one task for another.', 'It already knows edges, textures and shapes from a million photos. You only teach it **the last bit**.', flow('Pretrained eyes', 'New head', 'Mushrooms!')),
@@ -118,6 +120,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Transfer learning', tf('Early layers of a photo network are useful even for X-rays.', true, 'Edges are edges.')),
       on('Freezing layers', num('A network has 11 million weights. You freeze all and add a head with 2,565. How many weights are trained?', 2565, 'Only the new head.')),
     ]),
+    M7.trickier,
   ]),
   unit('Find it, outline it', 'Beyond “what is it?”.', [
     L('Object detection', 'What and where', [
@@ -158,6 +161,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       learn('Promptable segmentation', 'Click on something and the model outlines it, whatever it is.', '**Segment Anything** learned from a billion masks. Click, and it cuts out things it has no name for.', emo('👆', '✂️', '🖼️')),
       on('Promptable segmentation', mc('What’s new about Segment Anything?', ['It outlines things it can’t name', 'It only works for photos of cats', 'It needs no computer'], 'A foundation model for cutting things out.')),
     ]),
+    M7.everysize,
     M2.pixelmagic,
   ]),
   unit('Modern vision', 'Transformers, language and trust.', [
@@ -201,6 +205,11 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('Zero-shot classification', tf('With zero-shot, you need labelled examples of each new class.', false, 'Only its name or a description.')),
       on('CLIP', mc('Someone sticks a paper saying “iPod” on an apple. CLIP says “iPod”. Why?', ['It reads text in images too', 'It hates apples', 'The apple is a computer'], 'A real, funny weakness. It’s called a typographic attack.')),
     ]),
+    M7.meaning,
+    M7.talking,
+    M7.faces,
+  ]),
+  unit('Out in the world', 'Doubt it, turn it, drive with it.', [
     L('What did it look at?', 'Seeing inside a network', [
       learn('Saliency map', 'Shows which pixels influenced the decision most.', 'Ask the network: “**Which pixels** made you say cat?” Slopes with respect to the input give the answer.', heat([[0, .1, .1, 0], [.1, .8, .9, .1], [.1, .9, .7, .1], [0, .1, .1, 0]])),
       mc('What does a saliency map measure?', ['How much each pixel changes the score', 'How bright each pixel is', 'How old the photo is'], 'It’s a slope: nudge the pixel, watch the score.'),
@@ -231,7 +240,9 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       on('OCR', mc('You want an app that reads receipts. Which steps?', ['Find text regions, then read them', 'Classify the whole photo', 'Cluster the pixels'], 'Detection first, then recognition.')),
     ]),
     M4.points,
+    M7.wild,
     M2.oldvision,
+    M7.oldeyes,
   ]),
 ]);
 function vennLike() { return fx('IoU = @frac{overlap}{union}'); }

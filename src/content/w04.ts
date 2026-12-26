@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, net, stack, emo, scene } from './dsl';
+import * as M5 from './more5';
 import * as M1 from './more1';
 import * as M4 from './more4';
 
@@ -67,6 +68,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       tf('[1, 0] and [0, 1] are orthonormal.', true, 'Their dot product is 0 and both have length 1.'),
       mc('The best line prediction is the projection of the data onto what the model can reach. What’s left over?', ['An error at right angles to the model', 'Nothing at all', 'An error parallel to the model'], 'If any error still pointed along the model’s directions, you could reduce it further.'),
     ]),
+    M5.straighten,
   ]),
   unit('Grids', 'Whole tables of numbers that do things.', [
     L('Matrices', 'Rows, columns and flipping', [
@@ -159,6 +161,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       mc('Your table has “price in dollars” and “price in cents”. What’s wrong?', ['The columns are dependent', 'The rank is too high', 'The table is symmetric'], 'Redundant columns confuse linear models. Drop one.'),
     ]),
     M1.nullspace,
+    M5.everypair,
     L('Least squares', 'The best answer when none is perfect', [
       say('100 dots, one line', 'A line can’t pass through every dot. The system has **no exact solution**.\n\nSo we ask for the next best thing: miss by as little as possible.', plot({ pts: [[1, 1.6], [2, 1.9], [3, 3.4], [4, 3.6], [5, 5.2]], f: [x => .88 * x + .5], x: [0, 6], y: [0, 6], res: true })),
       learn('Least squares', 'The solution with the smallest total squared error.', 'Square each miss, add them up, make that as small as possible. Over 200 years old and still everywhere.', fx('@min_{w} @normXw − y@norm^{2}')),

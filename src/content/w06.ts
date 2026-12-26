@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, tree, vennV, graph, scene } from './dsl';
+import * as M5 from './more5';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -76,6 +77,18 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       gen('zscore'),
       mc('A value has a z-score of 4. What should you think?', ['That’s very unusual', 'That’s average', 'That’s impossible'], 'Values beyond 3 are rare. This one deserves a second look.'),
     ]),
+    L('Middle ground', 'Mean, median and friends', [
+      learn('Median', 'The middle value when you sort the data.', 'Line everyone up by height and pick the person **in the middle**. One giant changes nothing.', fx('3, 5, @o{7}, 8, 100')),
+      gen('median'),
+      gen('mean'),
+      learn('Robust statistic', 'A summary that a few wild values can’t ruin.', 'Salaries: 30, 32, 35, 38, **900**. Mean: 207. Median: 35. Which one tells the truth?', bars([['mean', 207], ['median', 35]])),
+      mc('Your data has a few typing errors like 9999. Which is safer?', ['Median', 'Mean', 'Maximum'], 'The median shrugs off outliers.'),
+      learn('Percentile', 'The value that a given percent of the data lies below.', 'Your baby is in the 90th percentile for height: taller than **90%** of babies.', bars([['p50', 120], ['p95', 480], ['p99', 2100]], { unit: ' ms' })),
+      mc('Your app’s 99th percentile response time is 2.1 s. What does that mean?', ['1 in 100 requests is slower than 2.1 s', '99 requests take 2.1 s', 'The average is 2.1 s'], 'Engineers watch p99, because averages hide angry users.'),
+      gen('median'),
+      learn('Interquartile range', 'The spread of the middle half of the data.', 'From the 25th to the 75th percentile. A **box plot** draws this as its box.', fx('IQR = p_{75} − p_{25}')),
+      num('p25 = 20 and p75 = 50. What is the IQR?', 30, '50 − 20 = 30.'),
+    ]),
     L('The bell curve', 'The most famous shape in science', [
       learn('Normal distribution', 'The bell curve: most values near the middle, few far away.', 'Heights, errors, test scores: so many things pile up in the middle and thin out at the edges.', plot({ f: [N(0, 1)], x: [-4, 4], y: [0, .45] })),
       lab('normal', 'Shape the curve: centre **2**, width **1**.', { mu: 2, sd: 1, m0: 0, s0: 2, goalText: 'Match the dashed curve' }, 'μ slides it, σ stretches it. Two numbers describe the whole bell.'),
@@ -87,6 +100,10 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       learn('Density', 'Height of a continuous curve. Only area gives probability.', 'What’s the chance someone is **exactly** 170.0000… cm? Zero! Ask about a range instead: area under the curve.', plot({ f: [N(0, 1)], x: [-4, 4], y: [0, .45], fillTo: [-1, 1] })),
       tf('A density curve can be higher than 1.', true, 'Only the *area* must be 1. A thin spike can be very tall.'),
     ]),
+    M5.upto,
+    M5.lopsided,
+  ]),
+  unit('A zoo of shapes', 'Which shape fits which question?', [
     L('A zoo of distributions', 'Pick the right shape for the job', [
       learn('Bernoulli distribution', 'One yes/no event with chance p.', 'One coin flip. One click or no click. **Every yes/no classifier outputs a Bernoulli.**', bars([['no', .3], ['yes', .7]], { max: 1 })),
       mc('Which one is a Bernoulli?', ['Will this email be opened?', 'How many emails arrive today?', 'How tall is this person?'], 'One event, two outcomes: yes or no.'),
@@ -103,6 +120,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('For incomes, which “average” describes a typical person better?', ['The median', 'The mean', 'The maximum'], 'One billionaire drags the mean up. The median doesn’t care.'),
     ]),
     M1.shapes,
+    M5.waiting,
     M3.tails,
   ]),
   unit('Things in pairs', 'What rises and falls together, and what comes out of it.', [
@@ -119,20 +137,9 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       tf('Correlation 0 means two things are completely unrelated.', false, 'r only sees straight lines. A perfect U-shape can have r = 0.', plot({ f: [x => x * x], x: [-3, 3], y: [0, 9] })),
     ]),
     M3.correlations,
+    M5.addup,
   ]),
   unit('Learning from samples', 'Know a lot from a little.', [
-    L('Middle ground', 'Mean, median and friends', [
-      learn('Median', 'The middle value when you sort the data.', 'Line everyone up by height and pick the person **in the middle**. One giant changes nothing.', fx('3, 5, @o{7}, 8, 100')),
-      gen('median'),
-      gen('mean'),
-      learn('Robust statistic', 'A summary that a few wild values can’t ruin.', 'Salaries: 30, 32, 35, 38, **900**. Mean: 207. Median: 35. Which one tells the truth?', bars([['mean', 207], ['median', 35]])),
-      mc('Your data has a few typing errors like 9999. Which is safer?', ['Median', 'Mean', 'Maximum'], 'The median shrugs off outliers.'),
-      learn('Percentile', 'The value that a given percent of the data lies below.', 'Your baby is in the 90th percentile for height: taller than **90%** of babies.', bars([['p50', 120], ['p95', 480], ['p99', 2100]], { unit: ' ms' })),
-      mc('Your app’s 99th percentile response time is 2.1 s. What does that mean?', ['1 in 100 requests is slower than 2.1 s', '99 requests take 2.1 s', 'The average is 2.1 s'], 'Engineers watch p99, because averages hide angry users.'),
-      gen('median'),
-      learn('Interquartile range', 'The spread of the middle half of the data.', 'From the 25th to the 75th percentile. A **box plot** draws this as its box.', fx('IQR = p_{75} − p_{25}')),
-      num('p25 = 20 and p75 = 50. What is the IQR?', 30, '50 − 20 = 30.'),
-    ]),
     L('Samples and populations', 'One spoonful of soup', [
       learn('Population and sample', 'Everyone you care about, and the few you actually measured.', 'You don’t eat the whole pot to check the salt. **One stirred spoonful** is enough.', emo('🍲', '→', '🥄')),
       sort('Population or sample?', { 'Population': ['All voters', 'Every email ever sent'], 'Sample': ['1,000 people we called', 'Emails in our dataset'] }, 'Your training set is always just a sample.'),
@@ -178,6 +185,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       tf('A tiny p-value means the effect is large.', false, 'With enough data, even a useless 0.01% change is “significant”. Always look at the size too.'),
     ]),
     M1.whichtest,
+    M5.nobell,
     L('A/B testing', 'How apps decide everything', [
       learn('A/B test', 'Show version A to some, B to others, at random. Compare.', 'Green or blue button? Don’t argue. **Split users at random** and let them decide.', flow('Users', 'Random split', 'A or B', 'Compare')),
       mc('Why must the split be random?', ['So the two groups are alike', 'So it costs less money', 'So nobody finds out'], 'Then only the button can explain the difference. This is how you prove **cause**.'),
@@ -188,6 +196,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('A video app maximises minutes watched. Which guardrail makes sense?', ['User complaints', 'The number of servers', 'Button colour'], 'People can be glued to a screen and unhappy.'),
       order('Run a trustworthy A/B test', ['Pick one main metric', 'Work out how many users', 'Split at random', 'Wait until the end', 'Check guardrails and decide'], 'Boring and careful wins.'),
     ]),
+    M5.twowrongs,
     M3.abpro,
   ]),
   unit('Guessing and surprise', 'Where statistics becomes machine learning.', [
@@ -202,7 +211,9 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       mc('Which gives the more sensible answer after seeing only 2 flips?', ['MAP, because it uses a prior', 'Maximum likelihood', 'Both are equally good'], 'With little data, prior knowledge helps. With lots of data, the two agree.'),
       tf('A prior that says “weights are probably small” leads to regularisation.', true, 'A bell-shaped prior on the weights gives exactly the L2 penalty. Everything connects!'),
     ]),
+    M5.believe,
     M3.fisher,
+    M5.guessers,
   ]),
   unit('Measure surprise', 'Bits, codes and clever dice.', [
     L('Entropy', 'Measure surprise', [

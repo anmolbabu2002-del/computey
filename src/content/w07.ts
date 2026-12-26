@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time } from './dsl';
+import * as M5 from './more5';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -26,6 +27,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       num('Out of 990 healthy and 10 ill patients, a lazy model always says “healthy”. What is its accuracy in percent?', 99, '990 ÷ 1000 = 99%. Impressive and useless!', { unit: '%' }),
       mc('Two features have a correlation of 0.99. What does it suggest?', ['They carry nearly the same information', 'One causes the other', 'Both are useless'], 'You may only need one of them.'),
     ]),
+    M5.rightpicture,
     L('Missing values', 'Deal with the holes', [
       learn('Missing value', 'A cell with nothing in it, shown as NaN in pandas.', 'Real tables have **holes**. A sensor broke. Someone skipped a question. Most models crash on them.', table(['name', 'age', 'income'], [['Ana', 31, 'NaN'], ['Bo', 'NaN', 42]], 2)),
       mc('What does NaN in a table mean?', ['There’s no value here', 'The value is zero', 'The value is negative'], '“Not a Number”. Zero is a real value. NaN is a hole.'),
@@ -38,6 +40,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       sort('Drop or fill?', { 'Drop the column': ['95% missing', 'Useless notes field'], 'Fill the holes': ['4% missing', 'Important and mostly there'] }, 'Dropping rows is fine when only a few are affected.'),
       tf('Compute the fill-in value from the training data only.', true, 'Using the test set would leak information. More on that soon!'),
     ]),
+    M5.fillgaps,
     L('Outliers', 'Weird, wrong or wonderful?', [
       learn('Outlier', 'A value far away from the rest.', 'An outlier is either a **mistake** or the most **interesting** thing in your data. Never delete one without asking which.', emo('🐑', '🐑', '🦄', '🐑')),
       lab('outlier', 'Tap the **two** outliers.', { pts: [[1, 2], [1.6, 2.4], [2.2, 3], [3, 3.6], [3.7, 4.1], [4.5, 5], [1.4, 5.4], [4.6, .8]], bad: [6, 7], x: [0, 6], y: [0, 6.5], xl: 'house size', yl: 'price' }, 'A tiny house for a fortune and a huge one for pennies. Worth a phone call!'),
@@ -59,6 +62,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       lab('tapcell', 'One height was typed in **metres**, not cm. Find it.', { head: ['name', 'height', 'weight'], rows: [['Ana', 165, 58], ['Bo', 178, 80], ['Cy', 1.72, 71], ['Di', 181, 77]], bad: [[2, 1]] }, '1.72 is metres. Everyone else is in centimetres.'),
       match([['“ yes”', 'Extra space'], ['31/02/2024', 'Impossible date'], ['“12 kg”', 'Number stored as text'], ['Row 7 = row 8', 'Duplicate']], 'Name that mess'),
     ]),
+    M5.missingplanes,
     M1.highways,
   ]),
   unit('Shape the features', 'Give models something they can chew.', [
@@ -73,6 +77,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       sort('Does this model need scaling?', { 'Needs scaling': ['k-nearest neighbours', 'Neural network', 'SVM'], 'Doesn’t care': ['Decision tree', 'Random forest'] }, 'Trees only ask “above or below?”. The ruler doesn’t matter.'),
       bug('This leaks test information. Which line?', 'sc = StandardScaler()\nsc.fit(X_all)\na = sc.transform(X_train)\nb = sc.transform(X_test)', 2, 'Fit the scaler on `X_train` only. The test set must stay unseen.'),
     ]),
+    M5.crooked,
     L('Encoding categories', 'Turn names into numbers', [
       say('Models only eat numbers', 'What number is “Paris”? If you say Paris = 1, Rome = 2, Oslo = 3, you’ve claimed **Oslo is three times Paris**.', emo('🗼', '🏛️', '⛷️')),
       learn('One-hot encoding', 'One yes/no column for each category.', 'Give every city its own switch. **Exactly one is on.** No fake order.', table(['city', 'Paris', 'Rome', 'Oslo'], [['Paris', 1, 0, 0], ['Oslo', 0, 0, 1]])),
@@ -108,20 +113,20 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       num('Accuracy is 88% with a feature and 83% without it. How many points is that feature worth?', 5, '88 − 83 = 5 points.'),
       tf('Adding random noise as an extra feature can hurt your model.', true, 'With enough noise columns, some will match the training answers by luck.'),
     ]),
+    M5.letpick,
   ]),
   unit('Play fair', 'Splits, leaks and honest scores.', [
     L('Train, validation, test', 'The three-way split', [
-      say('Why not test on training data?', 'If your teacher gives you the **exact** exam questions in advance, a perfect score proves nothing.', emo('📖', '=', '📝', '🤥')),
-      learn('Training set', 'The examples the model learns from.', 'The textbook. The biggest part, often 60–80%.', bars([['train', 70], ['validation', 15], ['test', 15]], { unit: '%' })),
-      mc('Which part should be the largest?', ['Training set', 'Validation set', 'Test set'], 'The model needs as many examples as possible to learn from.'),
+      say('Three piles', 'You know the book (training set) and the exam (test set). Real projects need a **third pile** in between. The book is still the biggest.', bars([['train', 70], ['validation', 15], ['test', 15]], { unit: '%' })),
+      on('Training set', mc('Which part should be the largest?', ['Training set', 'Validation set', 'Test set'], 'The model needs as many examples as possible to learn from.')),
       learn('Validation set', 'Examples used to compare models and tune settings.', 'The practice exam. You check it **often**, to choose between models.'),
       mc('You can’t decide between two models. Which set do you ask?', ['Validation set', 'Test set', 'Training set'], 'The practice exam is made for choices like this.'),
-      learn('Test set', 'Examples touched once, at the very end, for an honest score.', 'The real exam. **Locked in a safe** until everything is decided.'),
-      match([['Training set', 'Textbook'], ['Validation set', 'Practice exam'], ['Test set', 'Final exam']], 'Match each set to its school version'),
+      say('And the test set?', 'It stays **locked in a safe** until every decision is made. You open it once.', emo('🔒', '📝')),
+      on('Test set', match([['Training set', 'Textbook'], ['Validation set', 'Practice exam'], ['Test set', 'Final exam']], 'Match each set to its school version')),
       lab('split', 'You have 1,000 rows. Make a classic **70 / 15 / 15** split.', { n: 1000, ok: (a: number, v: number, t: number) => a === 70 && v === 15 && t === 15, goalText: 'Train 70, validation 15, test 15' }, 'A solid default for small and medium datasets.'),
       mc('You tried 40 settings and kept the best on the validation set. Is that validation score honest?', ['No, it’s a bit too optimistic', 'Yes, perfectly', 'It’s too pessimistic'], 'You picked the luckiest of 40. That’s why the test set exists.'),
-      num('You have 10 million rows. If 1% is enough for testing, how many thousand rows is that?', 100, '1% of 10,000,000 = 100,000. With big data, small percentages are plenty.', { unit: 'k' }),
-      tf('It’s fine to look at the test set again and again while improving.', false, 'Each look leaks a little. Soon you’re studying for that exact exam.'),
+      on('Test set', num('You have 10 million rows. If 1% is enough for testing, how many thousand rows is that?', 100, '1% of 10,000,000 = 100,000. With big data, small percentages are plenty.', { unit: 'k' })),
+      on('Test set', tf('It’s fine to look at the test set again and again while improving.', false, 'Each look leaks a little. Soon you’re studying for that exact exam.')),
     ]),
     L('Data leakage', 'When the future sneaks in', [
       learn('Data leakage', 'Training with information you won’t have when predicting.', 'The most expensive mistake in ML. Your model scores 99%. You launch. **It’s useless.**', emo('🕳️', '💧', '😱')),

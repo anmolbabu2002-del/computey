@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, on, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, tree, time, emo, big, mats, stack } from './dsl';
+import * as M5 from './more5';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -117,6 +118,7 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
       learn('Try and except', 'Try something risky, and catch the error if it fails.', 'Real data is messy. **Catch** the problem instead of crashing.', py('try:\n    n = int("cat")\nexcept ValueError:\n    n = 0\nprint(n)', '0')),
       tf('An empty `except:` that hides every error is good practice.', false, 'It hides real bugs. Catch only the error you expect.'),
     ]),
+    M5.nicer,
   ]),
   unit('NumPy power', 'Crunch a million numbers in one line.', [
     L('Arrays', 'Meet the data container of ML', [
@@ -192,6 +194,8 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
       multi('What makes a chart honest?', ['Labelled axes', 'A clear title', 'Bars that start at zero'], ['A 3D effect', 'A hidden scale'], 'Help the reader, don’t trick them.'),
     ]),
     M1.files,
+    M5.askdb,
+    M5.jointables,
   ]),
   unit('Your workbench', 'Notebook, terminal, Git: the tools of every ML job.', [
     L('The notebook', 'Code, results and notes on one page', [
@@ -256,8 +260,10 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
       on('Virtual environment', tf('The .venv folder should be saved in git.', false, 'It’s huge and only fits your computer. Save requirements.txt instead.')),
       on('Requirements file', mc('How do you install everything from a list?', ['`pip install -r requirements.txt`', '`pip freeze requirements.txt`', '`python requirements.txt`'], '`-r` means read from a file. `pip freeze` writes such a list.')),
     ]),
+    M5.faraway,
   ]),
   unit('Think fast', 'Speed, memory and clever algorithms.', [
+    M5.floats,
     L('How fast is it?', 'Big-O without the fear', [
       learn('Big-O notation', 'How running time grows as the data grows.', 'Don’t count seconds. Ask: if the data gets **10× bigger**, how much slower is it?', table(['Name', '10× data'], [['O(1)', 'same time'], ['O(n)', '10× slower'], ['O(n²)', '100× slower']])),
       plotQ(),
@@ -271,6 +277,8 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
     ]),
     M1.algos,
     M3.structures,
+    M5.route,
+    M5.twocooks,
     L('Clean code, tests, debugging', 'Habits that separate pros from hobbyists', [
       learn('Unit test', 'A tiny program that checks one piece of your code.', 'Tests catch bugs while you sleep. Write what you **expect**, and let the computer check.', py('def test_norm():\n    x = scale([1, 3])\n    assert sum(x) == 0')),
       mc('What does `assert` do?', ['Stops the program if it’s false', 'Prints the value on screen', 'Fixes the value for you'], 'It’s you saying “this **must** be true”.'),

@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, lab, gen, flow, emo, cmp, table, bars, plot, big, fx, vennV, scene } from './dsl';
+import * as M5 from './more5';
 import * as M1 from './more1';
 
 export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school maths you need, made friendly', color: '#1B93E6', icon: 'sigma', boss: 'Count Confusion', seed: 2 }, [
@@ -33,6 +34,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
       num('Turn 0.08 into a percent', 8, 'Multiply by 100: 0.08 = 8%.', { unit: '%' }),
       tf('0.5% is the same as 0.5', false, '0.5% is half of one percent: 0.005. Mixing these up is a classic bug!'),
     ]),
+    M5.share,
     L('Powers and roots', 'Multiply by yourself, again and again', [
       learn('Exponent', 'How many times to multiply a number by itself.', '2³ means **2 × 2 × 2**. The little number says how many copies.', fx('2^{3} = 2 @times 2 @times 2 = 8')),
       gen('power'),

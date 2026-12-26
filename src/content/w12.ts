@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph, scene } from './dsl';
+import * as M7 from './more7';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -28,6 +29,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       on('Tokens per word', tf('Rare languages often need more tokens for the same sentence.', true, 'The tokeniser saw little of them, so it cuts them into crumbs. That makes them slower and more expensive: a fairness problem.')),
       on('Byte-pair encoding', order('Train a BPE tokeniser', ['Split all text into characters', 'Count neighbouring pairs', 'Merge the most common pair', 'Repeat until the vocabulary is full'], 'Simple counting, enormous effect.')),
     ]),
+    M7.chopmore,
     L('Bags of words', 'Count and compare', [
       learn('Bag of words', 'Represent a text by how often each word appears, ignoring order.', 'Tip the sentence into a **bag** and shake. Order is gone, counts remain. Crude, but great for sorting topics!', emo('👜', '🔤', '🔢')),
       lab('gridfill', 'Count the words. Doc A: “good good film”. Doc B: “bad film”.', { head: ['', 'good', 'bad', 'film'], rows: [['A', null, 0, null], ['B', 0, null, 1]], ans: [2, 1, 1] }, 'Each text is now a vector. Everything you learned about vectors works!'),
@@ -197,6 +199,9 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       say('“Attention Is All You Need”', 'That’s the title of the 2017 paper by eight researchers at Google. One of the most cited papers of the century. It’s in the **Lab**, in your reading list!', time(['2017', 'Transformer'], ['2018', 'BERT, GPT'], ['2020', 'GPT-3'], ['2022', 'ChatGPT'])),
       on('Decoder-only model', tf('Decoder-only models are now used for almost everything, understanding included.', true, 'Predicting the next word really well needs understanding. One model for all tasks.')),
     ]),
+    M7.cousins,
+    M7.cheaper,
+    M7.bymeaning,
   ]),
   unit('Speak well', 'Choosing words and grading text.', [
     L('Choosing the next word', 'Greedy, beams and dice', [
@@ -238,8 +243,14 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       on('Extractive question answering', tf('An extractive system can only answer with words from the text.', true, 'It points, it doesn’t write.')),
       on('Sentiment analysis', mc('“I expected a masterpiece. I was wrong.” What’s the sentiment?', ['Negative', 'Positive', 'Neutral'], 'Counting positive words would get this wrong. Context wins.')),
     ]),
+    M7.textjobs,
+    M7.beforechat,
     M2.tags,
+    M7.grammar,
+  ]),
+  unit('Sound and speech', 'Words you can hear.', [
     M2.sound,
+    M7.whospoke,
     M3.signals,
   ]),
 ]);

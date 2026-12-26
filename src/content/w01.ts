@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, lab, flow, emo, cmp, table, bars, plot, big, time, vennV, gen } from './dsl';
+import * as M5 from './more5';
 
 export default world({ id: 'boot', name: 'Boot Up', tag: 'What machine learning really is', color: '#12A862', icon: 'power', boss: 'The Blank Slate', seed: 1 }, [
   unit('Hello, Machine', 'Zero knowledge needed. Start here.', [
@@ -13,6 +14,7 @@ export default world({ id: 'boot', name: 'Boot Up', tag: 'What machine learning 
       fill('Machine learning finds [[patterns]] by looking at many [[examples]].', ['instructions', 'keyboards'], 'Patterns from examples. That is the whole trick.'),
       mc('You want a computer to recognise your handwriting. What do you give it?', ['Lots of samples of your handwriting', 'A list of rules about ink', 'A faster keyboard'], 'Examples are the food of machine learning.'),
     ]),
+    M5.exact,
     L('What a model is', 'Meet the thing that does the learning', [
       learn('Model', 'The thing that learns: it takes an input and gives back a guess.', 'After learning, the computer holds a **model**.\n\nThink of it as a guessing machine. Something goes in, a guess comes out.', flow('Photo', 'Model', '“Cat!”')),
       match([['Photo of a street', '“3 cars, 1 bike”'], ['English sentence', 'French sentence'], ['House details', 'Price guess'], ['Email text', '“Spam”']], 'Match each input to the output a model might give'),
@@ -32,6 +34,7 @@ export default world({ id: 'boot', name: 'Boot Up', tag: 'What machine learning 
       tf('A model makes predictions to check if it can handle things it has never seen.', true, 'The goal is never to memorise the examples. It is to handle new ones.'),
       fill('First we [[train]] the model on examples, then we use it to [[predict]] new cases.', ['delete', 'print'], 'Train first, predict later.'),
     ]),
+    M5.howgood,
     L('Data is everything', 'Learn why examples matter more than cleverness', [
       learn('Dataset', 'A collection of examples used for learning.', 'All the examples together are called a **dataset**.\n\nIt is often just a table. Every row is one example.', table(['Fruit', 'Weight', 'Colour'], [['Apple', 150, 'red'], ['Lemon', 90, 'yellow'], ['Apple', 170, 'green']])),
       num('How many examples (rows) does this dataset have?', 4, 'Every row is one example, so there are 4.', { v: table(['Hours slept', 'Mood'], [[8, 'good'], [4, 'bad'], [7, 'good'], [5, 'bad']]) }),
@@ -92,6 +95,8 @@ export default world({ id: 'boot', name: 'Boot Up', tag: 'What machine learning 
       say('A tiny history', 'It took a while!', time(['1958', 'The **perceptron**, the first learning neuron'], ['1997', 'Deep Blue beats the chess champion with rules and search'], ['2012', 'Deep learning crushes the image contest **ImageNet**'], ['2017', 'The **transformer** is invented'], ['2022', 'Chatbots reach everyone'])),
       order('Order these moments', ['The perceptron learns', 'Deep learning wins ImageNet', 'The transformer is invented', 'ChatGPT is released'], '1958, 2012, 2017, 2022. You are learning this at a great time!'),
     ]),
+    M5.story,
+    M5.exam,
     L('The ML workflow', 'The seven steps every project follows', [
       learn('ML workflow', 'The path from a question to a working model: ask, collect, clean, train, test, launch, watch.', 'Every ML project, from a school project to a rocket company, walks the same road.', flow('Ask', 'Collect', 'Clean', 'Train', 'Test', 'Launch', 'Watch')),
       order('Put the project in order', ['Decide what to predict', 'Collect data', 'Clean the data', 'Train a model', 'Test it on new data', 'Put it into the app'], 'Question first, model later. Beginners often start with the model. Experts start with the question.'),

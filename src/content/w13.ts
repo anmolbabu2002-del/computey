@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M7 from './more7';
 import * as M3 from './more3';
 import * as M2 from './more2';
 
@@ -16,6 +17,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Base model', tf('A base model is a helpful assistant right after pretraining.', false, 'It only continues text. Manners come later.')),
       on('Pretraining', mc('Is pretraining supervised with human labels?', ['No, the text itself gives the answers', 'Yes, people label each word', 'Yes, but only at night'], 'The next word is always already there. Self-supervised!')),
     ]),
+    M7.recipe,
     L('Scaling laws', 'Why bigger got better', [
       learn('Scaling law', 'Loss falls in a predictable way as model, data and compute grow.', 'Make it bigger, feed it more, train it longer: the loss follows a **smooth curve** you can predict in advance. Very rare in this field!', plot({ f: [x => 1.6 + 2.6 * Math.exp(-x / 3)], x: [0, 10], y: [1, 4.5], xl: 'compute (log scale)', yl: 'loss' })),
       mc('Why were scaling laws so valuable to AI labs?', ['They could predict results before paying for them', 'They made GPUs free', 'They removed the need for data'], 'A 100-million-dollar run is a gamble. Now you can test small and extrapolate.'),
@@ -40,7 +42,6 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Mixture of experts', mc('A mixture-of-experts model has 600 billion weights and uses 40 billion per token. What is cheap about it?', ['Computing each token', 'Storing it in memory', 'Downloading it'], 'You still have to **store** all the experts!')),
       match([['Position', 'RoPE'], ['Normalisation', 'RMSNorm'], ['Feed-forward', 'SwiGLU'], ['Lots of knowledge, cheap', 'Mixture of experts']], 'The modern recipe'),
     ]),
-    M3.newhoods,
     L('The memory trick', 'KV cache and long contexts', [
       learn('Context window', 'The maximum number of tokens the model can look at.', 'Its **working memory**. Everything outside doesn’t exist for it. From 2,000 tokens in 2020 to a million and more.', bars([['2020', 2], ['2023', 32], ['2024', 200], ['2025', 1000]], { unit: 'k' })),
       on('Context window', mc('You paste a novel longer than the context window. What happens?', ['Part of it can’t be seen', 'It reads faster', 'It learns the novel for ever'], 'No window, no memory.')),
@@ -54,6 +55,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       learn('State space model', 'Reads long sequences with a compact memory instead of attention.', '**Mamba** and friends: the cost grows in a straight line, not with the square. A clever comeback of the RNN idea!', plot({ f: [x => .09 * x * x, x => .5 * x], x: [0, 10], y: [0, 9.5], xl: 'length', yl: 'cost', names: ['attention', 'state space'] })),
       on('State space model', tf('For state space models, the cost grows linearly with the length.', true, 'Twice as long, twice the work. For full attention it’s four times.')),
     ]),
+    M3.newhoods,
   ]),
   unit('Good manners', 'From text parrot to helpful assistant.', [
     L('Instruction tuning', 'Teach it to answer', [
@@ -93,6 +95,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Refusal balance', mc('Which request should be answered normally?', ['How do I kill a process in Linux?', 'How do I break into my neighbour’s Wi-Fi?'], 'Meaning matters, not scary words.')),
       on('Constitutional AI', tf('A written constitution makes the rules easier to inspect and discuss.', true, 'Much clearer than thousands of hidden clicks.')),
     ]),
+    M7.everystep,
   ]),
   unit('Small, fast, clever', 'Big skills on a small budget.', [
     L('Fine-tune on a budget', 'LoRA and QLoRA', [
@@ -108,6 +111,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       sort('Prompt, RAG or fine-tune?', { 'Better prompt': ['A small change in tone'], 'RAG': ['Answers from today’s documents'], 'Fine-tune': ['A special format, always', 'A rare style or jargon'] }, 'Try them in this order. Fine-tuning teaches **behaviour** better than facts.'),
       on('LoRA', code('LoRA with the peft library', 'cfg = [[LoraConfig]](r=[[8]],\n    lora_alpha=16)\nm = get_peft_model(m, cfg)', ['Trainer', '-1', 'FullTune'], 'r is the rank: how wide the sticky notes are.')),
     ]),
+    M7.steer,
     L('Smaller and faster', 'Quantisation and distillation', [
       learn('Quantisation', 'Storing weights with fewer bits.', '3.14159265 or simply 3.1? For most weights, **3.1 is fine**. Fewer digits: smaller and faster.', bars([['32-bit', 32], ['16-bit', 16], ['8-bit', 8], ['4-bit', 4]])),
       gen('quantmem'),
@@ -120,6 +124,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       sort('Which trick is it?', { 'Quantisation': ['16 bits become 4'], 'Distillation': ['Small copies large'], 'Pruning': ['Tiny weights removed'] }, 'You can combine all three.'),
       on('Quantisation', tf('A 7-billion model at 4 bits needs about 3.5 GB, so it fits on a phone.', true, '7 × 0.5 bytes = 3.5 GB. Your pocket holds an AI!')),
     ]),
+    M7.laptop,
     L('Models that think', 'Reasoning and test-time compute', [
       say('Fast and slow', '“2 + 2?” You answer at once. “17 × 24?” You **think**. Models used to spend the same effort on both!', emo('⚡', '🐇', '🆚', '🐢', '🧠')),
       learn('Reasoning model', 'A model trained to think through a problem before answering.', 'It writes a long **private draft**: tries, checks, spots mistakes, starts again. Then it gives the answer.', flow('Question', 'Think… check…', 'Answer')),
@@ -134,6 +139,7 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Reasoning model', tf('The written thinking of a model always shows the true reason for its answer.', false, 'Studies found it sometimes leaves out what really influenced it. Trust, but verify.')),
     ]),
     M2.freshlab,
+    M7.strange,
   ]),
   unit('Working with LLMs', 'Prompts, search and tools.', [
     L('Prompting well', 'Ask better, get better', [
@@ -148,6 +154,8 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Prompt', order('Improve a prompt like an engineer', ['Collect 20 real test cases', 'Write a first prompt', 'Look at the failures', 'Change one thing', 'Measure again'], 'Not magic words: testing!')),
       on('Prompt', mc('The model should return data for your program. What do you ask for?', ['JSON with fixed field names', 'A nice paragraph', 'Whatever it likes'], 'Many APIs can even guarantee a valid structure.')),
     ]),
+    M7.prompts,
+    M7.fence,
     L('Look it up first', 'RAG', [
       learn('Hallucination', 'A confident answer that is made up.', 'Ask for sources and it may invent **a book that doesn’t exist**, author and page included. It isn’t lying. It’s predicting plausible text.', emo('🤖', '💭', '🦄')),
       on('Hallucination', mc('Why do language models hallucinate?', ['They’re trained to sound plausible, not to know', 'They like jokes', 'Their screens are broken'], 'And tests often reward guessing more than “I don’t know”.')),
@@ -175,6 +183,9 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Vector database', tf('Question and passages must be embedded with the same model.', true, 'Two models draw two different maps. Coordinates from one mean nothing on the other.')),
     ]),
     M3.smallsearch,
+    M7.betterlook,
+  ]),
+  unit('Agents', 'Models that do things.', [
     L('Agents', 'Give it hands', [
       learn('Tool use', 'The model asks a program to do something and reads the result.', 'It’s bad at sums. So give it a **calculator**! It writes “calculate 48271 × 93”, your program does it and returns the result.', flow('Model asks', 'Tool runs', 'Result returns', 'Model continues')),
       on('Tool use', match([['What’s 48271 × 93?', 'Calculator'], ['Who won last night?', 'Web search'], ['Plot this file', 'Run code'], ['Move my meeting', 'Calendar']], 'Which tool fits?')),
@@ -189,6 +200,8 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       on('Tool use', tf('The language model itself runs the calculator inside its weights.', false, 'It only writes a request. Your program runs it.')),
     ]),
     M2.plugged,
+    M7.harness,
+    M7.atwork,
   ]),
   unit('Serious business', 'Evaluate, protect and serve.', [
     L('How good is it, really?', 'Evaluating LLMs', [
@@ -242,5 +255,6 @@ export default world({ id: 'llm', name: 'LLM Lab', tag: 'How chatbots are built,
       sort('What does it speed up?', { 'The start': ['Prompt caching'], 'Every token': ['Speculative decoding', 'Quantisation'], 'Total users': ['Continuous batching'] }, 'Different bottlenecks, different tools.'),
       on('Time to first token', num('A million input tokens cost 3 dollars. What do 200,000 tokens cost?', .6, '3 × 0.2 = 0.60 dollars.', { unit: '$', tol: .001 })),
     ]),
+    M7.pieces,
   ]),
 ]);

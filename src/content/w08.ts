@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, scene } from './dsl';
+import * as M6 from './more6';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -42,6 +43,8 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       lab('gridfill', 'Predict with weights **size 2, rooms 5** and **bias 1**.', { head: ['size', 'rooms', 'ŷ'], rows: [[10, 1, null], [20, 2, null], [0, 0, null]], ans: [26, 51, 1] }, '2×10+5+1 = 26. 40+10+1 = 51. And with nothing at all: just the bias, 1.'),
       tf('Linear regression can be trained by gradient descent.', true, 'Or in one jump with the normal equation. Both reach the same bottom of the same bowl.'),
     ]),
+    M6.healthy,
+    M6.liars,
     L('Bending the line', 'Curves from a straight-line model', [
       learn('Polynomial features', 'Adding x², x³… as extra inputs so a line can bend.', 'The model stays linear. We just feed it **x² as a new clue**. Suddenly the line can curve!', fx('@hat{y} = w_{1}x + w_{2}x^{2} + b')),
       mc('Your data is U-shaped. Which extra feature helps?', ['x²', '2x', 'x + 1'], 'Only a square can bend a line into a U.', plot({ pts: [[-3, 8], [-2, 4.2], [-1, 1.3], [0, .3], [1, .9], [2, 4.1], [3, 8.8]], x: [-4, 4], y: [-1, 10] })),
@@ -51,6 +54,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       tf('A higher degree always gives a lower **training** error.', true, 'More freedom can only fit the training dots better. It says nothing about new dots.'),
       mc('Which degree would you trust most on new data?', ['Lowest validation error', 'Lowest training error', 'The highest degree'], 'Let unseen data decide.'),
     ]),
+    M6.bendy,
     M1.regfamily,
     M3.survival,
   ]),
@@ -95,11 +99,11 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       learn('Confusion matrix', 'A table counting each kind of right and wrong answer.', 'Two ways to be right, two ways to be wrong. Count them **separately**.', table(['', 'said yes', 'said no'], [['is yes', 'TP', 'FN'], ['is no', 'FP', 'TN']])),
       match([['True positive', 'Fire, and the alarm rings'], ['False positive', 'No fire, but it rings'], ['False negative', 'Fire, but silence'], ['True negative', 'No fire, no alarm']], 'Match using a fire alarm'),
       lab('gridfill', '10 real spam emails, 90 normal. The filter caught 8 spam and wrongly flagged 5 normal ones. Fill the matrix.', { head: ['', 'said spam', 'said ok'], rows: [['spam', 8, null], ['normal', 5, null]], ans: [2, 85] }, '10 − 8 = 2 missed. 90 − 5 = 85 correctly left alone.'),
-      learn('Accuracy', 'Share of all predictions that are right.', 'Add the two right boxes, divide by everything.', fx('@frac{TP + TN}{everything}')),
-      gen('accuracy'),
+      say('Accuracy, from four boxes', 'You know accuracy already: the share that’s right. Add the **two right boxes**, divide by everything.', fx('@frac{TP + TN}{everything}')),
+      on('Accuracy', gen('accuracy')),
       mc('Which mistake is worse for a cancer screening test?', ['False negative: missing a real case', 'False positive: an extra check-up', 'They are equal'], 'A missed cancer can cost a life. An extra test costs an afternoon.'),
       mc('Which mistake is worse for a spam filter?', ['Hiding a real job offer', 'Letting one advert through', 'They are equal'], 'Here the false positive hurts more. **The problem decides.**'),
-      gen('accuracy'),
+      on('Accuracy', gen('accuracy')),
     ]),
     L('Precision and recall', 'Two questions every classifier must answer', [
       learn('Precision', 'Of everything flagged, how much was right?', '“When you shout wolf, **is there a wolf?**”', fx('Precision = @frac{TP}{TP + FP}')),
@@ -144,7 +148,9 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       tf('Temperature scaling changes which class wins.', false, 'Dividing all scores by the same number keeps their order.'),
       mc('When does calibration matter most?', ['When decisions use the probability itself', 'When you only need the top answer', 'Never'], 'Insurance, medicine, betting: the number itself matters.'),
     ]),
+    M6.repair,
     M1.morescores,
+    M6.cards,
   ]),
   unit('Beat overfitting', 'Learn the pattern, not the noise.', [
     L('Too simple, too wild', 'Underfitting and overfitting', [

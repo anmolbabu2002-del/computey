@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, graph } from './dsl';
+import * as M8 from './more8';
 import * as M3 from './more3';
 import * as M2 from './more2';
 import * as M4 from './more4';
@@ -19,6 +20,10 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Message passing', tf('In message passing, the order in which you list the neighbours doesn’t matter.', true, 'A sum or mean is the same in any order.')),
     ]),
     M3.graphs2,
+    M8.graphzoo,
+    M8.communities,
+  ]),
+  unit('Know your doubts', 'Curves, beliefs and chance.', [
     L('Draw all possible curves', 'Gaussian processes', [
       learn('Gaussian process', 'A model over whole functions that says where it’s unsure.', 'Don’t draw **one** curve through the dots. Imagine **all** plausible ones. Near the dots they agree. Far away they scatter.', plot({ f: [x => Math.sin(x), x => Math.sin(x) + .5 * Math.sin(x * Math.PI / 2) ** 2, x => Math.sin(x) - .5 * Math.sin(x * Math.PI / 2) ** 2], pts: [[0, 0], [2, .91], [4, -.76], [6, -.28]], x: [-.5, 6.5], y: [-2, 2] })),
       mc('Where is a Gaussian process most unsure?', ['Far from any data', 'On the data points', 'Everywhere the same'], 'That’s the best thing about it: it knows what it doesn’t know.'),
@@ -31,6 +36,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Bayesian optimisation', mc('For which job is it ideal?', ['Tuning a model that trains for 10 hours', 'Sorting a list', 'Finding a name in a table'], 'Few, expensive tries. 20 smart ones beat 200 random ones.')),
       on('Bayesian optimisation', tf('Bayesian optimisation remembers earlier results; random search doesn’t.', true, 'It learns where good settings hide.')),
     ]),
+    M8.belief,
     L('Doubting networks', 'Bayesian deep learning', [
       learn('Bayesian neural network', 'Each weight is a distribution instead of a single number.', 'Not “the weight **is** 2.3” but “it’s **around** 2.3, give or take 0.4”. So the answer also gets a “give or take”.', plot({ f: [x => Math.exp(-((x - 2.3) ** 2) / .32)], x: [0, 5], y: [0, 1.15], xl: 'one weight' })),
       on('Bayesian neural network', mc('How do you get its prediction?', ['Sample weights several times and average', 'Use only the largest weight', 'Flip a coin'], 'And the spread between the answers is the doubt.')),
@@ -43,6 +49,10 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('MC dropout', num('Five MC-dropout answers: 0.9, 0.9, 0.8, 1.0, 0.9. What’s the mean?', .9, '4.5 ÷ 5 = 0.9, with little spread: quite sure.')),
       on('MC dropout', tf('With MC dropout, large differences between runs mean high uncertainty.', true, 'If it keeps changing its mind, don’t trust it.')),
     ]),
+    M8.chancenets,
+    M8.posterior,
+  ]),
+  unit('Cause and choice', 'Why things happen, and who decides.', [
     L('Cause and effect', 'Causal inference', [
       say('Seeing isn’t doing', 'The barometer falls, then it storms. **Do you cause a storm by turning the needle?** No! Seeing and doing are two different things.', emo('🌡️', '👀', '⛈️', '🆚', '✋')),
       learn('Intervention', 'Actively setting something, instead of only watching. Written do(X).', '“People who take the medicine” is one question. “**If we give** people the medicine” is another one!', fx('P(Y | do(X))@sp @ne@sp P(Y | X)')),
@@ -56,9 +66,16 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       learn('Natural experiment', 'Nature or politics made a nearly random split for you.', 'A new law applies on one side of a border only. **Compare neighbours** on both sides. No lab needed!', emo('🏘️', '🚧', '🏘️')),
       on('Natural experiment', mc('Smoking can’t be tested by forcing people to smoke. What do researchers do?', ['Compare natural experiments', 'Give up on the question', 'Guess'], 'Ethics limits what you may try. Clever statistics fills the gap.')),
     ]),
+    M8.arrowsofcause,
     M3.quasi,
+    M8.causeml,
     M2.games,
+    M8.agree,
+  ]),
+  unit('Tables, taste and time', 'Networks for everyday business.', [
     M4.tables,
+    M8.deeprec,
+    M8.deepforecast,
   ]),
   unit('Learn with less', 'Few labels, fast adaptation.', [
     L('Just a few examples', 'Few-shot and meta-learning', [
@@ -99,9 +116,11 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Neural architecture search', num('You choose among 5 kinds of block for each of 4 positions. How many networks are possible?', 625, '5⁴ = 625. With 20 positions: 95 trillion!')),
       on('AutoML', multi('Where are ideas from nature used?', ['Neural networks', 'Evolutionary search', 'Reinforcement learning'], ['Sorting alphabetically'], 'Brains, evolution and puppies.')),
     ]),
+    M8.shifts,
   ]),
   unit('Why does it work?', 'The theory of learning.', [
     M4.proofs,
+    M8.lawsoflearning,
     L('Can it be learned at all?', 'PAC and VC dimension', [
       learn('PAC learning', 'Probably approximately correct: with enough data, a small error with high probability.', 'You can’t promise “perfect, always”. But: “**probably** (95%) **approximately** (at most 5% error) correct”.', fx('P(error @le @epsilon) @ge 1 − @delta')),
       on('PAC learning', match([['Probably', 'With high chance (1 − δ)'], ['Approximately', 'Error at most ε'], ['Correct', 'On new data']], 'Take the name apart')),
@@ -114,6 +133,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       learn('Generalisation bound', 'A guarantee: test error ≤ training error + a term for complexity.', 'More flexible: **larger surcharge**. More data: smaller surcharge. Occam’s razor as a formula!', fx('error @le train + @sqrt{@frac{complexity}{n}}')),
       on('Generalisation bound', mc('What makes the bound tighter (better)?', ['More data or a simpler model', 'Less data', 'More flexibility'], 'Exactly what you’ve seen in practice.')),
     ]),
+    M8.theorems,
     L('Deep learning puzzles', 'Double descent and grokking', [
       say('Theory said: impossible', 'Networks with a billion weights should overfit hopelessly. **But they don’t.** Why? One of the great open questions.', emo('📐', '🤯', '🧠')),
       learn('Double descent', 'Test error falls, rises, then falls again as models grow.', 'You know the U-curve. Now go **further right**: past the point where it can memorise everything, the error falls again!', plot({ f: [x => (x < 4 ? 3.2 - 1.9 * Math.sin(x * .8) * .9 + .22 * x * x * .6 : 1.0 + 3.1 * Math.exp(-(x - 4) * .7))], x: [0, 10], y: [0, 5], xl: 'model size', yl: 'test error' })),
@@ -128,6 +148,10 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Lottery ticket hypothesis', num('A network has 1,000,000 weights, and the winning ticket has 10% of them. How many weights is that?', 100000, 'And it can learn just as well from its original start.')),
     ]),
     M2.distances,
+    M8.twoclouds,
+    M8.hiddenfew,
+  ]),
+  unit('Strange and beautiful', 'Physics, shapes and tomorrow.', [
     L('Physics and more', 'Science with machine learning', [
       learn('Physics-informed network', 'A network whose loss includes a law of physics.', 'Few measurements, but you know the **law**. So punish the network whenever it breaks the law. Needs much less data!', fx('loss = data + @lambda@dot|law@sp broken|^{2}')),
       on('Physics-informed network', mc('A network predicts heat flow and invents energy from nowhere. What helps?', ['Add the law of energy to the loss', 'More layers', 'A new colour scale'], 'Built-in knowledge replaces data.')),
@@ -141,10 +165,13 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Surrogate model', tf('You should check the best designs from a surrogate with the real simulation.', true, 'It’s an approximation. Trust, but verify.')),
       match([['AlphaFold', 'Biology'], ['GraphCast', 'Weather'], ['AlphaGeometry', 'Mathematics'], ['GNoME', 'New materials']], 'Match AI and science'),
     ]),
+    M8.symmetry,
     M4.flowtime,
     M2.tomorrow,
+    M8.oldideas,
   ]),
   unit('Your turn', 'Become the expert.', [
+    M8.worldwide,
     L('Read a paper', 'Without crying', [
       say('Papers look scary', 'Dense text, wild formulas. Here’s the secret: **nobody reads them from start to finish.** Not even professors.', emo('📄', '😨', '→', '😎')),
       learn('Three-pass reading', 'First skim, then understand the main idea, then the details.', '**5 minutes**: title, abstract, pictures, conclusion. **1 hour**: the main idea. **Half a day**: every formula, if it’s worth it.', stack(['Pass 3: details', 'Pass 2: main idea', 'Pass 1: skim (start here)'])),
@@ -182,6 +209,7 @@ export default world({ id: 'frontier', name: 'The Frontier', tag: 'Research topi
       on('Open source contribution', tf('Fixing documentation is a real contribution.', true, 'Maintainers love it, and it’s the perfect way in.')),
       on('Portfolio', num('One finished project every 2 months. How many do you have after a year?', 6, 'Six! More than most applicants.')),
     ]),
+    M8.jobs,
     L('Your path from here', 'Jobs, interviews and staying curious', [
       match([['Data scientist', 'Answers questions with data'], ['ML engineer', 'Builds and runs models'], ['Research scientist', 'Discovers new methods'], ['Data engineer', 'Builds the pipelines']], 'Which job does what?'),
       learn('T-shaped skills', 'Broad knowledge with one deep speciality.', 'Know **a bit of everything**, and one thing really well. You now have the broad bar of the T. Which way will you dig?', stack(['broad: everything in this app', 'deep: your speciality'])),

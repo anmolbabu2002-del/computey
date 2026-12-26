@@ -1,4 +1,5 @@
 import { on, world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, time, net, scene } from './dsl';
+import * as M6 from './more6';
 import * as M3 from './more3';
 import * as M2 from './more2';
 import * as M4 from './more4';
@@ -41,6 +42,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       mc('How does leaky ReLU avoid dead neurons?', ['It keeps a small slope below zero', 'It removes the bias', 'It never goes above 1'], 'A little slope means it can still learn its way back.'),
       sort('Where would you put it?', { 'Output layer': ['Sigmoid for yes/no', 'Softmax for classes'], 'Hidden layers': ['ReLU', 'GELU'] }, 'And for predicting a price? No activation at all at the output.'),
     ]),
+    M6.bends,
   ]),
   unit('Stack them up', 'From one neuron to deep networks.', [
     L('The XOR puzzle', 'What one neuron can’t do', [
@@ -103,6 +105,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       mc('You just trained a neural network by hand! What would a real one do differently?', ['The same, with billions of weights', 'Something completely different', 'It wouldn’t need slopes'], 'Truly. This is all there is. The rest is scale.'),
       order('Put your steps in order', ['ŷ = w·x', 'loss = (ŷ − y)²', 'slope = 2(ŷ − y)·x', 'w = w − lr·slope'], 'Four lines that power modern AI.'),
     ]),
+    M6.neatslope,
     L('Autograd', 'Never do calculus again', [
       learn('Computation graph', 'A map of every operation and how values flow through it.', 'As you calculate, the library **draws a map** of what depends on what. Then it walks the map backwards.', flow('w, x', '×', '−y', '²', 'loss')),
       learn('Automatic differentiation', 'Software that computes exact slopes of any code.', 'You write the forward pass. The library works out **all the slopes** for you. Exact, not guessed.', stack(['You: write the forward pass', 'Autograd: all the rest'])),
@@ -137,6 +140,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       match([['ReLU', 'He initialisation'], ['tanh', 'Xavier initialisation'], ['All zeros', 'Never!']], 'Match the start to the activation'),
       on('Weight initialisation', code('He initialisation', 'W = rng.normal(size=(n, m))\nW = W * np.[[sqrt]](2 [[/]] n)', ['exp', '*', 'log'], 'n is the number of inputs. More inputs, smaller weights.')),
     ]),
+    M6.startnums,
   ]),
   unit('Train like a pro', 'Tricks that make deep networks work.', [
     L('Better optimisers', 'Momentum, RMSProp, Adam', [
@@ -153,6 +157,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       on('Adam', tf('Even with Adam, you still need to choose a learning rate.', true, 'It’s more forgiving, but still the most important knob.')),
     ]),
     M3.optzoo,
+    M6.bigsteps,
     L('Learning rate schedules', 'Start fast, land softly', [
       learn('Learning rate schedule', 'Changing the learning rate during training.', 'Drive fast on the motorway, slow into the garage. **Large steps first, small ones at the end.**', plot({ f: [x => .5 * (1 + Math.cos(Math.PI * x / 10))], x: [0, 10], y: [0, 1.1], xl: 'training', yl: 'learning rate' })),
       learn('Warm-up', 'Starting with a tiny learning rate that grows over the first steps.', 'A cold engine shouldn’t race. At the start, slopes are wild. **Warm up** for a few hundred steps.', plot({ f: [x => (x < 1.5 ? x / 1.5 : .5 * (1 + Math.cos(Math.PI * (x - 1.5) / 8.5)))], x: [0, 10], y: [0, 1.1], xl: 'training', yl: 'learning rate' })),
@@ -175,7 +180,6 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       sort('Batch norm or layer norm?', { 'Batch norm': ['Classic image CNNs', 'Needs large batches'], 'Layer norm': ['Transformers', 'Works with batch size 1'] }, 'RMSNorm, a simpler layer norm, is common in recent language models.'),
       on('Batch normalisation', mc('You train with batches of only 2 images. What goes wrong with batch norm?', ['The batch average is very noisy', 'Nothing', 'It becomes exact'], 'Averages from 2 examples jump around. Use group or layer norm.')),
     ]),
-    M3.normzoo,
   ]),
   unit('Calm and deep', 'Stop overfitting, go deeper, fix what breaks.', [
     L('Dropout and friends', 'Stop big networks from memorising', [
@@ -201,6 +205,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
       multi('Where will you find residual connections?', ['ResNet', 'Transformers', 'U-shaped diffusion models'], ['Decision trees', 'k-means'], 'Nearly every modern network has them.'),
       on('Residual connection', tf('Residual connections made networks with over 100 layers trainable.', true, 'ResNet-152 won the 2015 ImageNet challenge.')),
     ]),
+    M3.normzoo,
     L('When training goes wrong', 'A doctor’s kit for sick networks', [
       learn('Gradient clipping', 'Capping the size of the gradient so one bad batch can’t wreck training.', 'A sudden cliff gives a gigantic slope. **Cut it down** to a maximum length, keep its direction.', fx('g @from g @times @frac{max}{@norm{g}}')),
       num('The gradient has length 50 and the limit is 5. By what do you multiply it?', .1, '5 ÷ 50 = 0.1.'),
@@ -215,6 +220,7 @@ export default world({ id: 'neuron', name: 'Neuron City', tag: 'Build neural net
     ]),
     M2.metric,
     M2.strangenets,
+    M6.setspointers,
   ]),
   unit('Real tools', 'PyTorch, for real.', [
     L('PyTorch tensors', 'NumPy with superpowers', [

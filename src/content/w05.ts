@@ -1,4 +1,5 @@
 import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, big, mats, fx, heat, stack, emo, scene } from './dsl';
+import * as M5 from './more5';
 import * as M3 from './more3';
 import * as M1 from './more1';
 import * as M4 from './more4';
@@ -97,6 +98,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       num('What is the total area under any probability curve?', 1, 'Something has to happen, so all chances add up to 1.'),
       tf('Computers usually solve hard integrals by adding up many samples.', true, 'It’s called Monte Carlo. You’ll meet it in Chance Canyon.'),
     ]),
+    M5.sliver,
     L('Taylor’s zoom lens', 'Replace a hard curve with an easy one', [
       learn('Linear approximation', 'Near a point, a curve is almost its tangent line.', 'Zoom in enough and everything looks straight. So for **tiny steps**, just use the slope.', plot({ f: [x => Math.sin(x) + 1.5, x => Math.sin(1) + 1.5 + Math.cos(1) * (x - 1)], x: [-1, 4], y: [0, 4], names: ['curve', 'straight line'], marks: [{ x: 1, y: Math.sin(1) + 1.5, s: 'x' }] })),
       num('f(5) = 100 and f′(5) = 8. Estimate f(5.5).', 104, '100 + 0.5 × 8 = 104.'),
