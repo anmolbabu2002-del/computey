@@ -1,6 +1,6 @@
 # The full curriculum
 
-Everything Computey teaches, in order: **18 worlds, 81 units, 372 lessons, 1305 concepts, 2167 hand-written exercises** (144 of them hands-on labs), plus generated ones that change every time.
+Everything Computey teaches, in order: **18 worlds, 82 units, 377 lessons, 1318 concepts, 2195 hand-written exercises** (144 of them hands-on labs), plus generated ones that change every time.
 
 This file is generated from the app’s content. To update it, run `npm run curriculum`.
 
@@ -8,7 +8,7 @@ This file is generated from the app’s content. To update it, run `npm run curr
 |---|---|---|---|---|
 | 1 | [Boot Up](#1-boot-up) | What machine learning really is | 12 | 25 |
 | 2 | [Number Sense](#2-number-sense) | All the school maths you need, made friendly | 18 | 42 |
-| 3 | [Code Camp](#3-code-camp) | Python, NumPy and Pandas from the first line | 24 | 67 |
+| 3 | [Code Camp](#3-code-camp) | Python, NumPy and Pandas from the first line | 29 | 80 |
 | 4 | [Vector Valley](#4-vector-valley) | The linear algebra inside every model | 22 | 66 |
 | 5 | [Slope Summit](#5-slope-summit) | Calculus and optimisation: how learning happens | 20 | 59 |
 | 6 | [Chance Canyon](#6-chance-canyon) | Probability, statistics and information | 30 | 114 |
@@ -156,6 +156,19 @@ Tables, charts and clean habits.
 | Plots that talk | Let your eyes do the maths | Histogram |
 | Files, JSON and the web | Get data from anywhere | Reading a file, CSV, JSON, HTTP request, Regular expression |
 
+### Your workbench
+
+Notebook, terminal, Git: the tools of every ML job.
+
+| Lesson | Goal | Concepts |
+|---|---|---|
+| The notebook | Code, results and notes on one page | Notebook, Notebook memory |
+| The terminal | Drive a computer by typing | Terminal, Working folder, Pipe |
+| Programs with settings | python train.py --lr 0.1 | Script, Command-line argument, Log file |
+| Git save points | A time machine for your code | Git, Commit, Diff |
+| Branches and teams | Work together without fear | Branch, Merge conflict, Remote repository |
+| A box for every project | Libraries without fights | Package, Virtual environment, Requirements file |
+
 ### Think fast
 
 Speed, memory and clever algorithms.
@@ -165,7 +178,6 @@ Speed, memory and clever algorithms.
 | How fast is it? | Big-O without the fear | Big-O notation, Hash lookup, Memory use |
 | Think like an algorithm | Search, recursion, clever memory | Binary search, Recursion, Dynamic programming, Generator function |
 | Stacks, queues and trees | Shapes for storing things | Stack, Queue, Tree (data structure), Breadth-first and depth-first, Merge sort |
-| The coder’s toolbox | Notebook, terminal, Git | Notebook, Terminal, Git, Virtual environment |
 | Clean code, tests, debugging | Habits that separate pros from hobbyists | Unit test, Debugging |
 
 ## 4 Vector Valley

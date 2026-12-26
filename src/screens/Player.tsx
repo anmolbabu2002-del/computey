@@ -18,7 +18,7 @@ import { Guard } from '../ui/Guard';
 import { Exercise, Report } from '../exercises';
 import { GOALS } from '../labs';
 import { PLAY } from '../play';
-import { CODE } from '../play/code';
+import { ACT } from '../play/code';
 import { useKeyboard } from '../editor/Editor';
 import { Host } from '../play/host';
 import { useNav } from '../nav';
@@ -111,7 +111,7 @@ export function Player() {
   useEffect(() => { if (phase !== 'ask' || !rep.ready) return; if (rep.auto) { const i = setTimeout(() => check(rep), 260); return () => clearTimeout(i); } if (kind === 'sprint') { check(rep); return; } if (mustReach && rep.ok) { sfx('unlock'); const i = setTimeout(() => check(rep), 1100); return () => clearTimeout(i); } }, [rep]);
 
   const leave = <Sheet open={quit} onClose={() => setQuit(false)}><View style={{ alignItems: 'center', gap: 12 }}><Mascot mood="sad" size={110} /><T w="h" s={23} a="center">Wait, don’t go!</T><T w="b" s={16} c={th.sub} a="center">You’ll lose the progress of this session. You’re doing great, I promise.</T><Btn label="Keep learning" onPress={() => setQuit(false)} style={{ alignSelf: 'stretch', marginTop: 6 }} /><Pressable testID="quit" accessibilityRole="button" onPress={() => { setQuit(false); nav.goBack(); }} style={{ minHeight: 44, justifyContent: 'center' }}><T w="h" s={16} c={th.bad}>End session</T></Pressable></View></Sheet>;
-  if (phase === 'play' && game) return <><Host def={game} code={CODE[id]} lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = b; t0.current = Date.now(); if (total) { sfx('whoosh'); setPhase('ask'); } else end(true); }} />{leave}</>;
+  if (phase === 'play' && game) return <><Host def={game} code={ACT[id]} lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = b; t0.current = Date.now(); if (total) { sfx('whoosh'); setPhase('ask'); } else end(true); }} />{leave}</>;
   if (!total && phase !== 'end') return <View style={{ flex: 1, backgroundColor: th.bg }} />;
   if (phase === 'end' && reward) return <Results kind={kind} id={id} reward={reward} passed={passed} seconds={Math.round((Date.now() - start.current) / 1000)} best={best} color={color} boss={unit ? world : undefined} right={right} missed={answers.current.filter(a => !a.ok).map(a => a.c)} fresh={fresh.current} />;
   if (phase === 'intro') return <Intro kind={kind} world={world} unitName={unit?.name} total={total} allowed={allowed} color={color} go={() => { sfx('whoosh'); setPhase('ask'); t0.current = start.current = Date.now(); }} back={() => nav.goBack()} />;

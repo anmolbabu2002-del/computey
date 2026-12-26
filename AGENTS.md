@@ -22,6 +22,9 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 | `src/engine/ml.ts` | Real ML algorithms used by the labs |
 | `src/labs/` | Hands-on activities. `src/exercises/`: the question types |
 | `src/play/` | Hand-made lessons: one small game per lesson, registered in `src/play/index.ts`. `kit.tsx` has the shared hands (drag, swipe, burst…), `host.tsx` runs a game |
+| `src/py/` | A Python interpreter with small versions of NumPy, pandas, matplotlib, scikit-learn and PyTorch. `kernel.ts` is the memory of a notebook |
+| `src/editor/`, `src/notebook/`, `src/shell/` | The real code editor, notebook and terminal (with git). Each has a `tasks.ts` with the guided lessons and a `Lab.tsx`/`Coder.tsx` that runs them after a game; `src/play/code.ts` joins them to lessons |
+| `src/studio/` | The guide shown above a real tool, and the window for one file |
 | `src/engine/help.ts`, `src/labs/coach.tsx` | What happens after repeated misses; hints and demos for hands-on activities |
 | `src/visuals/` | Pictures (`index.tsx`), animated scenes (`scenes.tsx`), shared drawing tools (`base.tsx`) |
 | `src/store/` | All saved state, XP, streaks, hearts, quests |
@@ -42,6 +45,12 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 - Report every challenge with `g.ok('Concept id', key)` / `g.no(…)`; each of the lesson's concepts must be practised (`tests/play.test.ts` checks).
 - A miss never ends anything: react, explain in one line, make the next try easier. Show the hand after a few idle seconds.
 - One short line of text on screen at a time. Must work at 320×568 and 390×844.
+
+## Lessons with a real tool
+
+- Never fake a tool with buttons. If a lesson is about code, a notebook or a terminal, the learner types into the real one.
+- A step's `test` looks at what happened (variables, files, output), never at the exact words typed: every correct way must count.
+- `sol` is typed by the tests and by "Show me how", so it must really work. `e2e/bench.js` types every notebook and terminal lesson in a browser.
 
 ## Playing the app automatically
 

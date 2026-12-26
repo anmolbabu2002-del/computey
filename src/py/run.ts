@@ -4,17 +4,23 @@ import { type Kw, MODS } from './lib';
 import { EXC, Nd, TYPES, PyBound, PyBuiltin, PyClass, PyDict, PyFunc, PyIter, PyList, PyModule, PyObj, PyProp, PyRange, PySet, PyTuple, Raw, Scope, type V, big, err, fl, hk, idOf, idx, isInt, isNum, qs, setHash, tname, toFixed } from './values';
 import { BUILT, METH } from './builtins';
 import type { Fig } from './plt';
+import { at } from './path';
 import { ndBin, ndCmp, ndGet, ndIter, ndSet, ndStr, ndUn, ndAttr } from './np';
 
 export type Step = { line: number; vars: Record<string, string>; out: number; fn: string };
-export type Result = { out: string; err?: { type: string; msg: string; line: number; text: string }; steps: Step[]; vars: Record<string, V>; cut?: boolean };
-type Opt = { trace?: number; limit?: number; ms?: number; files?: Record<string, string>; input?: string[]; seed?: Record<string, V>; shapes?: string[]; name?: string };
+export type Result = { out: string; err?: { type: string; msg: string; line: number; text: string; file?: string }; steps: Step[]; vars: Record<string, V>; cut?: boolean };
+type Opt = { trace?: number; limit?: number; ms?: number; files?: Record<string, string>; input?: string[]; seed?: Record<string, V>; shapes?: string[]; name?: string; /** Work on these files directly instead of on a copy. */ live?: Record<string, string>; dirs?: Set<string>; cwd?: string; argv?: string[]; env?: Record<string, string>; /** Installed libraries; without it everything can be imported. */ have?: Set<string>; /** The folder of the program: its own modules are looked for there. */ here?: string };
 
 const BRK = { brk: 1 }, CNT = { cnt: 1 }; const TREES: Record<string, ReturnType<typeof parse>> = {}; type Sig = null | { brk?: 1; cnt?: 1; ret?: V };
 
 export class Py {
-  out: string[] = []; len = 0; n = 0; line = 0; depth = 0; stack: [string, number][] = []; steps: Step[] = []; top = new Scope(null, null); t0 = Date.now(); mods = new Map<string, PyModule>(); libs = new Map<string, Map<string, V>>(); inp: string[]; figs: Fig[] = []; limit: number; files: Record<string, string>;
-  constructor(public opt: Opt = {}) { this.inp = [...(opt.input ?? [])]; this.limit = opt.limit ?? 400000; this.files = { ...(opt.files ?? {}) }; for (const [k, v] of BUILT(this)) this.top.v.set(k, v); this.top.v.set('__name__', opt.name ?? '__main__'); }
+  out: string[] = []; len = 0; n = 0; line = 0; depth = 0; stack: [string, number][] = []; steps: Step[] = []; top = new Scope(null, null); t0 = Date.now(); mods = new Map<string, PyModule>(); libs = new Map<string, Map<string, V>>(); inp: string[]; figs: Fig[] = []; limit: number; files: Record<string, string>; dirs: Set<string>; cwd: string; argv: string[]; env: Record<string, string>;
+  /** Where each block of 100,000 line numbers comes from: the program, a cell, or one of your own modules. */
+  srcs: { name: string; src: string }[] = [];
+  add(name: string, src: string) { this.srcs.push({ name, src }); return (this.srcs.length - 1) * BLOCK; }
+  where(line: number) { const f = this.srcs[Math.floor(line / BLOCK)], n = line % BLOCK; return { name: f?.name ?? 'main.py', line: n, text: f?.src.split('\n')[n - 1]?.trim() ?? '', i: Math.floor(line / BLOCK) }; }
+  show?: (f: Fig) => void; /** What the program tells the shell when it ends: 0 is fine. */ code = 0;
+  constructor(public opt: Opt = {}) { this.inp = [...(opt.input ?? [])]; this.limit = opt.limit ?? 400000; this.files = opt.live ?? { ...(opt.files ?? {}) }; this.dirs = opt.dirs ?? new Set(); this.cwd = opt.cwd ?? ''; this.argv = opt.argv ?? [opt.name ?? 'main.py']; this.env = opt.env ?? { HOME: '/home/me', USER: 'me' }; for (const [k, v] of BUILT(this)) this.top.v.set(k, v); this.top.v.set('__name__', '__main__'); }
   write(s: string) { if (this.len > 60000) throw Object.assign(err('MemoryError', 'too much output'), { fatal: true }); this.out.push(s); this.len += s.length; }
   tick(line: number, env: Scope) {
     this.line = line; if (++this.n > this.limit || (this.n % 512 === 0 && Date.now() - this.t0 > (this.opt.ms ?? 4000))) throw Object.assign(err('Timeout', 'this program does not seem to stop'), { fatal: true });
@@ -25,9 +31,9 @@ export class Py {
   // ---------------------------------------------------------------- names
   look(n: string, env: Scope): V {
     if (!env.globals.has(n)) for (let s: Scope | null = env; s; s = s.up) { if (s.v.has(n)) return s.v.get(n); if (s === env && s.loc?.has(n) && !s.non.has(n)) throw err('UnboundLocalError', `cannot access local variable '${n}' where it is not associated with a value`); }
-    const t = this.top.v; if (t.has(n)) return t.get(n); throw err('NameError', `name '${n}' is not defined`);
+    const t = env.g.v; if (t.has(n)) return t.get(n); throw err('NameError', `name '${n}' is not defined`);
   }
-  put(n: string, v: V, env: Scope) { if (env.globals.has(n)) this.top.v.set(n, v); else if (env.non.has(n)) { for (let s = env.up; s; s = s.up) if (s.v.has(n)) { s.v.set(n, v); return; } } else env.v.set(n, v); }
+  put(n: string, v: V, env: Scope) { if (env.globals.has(n)) env.g.v.set(n, v); else if (env.non.has(n)) { for (let s = env.up; s; s = s.up) if (s.v.has(n)) { s.v.set(n, v); return; } } else env.v.set(n, v); }
 
   // ---------------------------------------------------------------- expressions
   ev(n: Node, env: Scope): V {
@@ -163,18 +169,18 @@ export class Py {
 
   // ---------------------------------------------------------------- attributes and calls
   attr(o: V, n: string): V {
-    if (o instanceof PyObj) { if (n === '__class__') return o.cls; if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); return d; } const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') return this.call(c.f, [o]); if (o.attrs.has(n)) return o.attrs.get(n); if (c !== undefined) return this.bound(o, c, o.cls); if (n === 'args' && o.attrs.has('$args')) return o.attrs.get('$args'); const ga = o.cls.find('__getattr__'); if (ga) return this.call(new PyBound(o, ga), [n]); throw err('AttributeError', `'${o.cls.name}' object has no attribute '${n}'`); }
-    if (o instanceof PyClass) { if (n === '__name__') return o.name; const c = o.find(n); if (c !== undefined) return c instanceof PyProp ? (c.kind === 'classmethod' ? new PyBound(o, c.f) : c.kind === 'staticmethod' ? c.f : c) : c; const m = this.typeMethod(o, n); if (m) return m; throw err('AttributeError', `type object '${o.name}' has no attribute '${n}'`); }
+    if (o instanceof PyObj) { if (n === '__class__') return o.cls; if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); d.set = (k, v) => { o.attrs.set(k, v); return PyDict.prototype.set.call(d, k, v) as PyDict; }; return d; } const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') return this.call(c.f, [o]); if (o.attrs.has(n)) return o.attrs.get(n); if (c !== undefined) return this.bound(o, c, o.cls); if (n === 'args' && o.attrs.has('$args')) return o.attrs.get('$args'); const ga = o.cls.find('__getattr__'); if (ga) return this.call(new PyBound(o, ga), [n]); throw err('AttributeError', `'${o.cls.name}' object has no attribute '${n}'`); }
+    if (o instanceof PyClass) { if (n === '__name__' || n === '__qualname__') return o.name; if (n === '__mro__') { const m: PyClass[] = [], go = (c: PyClass) => { if (!m.includes(c)) m.push(c); c.bases.forEach(go); }; go(o); return new PyTuple(m); } if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); return d; } const c = o.find(n); if (c !== undefined) return c instanceof PyProp ? (c.kind === 'classmethod' ? new PyBound(o, c.f) : c.kind === 'staticmethod' ? c.f : c) : c; const m = this.typeMethod(o, n); if (m) return m; throw err('AttributeError', `type object '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyModule) { if (o.attrs.has(n)) return o.attrs.get(n); throw err('AttributeError', `module '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyFunc) { if (n === '__name__') return o.name; if (n === '__doc__') { const s = o.b?.[0]; return s?.k === 'expr' && s.e.k === 'const' && typeof s.e.v === 'string' ? s.e.v : null; } if (o.attrs.has(n)) return o.attrs.get(n); }
     if (o instanceof Nd) { const r = ndAttr(this, o, n); if (r !== undefined) return r; throw err('AttributeError', `'numpy.ndarray' object has no attribute '${n}'`); }
     if (o instanceof PyIter && n === '__next__') return new PyBuiltin('__next__', () => this.next(o)); if (o?.getattr) { const r = o.getattr(n, this); if (r !== undefined) return r; }
-    if (o?.supOf) { const s = o as { supOf: PyClass; obj: V; own: PyClass }; for (const b of s.own.bases) { const c = b.find(n); if (c !== undefined) return this.bound(s.obj, c, s.supOf); } if (n === '__init__') return new PyBuiltin('__init__', a => { if (s.obj instanceof PyObj && s.supOf.sub(EXC.BaseException)) s.obj.attrs.set('$args', new PyTuple(a)); return null; }); throw err('AttributeError', `'super' object has no attribute '${n}'`); }
+    if (o?.supOf) { const s = o as { supOf: PyClass; obj: V; own: PyClass }; for (const b of s.own.bases) { const c = b.find(n); if (c !== undefined) return this.bound(s.obj, c, s.supOf); } if (n === '__init__') return new PyBuiltin('__init__', a => { if (s.obj instanceof PyObj && s.supOf.sub(EXC.BaseException)) s.obj.attrs.set('$args', new PyTuple(a)); return null; }); if (n === '__setattr__') return new PyBuiltin(n, a => { s.obj.attrs.set(a[0], a[1]); return null; }); throw err('AttributeError', `'super' object has no attribute '${n}'`); }
     if (n === '__class__') return TYPES[tname(o)] ?? new PyClass(tname(o), []); const f = METH(this, o, n); if (f) return new PyBuiltin(n, f, o); throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`);
   }
   typeMethod(c: PyClass, n: string): V { if (!TYPES[c.name]) return null; return new PyBuiltin(n, (a, k) => { const f = METH(this, a[0], n); if (!f) throw err('AttributeError', `type object '${c.name}' has no attribute '${n}'`); return f(a.slice(1), k); }); }
   bound(o: V, c: V, cls: PyClass): V { if (c instanceof PyFunc) return new PyBound(o, c); if (c instanceof PyProp) return c.kind === 'classmethod' ? new PyBound(cls, c.f) : c.kind === 'staticmethod' ? c.f : c.kind === 'property' ? this.call(c.f, [o]) : c; if (c instanceof PyBuiltin && c.self === 'method') return new PyBound(o, c); return c; }
-  setAttr(o: V, n: string, v: V) { if (o instanceof PyObj) { const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') { if (!c.set) throw err('AttributeError', `property '${n}' of '${o.cls.name}' object has no setter`); this.call(c.set, [o, v]); return; } o.attrs.set(n, v); return; } if (o instanceof PyClass || o instanceof PyFunc) { o.attrs.set(n, v); return; } if (o instanceof Nd && n === 'shape') { o.sh = [...this.iter(v)].map(Number); return; } if (o?.setattr) { o.setattr(n, v, this); return; } throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); }
+  setAttr(o: V, n: string, v: V) { if (o instanceof PyObj) { const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') { if (!c.set) throw err('AttributeError', `property '${n}' of '${o.cls.name}' object has no setter`); this.call(c.set, [o, v]); return; } const sa = o.cls.find('__setattr__'); if (sa) { this.call(new PyBound(o, sa), [n, v]); return; } o.attrs.set(n, v); return; } if (o instanceof PyClass || o instanceof PyFunc) { o.attrs.set(n, v); return; } if (o instanceof Nd && n === 'shape') { o.sh = [...this.iter(v)].map(Number); return; } if (o?.setattr) { o.setattr(n, v, this); return; } throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); }
   callNode(n: Node, env: Scope): V {
     const f = n.f, as = this.many(n.as, env), kw: Kw = {}; for (const [k, v] of n.kw) if (k === '**') { const d = this.ev(v, env); for (const [a, b] of d.m.values()) kw[a] = b; } else kw[k] = this.ev(v, env);
     if (f.k === 'name' && f.v === 'super' && !as.length && !env.v.has('super')) { let s: Scope | null = env; while (s && !s.v.has('$cls')) s = s.up; if (!s) throw err('RuntimeError', 'super(): no arguments'); const own = s.v.get('$cls'), first = s.v.get('$self'); return { supOf: first instanceof PyObj ? first.cls : own, obj: first, own }; }
@@ -187,7 +193,7 @@ export class Py {
       if (f.make) return f.make(a, k); const mk = f.bases.length ? this.root(f) : null; const o = new PyObj(f); if (mk === EXC.BaseException) o.attrs.set('$args', new PyTuple(a)); const i = f.find('__init__');
       if (i) this.call(new PyBound(o, i), a, k); else if ((a.length || Object.keys(k).length) && mk !== EXC.BaseException) throw err('TypeError', `${f.name}() takes no arguments`); return o;
     }
-    if (f instanceof PyObj) { const c = f.cls.find('__call__'); if (c) return this.call(new PyBound(f, c), a, k); } throw err('TypeError', `'${tname(f)}' object is not callable`);
+    if (f instanceof PyObj) { const c = f.cls.find('__call__'); if (c) return this.call(new PyBound(f, c), a, k); } if (f?.pyType && typeof f.call === 'function') return f.call(a, k); throw err('TypeError', `'${tname(f)}' object is not callable`);
   }
   root(c: PyClass): PyClass { return c.bases.length ? this.root(c.bases[0]) : c; }
   callFn(f: PyFunc, a: V[], k: Kw): V {
@@ -216,11 +222,11 @@ export class Py {
         case 'while': { let br = false; while (this.truth(this.ev(n.c, env))) { const s = yield* this.exec(n.b, env); if (s === BRK) { br = true; break; } if (s && s !== CNT) return s; this.tick(n.line, env); } if (!br) { const s = yield* this.exec(n.e, env); if (s) return s; } break; }
         case 'for': { let br = false; for (const x of this.iter(this.ev(n.it, env))) { this.bind(n.v, x, env); const s = yield* this.exec(n.b, env); if (s === BRK) { br = true; break; } if (s && s !== CNT) return s; this.tick(n.line, env); } if (!br) { const s = yield* this.exec(n.e, env); if (s) return s; } break; }
         case 'def': { const f = new PyFunc(n.name, this.defs(n.ps, env), n.b, null, env, n.gen, n.loc); this.put(n.name, this.deco(n, f, env), env); break; }
-        case 'class': { const bs = n.bases.map((x: Node) => this.ev(x, env)).filter((x: V) => x !== TYPES.object); bs.forEach((x: V) => { if (!(x instanceof PyClass)) throw err('TypeError', 'a class can only inherit from another class'); }); const c = new PyClass(n.name, bs), sc = new Scope(env, env.top ?? env); this.exec(n.b, sc).next(); sc.v.forEach((v, k) => { if (v instanceof PyFunc) v.cls = c; if (v instanceof PyProp && v.f instanceof PyFunc) { v.f.cls = c; if (v.set instanceof PyFunc) v.set.cls = c; } c.attrs.set(k, v); }); const wrap = c.attrs; wrap.forEach(v => { const f = v instanceof PyProp ? v.f : v; if (f instanceof PyFunc) f.env = env; if (v instanceof PyProp && v.set instanceof PyFunc) v.set.env = env; }); this.put(n.name, this.deco(n, c, env), env); break; }
+        case 'class': { const bs = n.bases.map((x: Node) => this.ev(x, env)).filter((x: V) => x !== TYPES.object); bs.forEach((x: V) => { if (!(x instanceof PyClass)) throw err('TypeError', 'a class can only inherit from another class'); }); const c = new PyClass(n.name, bs), sc = new Scope(env, env.top ?? env), notes = n.b.filter((x: Node) => typeof x.note === 'string').map((x: Node) => x.note); if (notes.length) c.attrs.set('__annotations__', new PyList(notes)); this.exec(n.b, sc).next(); sc.v.forEach((v, k) => { if (v instanceof PyFunc) v.cls = c; if (v instanceof PyProp && v.f instanceof PyFunc) { v.f.cls = c; if (v.set instanceof PyFunc) v.set.cls = c; } c.attrs.set(k, v); }); const wrap = c.attrs; wrap.forEach(v => { const f = v instanceof PyProp ? v.f : v; if (f instanceof PyFunc) f.env = env; if (v instanceof PyProp && v.set instanceof PyFunc) v.set.env = env; }); this.put(n.name, this.deco(n, c, env), env); break; }
         case 'return': return { ret: n.e ? this.ev(n.e, env) : null };
         case 'break': return BRK as Sig; case 'continue': return CNT as Sig; case 'pass': break;
         case 'import': for (const [m, a] of n.ms) { const x = this.mod(m); if (a) this.put(a, x, env); else this.put(m.split('.')[0], this.mod(m.split('.')[0]), env); } break;
-        case 'from': { const m = this.mod(n.n); for (const [a, as] of n.ns) if (a === '*') m.attrs.forEach((v, k) => this.put(k, v, env)); else { if (!m.attrs.has(a)) throw err('ImportError', `cannot import name '${a}' from '${n.n}'`); this.put(as, m.attrs.get(a), env); } break; }
+        case 'from': { const m = this.mod(n.n); for (const [a, as] of n.ns) if (a === '*') m.attrs.forEach((v, k) => this.put(k, v, env)); else { if (!m.attrs.has(a)) { const q = this.own(n.n + '.' + a); if (q) { this.put(as, this.mod(n.n + '.' + a), env); continue; } throw err('ImportError', `cannot import name '${a}' from '${n.n}'`); } this.put(as, m.attrs.get(a), env); } break; }
         case 'global': n.ns.forEach((x: string) => env.globals.add(x)); break; case 'nonlocal': n.ns.forEach((x: string) => env.non.add(x)); break;
         case 'del': { const go = (t: Node) => { if (t.k === 'tuple') t.a.forEach(go); else if (t.k === 'name') { if (!env.v.delete(t.v)) throw err('NameError', `name '${t.v}' is not defined`); } else if (t.k === 'idx') this.delItem(this.ev(t.a, env), this.ev(t.i, env)); else { const o = this.ev(t.a, env); if (!o.attrs?.delete(t.n)) throw err('AttributeError', `'${tname(o)}' object has no attribute '${t.n}'`); } }; go(n.v); break; }
         case 'assert': if (!this.truth(this.ev(n.c, env))) throw err('AssertionError', n.m ? this.str(this.ev(n.m, env)) : ''); break;
@@ -256,10 +262,17 @@ export class Py {
     const got = this.libs.get(n); if (got) return got; const sc = new Scope(null, null), l = this.line, k = this.n; sc.lib = true; for (const [a, b] of BUILT(this)) sc.v.set(a, b); for (const a in seed) sc.v.set(a, seed[a]); const own = new Set(sc.v.keys()); sc.v.set('__name__', n);
     this.exec((TREES[n] ??= parse(src)), sc).next(); this.line = l; this.n = k; const m = new Map([...sc.v].filter(([a]) => !own.has(a) && a !== '__name__')); this.libs.set(n, m); return m;
   }
-  mod(n: string): PyModule { let m = this.mods.get(n); if (!m) { const mk = MODS[n]; if (!mk) throw err('ModuleNotFoundError', `No module named '${n}'`); m = new PyModule(n, mk(this)); this.mods.set(n, m); } return m; }
+  /** Your own files can be imported too. They win over libraries with the same name, just like in real Python. */
+  own(n: string): PyModule | null {
+    const dir = this.opt.here ?? this.cwd, f = at(dir, n.replace(/\./g, '/') + '.py'), init = at(dir, n.replace(/\./g, '/') + '/__init__.py'), p = f !== null && f in this.files ? f : init !== null && init in this.files ? init : null;
+    if (p === null) { const d = at(dir, n.replace(/\./g, '/')); return d && Object.keys(this.files).some(k => k.startsWith(d + '/') && k.endsWith('.py')) ? new PyModule(n, new Map()) : null; }
+    const sc = new Scope(null, null), l = this.line, m = new PyModule(n, sc.v); this.mods.set(n, m); for (const [a, b] of BUILT(this)) sc.v.set(a, b); const had = new Set(sc.v.keys()); sc.v.set('__name__', n); sc.v.set('__file__', p);
+    try { this.exec(parse(this.files[p], this.add(p, this.files[p])), sc).next(); } catch (e) { this.mods.delete(n); if (e instanceof PyErr && !e.line) e.line = this.line; throw e; } this.line = l; const out = new Map(sc.v); had.forEach(k => { if (out.get(k) === this.top.v.get(k) || out.get(k)?.name === k) out.delete(k); }); m.attrs = out; return m;
+  }
+  mod(n: string): PyModule { let m = this.mods.get(n); if (!m) { const mine = this.own(n); if (mine) { this.mods.set(n, mine); if (n.includes('.')) { const [a, b] = [n.slice(0, n.lastIndexOf('.')), n.slice(n.lastIndexOf('.') + 1)]; this.mod(a).attrs.set(b, mine); } return mine; } const top = n.split('.')[0], lib = PIP[top]; if (lib && this.opt.have && !this.opt.have.has(lib)) throw err('ModuleNotFoundError', `No module named '${top}'`); const mk = MODS[n]; if (!mk) throw err('ModuleNotFoundError', `No module named '${n}'`); m = new PyModule(n, mk(this)); this.mods.set(n, m); } return m; }
 
   // ---------------------------------------------------------------- text
-  str(v: V): string { if (typeof v === 'string') return v; if (v instanceof PyObj) { const f = v.cls.find('__str__'); if (f) return this.call(new PyBound(v, f), []); if (v.cls.sub(EXC.BaseException)) { const a = v.attrs.get('$args')?.a ?? []; return a.length === 0 ? '' : a.length === 1 ? (v.cls.sub(EXC.KeyError) ? this.repr(a[0]) : this.str(a[0])) : this.repr(new PyTuple(a)); } } return this.repr(v, true); }
+  str(v: V): string { if (typeof v === 'string') return v; if (v?.pyType && typeof v.str === 'string') return v.str; if (v instanceof PyObj) { const f = v.cls.find('__str__'); if (f) return this.call(new PyBound(v, f), []); if (v.cls.sub(EXC.BaseException)) { const a = v.attrs.get('$args')?.a ?? []; return a.length === 0 ? '' : a.length === 1 ? (v.cls.sub(EXC.KeyError) ? this.repr(a[0]) : this.str(a[0])) : this.repr(new PyTuple(a)); } } return this.repr(v, true); }
   repr(v: V, top = false, seen: V[] = []): string {
     if (v?.asSize) return v.asSize();
     switch (typeof v) { case 'string': return qs(v); case 'number': return fl(v); case 'bigint': return v.toString(); case 'boolean': return v ? 'True' : 'False'; } if (v === null || v === undefined) return 'None';
@@ -288,16 +301,24 @@ export class Py {
   }
   pct(s: string, b: V): string { const a = b instanceof PyTuple ? [...b.a] : [b]; const r = s.replace(/%(?:\((\w+)\))?([-+0 ]*)(\d+)?(?:\.(\d+))?([sdfrgex%])/g, (_, k, fl0, w, p, t) => { if (t === '%') return '%'; if (!k && !a.length) throw err('TypeError', 'not enough arguments for format string'); const v = k ? b.get(k) : a.shift(), num = 'dfgex'.includes(t); if (num && !isNum(v)) throw err('TypeError', `%${t} format: a real number is required, not ${tname(v)}`); const x = t === 'd' ? BigInt(Math.trunc(Number(v))) : v; return this.fmt(num ? x : t === 'r' ? this.repr(v) : this.str(v), `${fl0?.includes('-') ? '<' : num ? '' : w ? '>' : ''}${fl0?.includes('+') ? '+' : ''}${fl0?.includes('0') && num ? '0' : ''}${w ?? ''}${p !== undefined && t !== 'd' ? '.' + p : ''}${num ? t : ''}`); }); if (a.length && !(b instanceof PyDict)) throw err('TypeError', 'not all arguments converted during string formatting'); return r; }
 }
-const MAXD = 180, PYV = 13;
+const PIP: Record<string, string> = { numpy: 'numpy', pandas: 'pandas', matplotlib: 'matplotlib', sklearn: 'scikit-learn', torch: 'torch', joblib: 'joblib', tqdm: 'tqdm' };
+const MAXD = 180, PYV = 13, BLOCK = 100000;
 /** Small whole numbers come out of a Python set in order; text comes in the order it went in. */
 const setOrder = (a: V[]) => (a.every(x => typeof x === 'bigint' && x >= 0n && x < 1000n) && a.length < 40 ? [...a].sort((x, y) => Number(x - y)) : a);
 
+type Bad = NonNullable<Result['err']>;
+/** How Python would report it, with the file and the line it really came from. */
+export function report(py: Py, e: PyErr): Bad & { file: string; at: number } {
+  const w = py.where(e.line), syn = ['SyntaxError', 'IndentationError'].includes(e.type);
+  return { type: e.type, msg: e.msg, line: w.line, file: w.name, at: w.i, text: `${syn ? '' : 'Traceback (most recent call last):\n'}  File "${w.name}", line ${w.line}\n${w.text ? `    ${w.text}\n` : ''}${e.type}${e.msg ? `: ${e.msg}` : ''}` };
+}
+export const hashing = (py: Py) => setHash(o => { const f = o.cls.find('__hash__'); return f ? py.call(new PyBound(o, f), []) : undefined; });
 /** Runs a program and tells everything that happened. Never throws. */
 export function run(src: string, opt: Opt = {}): Result & { py: Py } {
-  const py = new Py(opt); setHash(o => { const f = o.cls.find('__hash__'); return f ? py.call(new PyBound(o, f), []) : undefined; }); for (const k in opt.seed ?? {}) py.top.v.set(k, opt.seed![k]); const base = new Set(py.top.v.keys()); let e: PyErr | null = null;
-  try { const t = parse(src); try { const g = py.exec(t, py.top); const r = g.next(); if (!r.done) throw err('SyntaxError', "'yield' outside function"); } catch (x) { e = py.wrap(x); if (!e.line) e.line = py.line; } } catch (x) { e = py.wrap(x); }
+  const py = new Py(opt); hashing(py); for (const k in opt.seed ?? {}) py.top.v.set(k, opt.seed![k]); const base = new Set(py.top.v.keys()); let e: PyErr | null = null;
+  try { const t = parse(src, py.add(opt.name ?? 'main.py', src)); try { const g = py.exec(t, py.top); const r = g.next(); if (!r.done) throw err('SyntaxError', "'yield' outside function"); } catch (x) { e = py.wrap(x); if (!e.line) e.line = py.line; } } catch (x) { e = py.wrap(x); }
+  if (e?.type === 'SystemExit') { const a = e.val instanceof PyObj ? e.val.attrs.get('$args')?.a?.[0] : undefined; py.code = a === undefined || a === null ? 0 : isInt(a) ? Number(a) : 1; if (typeof a === 'string') py.write(a + '\n'); e = null; } else py.code = e ? 1 : 0;
   const vars: Record<string, V> = {}; py.top.v.forEach((v, k) => { if (!base.has(k)) vars[k] = v; }); const out = py.out.join('');
   if (py.opt.trace) py.steps.push({ line: 0, vars: Object.fromEntries(Object.entries(vars).filter(([, v]) => !(v instanceof PyFunc || v instanceof PyClass || v instanceof PyModule)).map(([k, v]) => [k, py.short(v)])), out: py.len, fn: '' });
-  if (!e) return { out, steps: py.steps, vars, py }; const src1 = src.split('\n')[e.line - 1]?.trim(), syn = ['SyntaxError', 'IndentationError'].includes(e.type);
-  return { out, steps: py.steps, vars, py, cut: e.fatal, err: { type: e.type, msg: e.msg, line: e.line, text: `${syn ? '' : 'Traceback (most recent call last):\n'}  File "main.py", line ${e.line}\n${src1 ? `    ${src1}\n` : ''}${e.type}${e.msg ? `: ${e.msg}` : ''}` } };
+  return e ? { out, steps: py.steps, vars, py, cut: e.fatal, err: report(py, e) } : { out, steps: py.steps, vars, py };
 }

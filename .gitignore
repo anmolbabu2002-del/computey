@@ -44,3 +44,7 @@ yarn-error.*
 e2e/web/
 *.apk
 *.aab
+
+# written by e2e/bench.ts
+e2e/bench.json
+e2e/tasks.json

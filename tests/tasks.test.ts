@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { CONCEPT, LESSON_BY_ID, WORLDS } from '../src/content';
 import { judge } from '../src/editor/grade';
 import { TASKS } from '../src/editor/tasks';
+import { NOTES } from '../src/notebook/tasks';
+import { TERMS } from '../src/shell/tasks';
 
 const bare = (s: string) => s.replace(/\*\*|`/g, '');
 test('every program somebody has to write can be written, and is not finished yet', () => {
@@ -16,5 +18,5 @@ test('every program somebody has to write can be written, and is not finished ye
     for (const x of t.sol.split('\n')) assert.ok(x.length <= 58, `${id}: long line ${x}`);
   }
 });
-test('the Python world ends every lesson with real code', () => { const w = WORLDS.find(x => x.id === 'code')!; for (const l of w.units.flatMap(u => u.lessons)) if (l.id !== 'code/the-coder-s-toolbox') assert.ok(TASKS[l.id], l.id); });
+test('the Python world ends every lesson with a real tool: editor, notebook or terminal', () => { const w = WORLDS.find(x => x.id === 'code')!; for (const l of w.units.flatMap(u => u.lessons)) assert.equal([TASKS, NOTES, TERMS].filter(t => t[l.id]).length, 1, l.id); });
 test('every stage belongs to a task', () => assert.match(readFileSync('src/play/code.ts', 'utf8'), /STAGES/));

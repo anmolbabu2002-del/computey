@@ -52,7 +52,7 @@ import { Spider } from './w03/spider';
 import { Snail } from './w03/snail';
 import { Wizard } from './w03/wizard';
 import { Cafe4 } from './w03/cafe';
-import { Workshop } from './w03/workshop';
+import { Aquarium, Berries, Comic, Painter, Pipes, Popcart } from './w03/bench';
 import { Bath } from './w03/bath';
 import { Archer } from './w04/archer';
 import { Sail } from './w04/sail';
@@ -247,7 +247,12 @@ export const PLAY: Record<string, PlayDef> = {
   'code/how-fast-is-it': { bg: '#BEE6F7', dark: false, bar: '#A3172A', art: ['🐢', 'Slow and steady'], el: Snail },
   'code/think-like-an-algorithm': { bg: '#0F2E2A', dark: true, bar: '#E8C15A', art: ['♟️', 'Deep thinker'], el: Wizard },
   'code/stacks-queues-and-trees': { bg: '#FFE7BF', dark: false, bar: '#D9472B', art: ['🥞', 'Pancake stack'], el: Cafe4 },
-  'code/the-coder-s-toolbox': { bg: '#E8CFA0', dark: false, bar: '#F28C28', art: ['🧰', 'Toolbox'], el: Workshop },
+  'code/the-notebook': { bg: '#FFE3E8', dark: false, bar: '#C2185B', art: ['📓', 'Page turner'], el: Berries },
+  'code/the-terminal': { bg: '#22304C', dark: true, bar: '#17B26A', art: ['🐭', 'Path finder'], el: Pipes },
+  'code/programs-with-settings': { bg: '#5BC0DE', dark: false, bar: '#C2203A', art: ['🍿', 'Popcorn boss'], el: Popcart },
+  'code/git-save-points': { bg: '#E8CFA0', dark: false, bar: '#F28C28', art: ['🎨', 'Time painter'], el: Painter },
+  'code/branches-and-teams': { bg: '#FFE14D', dark: false, bar: '#E8334F', art: ['💬', 'Comic author'], el: Comic },
+  'code/a-box-for-every-project': { bg: '#E8CFA0', dark: false, bar: '#2F8FE8', art: ['🐠', 'Tank keeper'], el: Aquarium },
   'code/clean-code-tests-debugging': { bg: '#C9EDF2', dark: false, bar: '#0E7D94', art: ['🧼', 'Squeaky clean'], el: Bath },
   'linalg/what-is-a-vector': { bg: '#1F4D36', dark: true, bar: '#FFD84A', art: ['🏹', 'Arrow maker'], el: Archer },
   'linalg/add-subtract-stretch': { bg: '#1B7FAE', dark: true, bar: '#FFD84A', art: ['⛵', 'Wind rider'], el: Sail },

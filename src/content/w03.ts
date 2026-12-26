@@ -1,4 +1,4 @@
-import { world, unit, lesson as L, learn, say, mc, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, tree, time, emo, big, mats, stack } from './dsl';
+import { world, unit, lesson as L, learn, say, mc, on, multi, tf, fill, num, match, order, sort, code, bug, out, lab, gen, flow, py, table, cmp, bars, plot, tree, time, emo, big, mats, stack } from './dsl';
 import * as M3 from './more3';
 import * as M1 from './more1';
 
@@ -193,6 +193,70 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
     ]),
     M1.files,
   ]),
+  unit('Your workbench', 'Notebook, terminal, Git: the tools of every ML job.', [
+    L('The notebook', 'Code, results and notes on one page', [
+      learn('Notebook', 'A document of small code cells, each with its result right below.', '**Jupyter** and **Google Colab** are where most data work starts. Write a little, run it, look, think, write some more.', flow('Write a cell', 'Run it', 'Look', 'Think')),
+      mc('What appears under a cell when its last line is only a name, like `df`?', ['The value of that name', 'Nothing, you always need print', 'An error'], 'Notebooks show the last line of a cell by themselves. Tables even look pretty.'),
+      learn('Notebook memory', 'All names the cells have made so far, kept until you restart.', 'The page and the memory are **two different things**. Delete a cell, and its variable still lives on!', emo('📓', '≠', '🧠')),
+      on('Notebook memory', mc('You run the cell `x = x + 1` three times. x was 0. What is it now?', ['3', '1', '0'], 'The memory keeps every run. The page only shows the cell once.')),
+      on('Notebook memory', tf('After “Restart”, all variables are gone although the code is still on the page.', true, 'Restart empties the memory, not the page. Then run the cells again.')),
+      on('Notebook', order('Before you show a notebook to someone', ['Restart it', 'Run all cells from the top', 'Check every result', 'Share it'], 'If it survives a restart, it works for others too.')),
+      on('Notebook memory', bug('It ran yesterday, but after a restart one cell fails. Which line is to blame?', 'prices = [3, 4, 5]\ntotal = sum(prices)\nprint(totals)', 3, '`totals` came from a cell that was deleted. It only lived on in the memory.')),
+      on('Notebook', sort('Notebook or script file?', { 'Notebook': ['Exploring new data', 'Trying out a plot'], 'Script': ['Training all night', 'Running every hour'] }, 'Explore in a notebook. When it works and must run alone, move it into a script.')),
+    ]),
+    L('The terminal', 'Drive a computer by typing', [
+      learn('Terminal', 'A window where you control the computer by typing commands.', 'Machines with big GPUs have no screen and no mouse. **You type, they do.**', table(['Command', 'Does'], [['ls', 'list files'], ['cat a.txt', 'show a file'], ['python a.py', 'run a program']])),
+      match([['`ls`', 'List files'], ['`cat`', 'Show a file'], ['`mv`', 'Move or rename'], ['`mkdir`', 'Make a folder'], ['`rm`', 'Delete, for good']], 'Match the command to its job'),
+      learn('Working folder', 'The folder your terminal is standing in right now.', 'Every name you type is searched **from where you stand**. `cd` walks, `..` means one folder up, `.` means here.', flow('home', 'cd project', 'cd ..', 'home')),
+      on('Working folder', mc('You stand in `home/data`. How do you get to `home/code`?', ['`cd ../code`', '`cd code`', '`cd data/code`'], 'One up, then down into code.')),
+      on('Working folder', mc('`python train.py` says: FileNotFoundError: cats.csv. The file exists! What’s the likely reason?', ['You stand in another folder', 'Python is broken', 'The file is too big'], 'A bare file name is looked for in the working folder only. `ls` shows what is there.')),
+      learn('Pipe', 'The sign | hands the output of one command to the next.', 'Each tool does one small thing. **Pipes** join them into something clever. And `>` pours the result into a file.', py('grep sleepy cats.csv | wc -l', '3')),
+      on('Pipe', mc('What does `grep error log.txt | wc -l` answer?', ['How many lines contain “error”', 'The first error', 'It deletes the errors'], '`grep` finds the lines, `wc -l` counts them.')),
+      on('Pipe', tf('`python train.py > out.txt` shows the results on the screen.', false, 'The arrow sends them into the file. Read it with `cat out.txt`.')),
+      on('Terminal', bug('Someone wants to look at a file. Which command is a terrible idea?', 'ls\ncat notes.txt\nrm notes.txt', 3, '`rm` deletes, without asking and without a bin to rescue it from.')),
+    ]),
+    L('Programs with settings', 'python train.py --lr 0.1', [
+      learn('Script', 'A program in a .py file that runs from top to bottom.', 'A notebook needs you. A **script** works alone, all night long, on a computer far away.', flow('train.py', 'python train.py', 'model')),
+      on('Script', tf('A script can run for hours while you sleep.', true, 'That’s why real training runs are scripts, not notebooks.')),
+      learn('Command-line argument', 'A setting you give to a program when you start it.', 'Don’t edit the code for every experiment. Pass the setting from outside: **`--lr 0.1`**', py('p = argparse.ArgumentParser()\np.add_argument("--lr", type=float)\nargs = p.parse_args()\nprint(args.lr)')),
+      on('Command-line argument', mc('A program has the setting `--epochs`. How do you start it with 10 epochs?', ['`python train.py --epochs 10`', '`python train.py epochs = 10`', '`python 10 train.py`'], 'Two dashes, the name, a space, the value.')),
+      on('Command-line argument', code('Read a whole number called size', 'p.add_argument("[[--size]]", type=[[int]])\nargs = p.parse_args()\nprint(args.[[size]])', ['float', 'size()', 'str'], 'Everything typed in a terminal is text. `type=int` turns it into a number.')),
+      learn('Log file', 'A file where a program writes down what happens while it runs.', 'Run ten experiments, keep ten **logs**, compare them tomorrow. Memory fades, files don’t.', table(['file', 'last line'], [['lr01.log', 'loss 0.42'], ['lr10.log', 'loss 0.07']])),
+      on('Log file', mc('How do you keep what a run prints?', ['`python train.py > run1.log`', '`python train.py | run1.log`', '`python run1.log`'], '`>` pours the output into a file. `|` would hand it to another program.')),
+      on('Log file', multi('What belongs into the log of an experiment?', ['The settings', 'The loss over time', 'The random seed'], ['Your password', 'The weather'], 'In three weeks you want to know exactly how you got that number.')),
+    ]),
+    L('Git save points', 'A time machine for your code', [
+      learn('Git', 'A tool that remembers every version of your project.', 'No more `train_final_v2_REAL.py`. **Git** remembers every version, with date and message.', flow('Edit', 'git add', 'git commit')),
+      on('Git', tf('With git you can get back a file that you deleted by mistake.', true, '`git restore train.py` brings back the last saved version.')),
+      learn('Commit', 'One save point: a snapshot of your files with a message.', 'First you put files **on the list** (`git add`), then you **save** the list (`git commit`).', time(['Mon', 'First model'], ['Tue', 'Fix the labels'], ['Wed', 'Train longer'])),
+      on('Commit', order('Make a save point', ['Change some files', '`git status` to see what changed', '`git add` to pick them', '`git commit -m "why"` to save'], 'Commit small and often. Future you will be grateful.')),
+      on('Commit', mc('Which message helps most in half a year?', ['“Shuffle rows before splitting”', '“changes”', '“asdf”'], 'Say **what** you did or why. You’re writing to your future self.')),
+      learn('Diff', 'The exact lines that changed: minus is old, plus is new.', '`git diff` is the first thing to look at when something suddenly breaks.', py('- epochs = 5\n+ epochs = 50')),
+      on('Diff', mc('A diff shows `- lr = 0.1` and `+ lr = 0.01`. What happened?', ['The learning rate went from 0.1 to 0.01', 'It went from 0.01 to 0.1', 'Both lines are in the file'], 'Minus was before, plus is now.')),
+      on('Git', multi('Which should never go into git?', ['Passwords', 'API keys', 'Private customer data'], ['Your training script', 'A README'], 'Put their names into `.gitignore`. Leaked keys are found by robots within minutes!')),
+    ]),
+    L('Branches and teams', 'Work together without fear', [
+      learn('Branch', 'A separate line of save points, for trying something out.', 'A **parallel world** for your idea. If it’s great, bring it home. If not, throw it away. `main` never notices.', flow('main', 'branch: idea', 'merge back')),
+      on('Branch', mc('You’re not sure your idea will work. Where do you try it?', ['On a new branch', 'Straight on main', 'In a copy on the desktop'], '`git switch -c my-idea`: one second, zero risk.')),
+      on('Branch', order('From idea to main', ['Make a branch', 'Change and commit', 'Test it', 'Switch to main', 'Merge the branch'], 'In a team, someone reads your branch first. That’s a pull request.')),
+      learn('Merge conflict', 'Two branches changed the same line, so you must choose.', 'Git joins most changes alone. But if two people change **the same line**, it asks a human.', py('<<<<<<< HEAD\nlayers = 8\n=======\nlayers = 1\n>>>>>>> faster')),
+      on('Merge conflict', mc('What do you do with a merge conflict?', ['Pick the right lines, delete the markers, commit', 'Delete the project and start again', 'Wait until git decides'], 'It’s not an error, only a question. Answer it, then add and commit.')),
+      on('Merge conflict', tf('If two people change different files, git usually merges them without help.', true, 'Conflicts only appear where the same lines were touched.')),
+      learn('Remote repository', 'The shared copy of a project on a server such as GitHub.', '`git push` sends your save points up, `git pull` brings the others’ down. GitHub is where the world’s ML code lives.', cmp(['git push', ['You → server']], ['git pull', ['Server → you']])),
+      on('Remote repository', match([['`git push`', 'Send your commits'], ['`git pull`', 'Get the others’ commits'], ['`git clone`', 'Copy a whole project'], ['Pull request', 'Ask to merge your branch']], 'Match the word to its job')),
+    ]),
+    L('A box for every project', 'Libraries without fights', [
+      learn('Package', 'Ready-made code by others that you install with one command.', 'NumPy, pandas, PyTorch: all **packages**. `pip install` fetches them from a public shelf called PyPI.', flow('PyPI', 'pip install numpy', 'import numpy')),
+      on('Package', mc('Python says: ModuleNotFoundError: No module named ‘pandas’. What now?', ['`pip install pandas`', 'Delete Python', 'Rename your file'], 'The package isn’t installed here. One command fixes it.')),
+      on('Package', mc('Which command installs what you import as `sklearn`?', ['`pip install scikit-learn`', '`pip install learn`', '`import scikit-learn`'], 'Sometimes the two names differ: a classic beginner trap.')),
+      learn('Virtual environment', 'A private box of libraries for one project.', 'Project A needs version 1, project B needs version 2. Give each its **own box** and nobody fights.', stack(['Your project', 'Its own libraries', 'Python'])),
+      on('Virtual environment', order('Start a clean new project', ['Make a folder', '`python -m venv .venv`', '`source .venv/bin/activate`', '`pip install` what you need'], 'Make it a habit: one box for each project.')),
+      learn('Requirements file', 'A list of a project’s packages with their exact versions.', 'The box is heavy, the **list** is light. Share the list, and anyone can build the same box.', py('numpy==2.3.5\npandas==2.3.3')),
+      on('Requirements file', mc('Why list exact versions in `requirements.txt`?', ['So others can rebuild the same setup', 'To make the code faster', 'Python demands it'], 'It’s part of making results repeatable.')),
+      on('Virtual environment', tf('The .venv folder should be saved in git.', false, 'It’s huge and only fits your computer. Save requirements.txt instead.')),
+      on('Requirements file', mc('How do you install everything from a list?', ['`pip install -r requirements.txt`', '`pip freeze requirements.txt`', '`python requirements.txt`'], '`-r` means read from a file. `pip freeze` writes such a list.')),
+    ]),
+  ]),
   unit('Think fast', 'Speed, memory and clever algorithms.', [
     L('How fast is it?', 'Big-O without the fear', [
       learn('Big-O notation', 'How running time grows as the data grows.', 'Don’t count seconds. Ask: if the data gets **10× bigger**, how much slower is it?', table(['Name', '10× data'], [['O(1)', 'same time'], ['O(n)', '10× slower'], ['O(n²)', '100× slower']])),
@@ -207,17 +271,6 @@ export default world({ id: 'code', name: 'Code Camp', tag: 'Python, NumPy and Pa
     ]),
     M1.algos,
     M3.structures,
-    L('The coder’s toolbox', 'Notebook, terminal, Git', [
-      learn('Notebook', 'A document that mixes code, results and notes.', '**Jupyter** and **Google Colab** run code in small cells, with the result right below. Great for exploring.', flow('Write a cell', 'Run it', 'See the result')),
-      tf('Running notebook cells out of order can give confusing results.', true, 'Old variables hang around. Use “Restart and run all” before trusting a notebook.'),
-      learn('Terminal', 'A window where you control the computer by typing.', 'Servers and GPUs rarely have a mouse. You type commands instead.', table(['Command', 'Does'], [['ls', 'list files'], ['cd data', 'enter folder'], ['python a.py', 'run a script']])),
-      match([['`ls`', 'List files'], ['`cd`', 'Change folder'], ['`pip install`', 'Add a library'], ['`python train.py`', 'Run a script']], 'Match the command'),
-      learn('Git', 'A tool that remembers every version of your code.', '**Git** is a time machine for code. Each save point is a **commit**. GitHub stores it online.', flow('Edit', 'git add', 'git commit', 'git push')),
-      order('Save your work to GitHub', ['Change some files', '`git add` to pick them', '`git commit` to save a snapshot', '`git push` to upload'], 'Commit small and often. Future you will be grateful.'),
-      learn('Virtual environment', 'A private box of libraries for one project.', 'Project A needs version 1, project B needs version 2. Give each its **own box** and nobody fights.', stack(['Your project', 'Its own libraries', 'Python'])),
-      mc('Why list exact library versions in `requirements.txt`?', ['So others can rebuild the same setup', 'To make the code faster', 'Python demands it'], 'It’s part of making results repeatable.'),
-      multi('Which should never go on GitHub?', ['Passwords', 'API keys', 'Private customer data'], ['Your training script', 'A README'], 'Leaked keys are found by robots within minutes!'),
-    ]),
     L('Clean code, tests, debugging', 'Habits that separate pros from hobbyists', [
       learn('Unit test', 'A tiny program that checks one piece of your code.', 'Tests catch bugs while you sleep. Write what you **expect**, and let the computer check.', py('def test_norm():\n    x = scale([1, 3])\n    assert sum(x) == 0')),
       mc('What does `assert` do?', ['Stops the program if it’s false', 'Prints the value on screen', 'Fixes the value for you'], 'It’s you saying “this **must** be true”.'),

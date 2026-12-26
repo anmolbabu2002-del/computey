@@ -118,10 +118,22 @@ module.exports = {
     await c.tap('room-3'); await c.wait(300); await c.shot(); await c.tap('room-0'); await c.wait(1700); await c.tap('room-4'); await c.wait(1700); for (const i of [0, 1, 3, 2, 3, 4, 5, 6]) { await c.tap('room-' + i); await c.wait(150); } await c.wait(600); await c.shot(); await c.wait(2000); for (const i of [0, 1, 3, 4, 2, 5, 6]) { await c.tap('room-' + i); await c.wait(150); if (i === 4) await c.shot(); } await c.wait(700); await c.shot(); await go(c);
     await c.tap('right'); await c.wait(300); await c.shot(); for (const s of ['left', 'right', 'right', 'left', 'left', 'right']) { await c.tap(s); await c.wait(250); if (s === 'right') await c.shot(); } await c.wait(500); await go(c);
   },
-  'the-coder-s-toolbox': async c => {
-    await c.tap('cell-1'); await c.wait(400); for (let i = 0; i < 3; i++) await c.tap('cell-' + i); await c.wait(600); await c.shot(); await c.wait(1800); await c.tap('cell-1'); await c.tap('cell-2'); await c.wait(500); await c.shot(); await c.tap('restart'); await go(c);
-    for (const k of [0, 3]) { await c.tap('cmd-' + k); await c.wait(300); } await c.shot(); for (const k of [1, 0, 3, 0]) { await c.tap('cmd-' + k); await c.wait(300); } await c.shot(); await c.tap('cmd-4'); await c.wait(300); await go(c);
+  'the-notebook': async c => {
+    await c.tap('card-1'); await c.wait(300); await c.shot(); for (let i = 0; i < 3; i++) await c.tap('card-' + i); await c.wait(500); await c.shot(); await c.wait(1500); await c.tap('card-2'); await c.wait(300); await c.tap('card-1'); await c.wait(400); await c.shot(); await c.tap('card-2'); await c.wait(500); await c.shot(); await c.tap('card-1'); await c.wait(1300); await c.shot(); await c.tap('empty'); await go(c);
+  },
+  'the-terminal': async c => {
+    await c.drag('tool-count', .36, .47); await c.drag('tool-cat', .65, .47); await c.wait(1300); await c.shot(); await c.wait(3200); await c.shot(); await c.drag('tool-cat', .36, .47); await c.wait(300); await c.shot(); await c.drag('tool-count', .65, .47); await c.wait(2600); await c.shot(); await c.wait(1800); await c.drag('tool-count', .65, .47); await c.drag('tool-uniq', .36, .47); await c.wait(2500); await go(c);
+  },
+  'programs-with-settings': async c => {
+    await c.tap('opt-big'); await c.tap('start'); await c.wait(1000); await c.shot(); await c.wait(1400); await c.tap('opt-big'); await c.tap('start'); await c.wait(1000); await c.shot(); await c.wait(1600); await c.tap('opt-big'); await c.wait(200); await c.shot(); await c.tap('start'); await c.wait(1000); await c.shot(); await c.wait(1700); await c.tap('opt-sweet'); await c.tap('opt-big'); await c.wait(200); await c.shot(); await c.tap('start'); await go(c);
+  },
+  'git-save-points': async c => {
     await c.tap('git-commit'); await c.wait(300); await c.shot(); for (let i = 0; i < 3; i++) { if (i) await c.tap('git-paint'); await c.tap('git-add'); await c.wait(150); if (i === 1) await c.shot(); await c.tap('git-commit'); await c.wait(300); } await c.wait(1700); await c.shot(); await c.tap('com-0'); await c.wait(300); await c.tap('com-2'); await c.wait(400); await go(c);
+  },
+  'branches-and-teams': async c => {
+    await c.tap('split'); await c.wait(500); await c.shot(); await c.tap('end-🚀'); await c.wait(1100); await c.shot(); await c.tap('join'); await c.wait(1000); await c.shot(); await c.wait(1900); await c.shot(); await c.tap('hat-1'); await go(c);
+  },
+  'a-box-for-every-project': async c => {
     await c.shot(); await c.tap('both'); await c.wait(1300); await c.shot(); await c.wait(1500); await c.shot(); await c.drag('fish-old', .27, .4); await c.wait(400); await c.drag('fish-new', .73, .4); await c.wait(700); await go(c);
   },
   'clean-code-tests-debugging': async c => {

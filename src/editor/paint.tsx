@@ -23,5 +23,5 @@ export function paintLine(s: string, q = ''): { ts: Tok[]; q: string } {
 /** The open triple quote at the start of every line. */
 export const quotes = (ls: string[]) => { let q = ''; return ls.map(l => { const was = q; if (q || l.includes('"""') || l.includes("'''")) q = paintLine(l, q).q; return was; }); };
 export const CodeRow = React.memo(function CodeRow({ s, q, size, lh }: { s: string; q: string; size: number; lh: number }) {
-  return <Text allowFontScaling={false} numberOfLines={1} ellipsizeMode="clip" style={{ fontFamily: F.m, fontSize: size, lineHeight: lh, height: lh, color: INK.id, whiteSpace: 'pre' } as any}>{paintLine(s, q).ts.map((x, i) => <Text key={i} style={x.t === HOLE ? { color: INK.hole, backgroundColor: '#5A4A12' } : { color: x.c }}>{x.t}</Text>)}{s === '' ? ' ' : ''}</Text>;
+  return <Text allowFontScaling={false} numberOfLines={1} ellipsizeMode="clip" style={{ fontFamily: F.m, fontSize: size, lineHeight: lh, height: lh, color: INK.id, whiteSpace: 'pre' } as any}>{(q === '-' ? [{ t: s, c: '#DDE6F5' }] : paintLine(s, q).ts).map((x, i) => <Text key={i} style={x.t === HOLE ? { color: INK.hole, backgroundColor: '#5A4A12' } : { color: x.c }}>{x.t}</Text>)}{s === '' ? ' ' : ''}</Text>;
 });

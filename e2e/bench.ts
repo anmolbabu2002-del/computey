@@ -1,0 +1,13 @@
+/** Writes bench.json: what to type in every notebook and terminal lesson. Run with: npx tsx e2e/bench.ts [folder] */
+import { writeFileSync } from 'node:fs';
+import { RUN_ALL } from '../src/notebook/task';
+import { NOTES } from '../src/notebook/tasks';
+import { Shell } from '../src/shell/shell';
+import { TERMS } from '../src/shell/tasks';
+const out: Record<string, unknown> = {};
+for (const [id, k] of Object.entries(NOTES)) out[id] = { kind: 'nb', ideas: [...new Set(k.steps.map(s => s.c ?? k.c))], steps: k.steps.map(s => ({ restart: s.restart, all: s.sol === RUN_ALL, cell: typeof s.sol === 'number' ? s.sol : undefined, sol: s.sol })) };
+for (const [id, k] of Object.entries(TERMS)) {
+  const sh = new Shell({ files: { ...k.files }, dirs: k.dirs, git: {} }); if (k.cwd) sh.cwd = k.cwd; k.before?.forEach(c => sh.run(c));
+  out[id] = { kind: 'term', ideas: [...new Set(k.steps.map(s => s.c ?? k.c))], steps: k.steps.map(s => { const was = { ...sh.files }; s.edit?.(sh.files); const files = Object.fromEntries(Object.keys(sh.files).filter(f => sh.files[f] !== was[f]).map(f => [sh.cwd && f.startsWith(sh.cwd + '/') ? f.slice(sh.cwd.length + 1) : f, sh.files[f]])), solved = !!s.edit && s.test({ cmd: '', out: '', code: 0, sh, saved: '*' }) === null; if (!solved) s.sol.forEach(c => sh.run(c)); return { files, cmds: solved ? [] : s.sol }; }) };
+}
+writeFileSync((process.argv[2] ?? 'e2e') + '/bench.json', JSON.stringify(out));

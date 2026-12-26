@@ -10,9 +10,9 @@ const OPS = ['**=', '//=', '>>=', '<<=', '...', '!=', '==', '<=', '>=', '->', '+
 const ESC: Record<string, string> = { n: '\n', t: '\t', r: '\r', '\\': '\\', "'": "'", '"': '"', '0': '\0', '\n': '', a: '\x07', b: '\b' };
 const syn = (m: string, line: number) => new PyErr('SyntaxError', m, line);
 
-export function lex(src: string): Tok[] {
+export function lex(src: string, from = 0): Tok[] {
   const s = src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\u00a0/g, ' ') + '\n', out: Tok[] = [], ind = [0], open: [string, number][] = [];
-  let i = 0, line = 1, start = 0, bol = true;
+  let i = 0, line = 1 + from, start = 0, bol = true;
   const push = (t: Tok['t'], v: string, l = line) => out.push({ t, v, line: l, col: i - start });
   while (i < s.length) {
     if (bol && !open.length) {
@@ -111,7 +111,7 @@ class Parser {
     const e = this.tuple();
     if (this.is('=')) { const vs = [chk(e)]; let v: Node = e; while (this.eat('=')) { v = this.is('yield') ? this.yield_() : this.tuple(); if (this.is('=')) vs.push(chk(v)); } return { k: 'assign', line, vs, e: v }; }
     if (this.t.t === 'op' && AUG.has(this.t.v)) { const op = this.ts[this.i++].v.slice(0, -1); chk(e); if (e.k === 'tuple' || e.k === 'list') throw syn(`'${e.k}' is an illegal expression for augmented assignment`, line); return { k: 'aug', line, v: e, op, e: this.tuple() }; }
-    if (this.is(':') && (e.k === 'name' || e.k === 'attr')) { this.i++; this.expr(); return this.eat('=') ? { k: 'assign', line, vs: [e], e: this.tuple() } : { k: 'pass', line }; }
+    if (this.is(':') && (e.k === 'name' || e.k === 'attr')) { this.i++; this.expr(); return this.eat('=') ? { k: 'assign', line, vs: [e], e: this.tuple(), note: e.v } : { k: 'pass', line, note: e.v }; }
     return { k: 'expr', line, e };
   }
   yield_(): Node { const line = this.line; this.need('yield'); if (this.eat('from')) return { k: 'yieldfrom', line, e: this.expr() }; return { k: 'yield', line, e: this.t.t === 'nl' || this.is(')') || this.t.t === 'end' ? null : this.tuple() }; }
@@ -195,4 +195,5 @@ function locals(ps: { n: string }[], b: Node[]) {
   walk(b, n => { if (n.k === 'assign') n.vs.forEach(add); else if (n.k === 'aug' || n.k === 'for' || n.k === 'walrus') add(n.v); else if (n.k === 'def' || n.k === 'class') { s.add(n.name); return false; } else if (n.k === 'lambda' || n.k === 'comp') return false; else if (n.k === 'global' || n.k === 'nonlocal') n.ns.forEach((x: string) => out.add(x)); else if (n.k === 'with') n.it.forEach((x: any) => x[1] && add(x[1])); else if (n.k === 'h' && n.as) s.add(n.as); else if (n.k === 'import') n.ms.forEach((m: any) => s.add(m[1] || m[0].split('.')[0])); else if (n.k === 'from') n.ns.forEach((m: any) => s.add(m[1])); });
   out.forEach(x => s.delete(x)); return s;
 }
-export const parse = (src: string): Node[] => new Parser(lex(src)).file();
+/** `from` shifts the line numbers, so every notebook cell and every file keeps its own. */
+export const parse = (src: string, from = 0): Node[] => new Parser(lex(src, from)).file();

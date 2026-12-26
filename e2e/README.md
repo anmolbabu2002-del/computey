@@ -47,3 +47,7 @@ node e2e/coach.js 0 1
 ```bash
 node e2e/ladder.js
 ```
+
+## Notebook and terminal lessons
+
+`npx tsx e2e/bench.ts` writes down what to type, then `node e2e/bench.js <prefix> 390 844 code/the-terminal,code/the-notebook 300` types it key by key (the last number is the height of the on-screen keyboard).

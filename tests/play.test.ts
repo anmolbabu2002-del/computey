@@ -9,6 +9,8 @@ import { type Item, flashbacks } from '../src/engine/session';
 import { firstMemory } from '../src/engine/memory';
 import { DAY, rngOf } from '../src/engine/util';
 import { sane } from '../src/store/sane';
+import { NOTES } from '../src/notebook/tasks';
+import { TERMS } from '../src/shell/tasks';
 
 /** lesson id -> source of its hand-made game */
 const games = (() => {
@@ -17,12 +19,15 @@ const games = (() => {
   return Object.fromEntries([...src.matchAll(/^\s*'([^']+)': \{.*?el: (\w+) \}/gm)].map(m => [m[1], { name: m[2], src: file[m[2]] }]));
 })();
 
+/** Ideas practised in the notebook or terminal that follows a game */
+const acts = (id: string) => [...(NOTES[id] ? NOTES[id].steps.map(s => s.c ?? NOTES[id].c) : []), ...(TERMS[id] ? TERMS[id].steps.map(s => s.c ?? TERMS[id].c) : [])];
+
 test('every hand-made lesson exists, has its own game and practises all of its ideas', () => {
   assert.ok(Object.keys(games).length >= 12);
   assert.equal(new Set(Object.values(games).map(g => g.name)).size, Object.keys(games).length, 'two lessons share a game');
   for (const [id, g] of Object.entries(games)) {
     const l = LESSON_BY_ID[id]; assert.ok(l, `${id} is not a lesson`); assert.ok(g.src, `${id} has no source`);
-    for (const c of l.concepts) assert.ok(g.src.includes(`'${c}'`) || g.src.includes(` c="${c}"`), `${id} never practises ${c}`);
+    for (const c of l.concepts) assert.ok(g.src.includes(`'${c}'`) || g.src.includes(` c="${c}"`) || acts(id).includes(c), `${id} never practises ${c}`);
     for (const m of g.src.matchAll(/(?:g\.(?:ok|no)\('|<Ask [^>]*? c=")([a-z0-9-]+)['"]/g)) assert.ok(CONCEPT[m[1]], `${id} reports an unknown idea ${m[1]}`);
     assert.ok(g.src.includes('g.end()'), `${id} never ends`);
   }
