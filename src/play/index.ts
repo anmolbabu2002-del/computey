@@ -144,6 +144,29 @@ import { Heavy } from './w07/heavy';
 import { Marble } from './w07/marble';
 import { Jury } from './w07/jury';
 import { Kitty } from './w07/kitty';
+import { Skewer } from './w08/skewer';
+import { Curling } from './w08/curling';
+import { Lift } from './w08/lift';
+import { Dolphin } from './w08/dolphin';
+import { Reunion } from './w08/reunion';
+import { Snowman } from './w08/snowman';
+import { Purr } from './w08/purr';
+import { Splash } from './w08/splash';
+import { Gelato } from './w08/gelato';
+import { Toaster } from './w08/toaster';
+import { Fisher } from './w08/fisher';
+import { Racer } from './w08/racer';
+import { Climber } from './w08/climber';
+import { Umbrella } from './w08/umbrella';
+import { Escape } from './w08/escape';
+import { Bears } from './w08/bears';
+import { Carnival } from './w08/carnival';
+import { Camp } from './w08/camp';
+import { Kites } from './w08/kites';
+import { Raft } from './w08/raft';
+import { Truffle } from './w08/truffle';
+import { Derby } from './w08/derby';
+import { Teddy } from './w08/teddy';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -290,4 +313,27 @@ export const PLAY: Record<string, PlayDef> = {
   'data/pipelines': { bg: '#EBE0F7', dark: false, bar: '#3F78D8', art: ['🧵', 'Pipeline'], el: Marble },
   'data/labels': { bg: '#DCE4F8', dark: false, bar: '#7D55C7', art: ['✏️', 'Label maker'], el: Jury },
   'data/data-augmentation': { bg: '#F6D3EA', dark: false, bar: '#DB3F6B', art: ['🪞', 'Mirror trick'], el: Kitty },
+  'classic/linear-regression': { bg: '#FFE3B0', dark: false, bar: '#E0523A', art: ['📈', 'Line of best fit'], el: Skewer },
+  'classic/how-wrong-are-we': { bg: '#DDF0FA', dark: false, bar: '#2D7FC1', art: ['📉', 'Error hunter'], el: Curling },
+  'classic/many-clues-at-once': { bg: '#262B52', dark: true, bar: '#FFC94A', art: ['🎛️', 'Many dials'], el: Lift },
+  'classic/bending-the-line': { bg: '#A9E0F2', dark: false, bar: '#1E86B8', art: ['🎋', 'Bent bamboo'], el: Dolphin },
+  'classic/the-regression-family': { bg: '#EFD9F2', dark: false, bar: '#B8429A', art: ['👪', 'The family'], el: Reunion },
+  'classic/how-long-does-it-last': { bg: '#CFE4FA', dark: false, bar: '#3C77C9', art: ['⏳', 'Survivor'], el: Snowman },
+  'classic/logistic-regression': { bg: '#FBD7D9', dark: false, bar: '#D84A5B', art: ['🎚️', 'Yes-no switch'], el: Purr },
+  'classic/learning-from-being-wrong': { bg: '#BDEBE3', dark: false, bar: '#149084', art: ['🥋', 'Bounce back'], el: Splash },
+  'classic/more-than-two-classes': { bg: '#FFE4EC', dark: false, bar: '#E04D7C', art: ['🍨', 'Three flavours'], el: Gelato },
+  'classic/the-confusion-matrix': { bg: '#F3E3C8', dark: false, bar: '#C25A26', art: ['🤯', 'Unconfused'], el: Toaster },
+  'classic/precision-and-recall': { bg: '#A6D8E8', dark: false, bar: '#D9583A', art: ['🎣', 'Careful catch'], el: Fisher },
+  'classic/f1-and-friends': { bg: '#E4E7EC', dark: false, bar: '#DB3A34', art: ['🏅', 'F1 medal'], el: Racer },
+  'classic/roc-and-auc': { bg: '#DCD0F7', dark: false, bar: '#E04458', art: ['🚨', 'Curve rider'], el: Climber },
+  'classic/can-you-trust-90': { bg: '#C3DDF6', dark: false, bar: '#DF4B3C', art: ['🌦️', 'Honest forecast'], el: Umbrella },
+  'classic/scores-for-special-cases': { bg: '#4A3020', dark: true, bar: '#FFCF4D', art: ['🏆', 'Special score'], el: Escape },
+  'classic/too-simple-too-wild': { bg: '#D5EBC8', dark: false, bar: '#D94A38', art: ['🐻', 'Just right'], el: Bears },
+  'classic/bias-and-variance': { bg: '#FFE9A8', dark: false, bar: '#E5484D', art: ['🎯', 'Bias buster'], el: Carnival },
+  'classic/cross-validation': { bg: '#16213E', dark: true, bar: '#F58A3C', art: ['🔁', 'Fold master'], el: Camp },
+  'classic/ridge-keep-it-small': { bg: '#BFE3F7', dark: false, bar: '#E2473F', art: ['🎒', 'Light packer'], el: Kites },
+  'classic/lasso-throw-it-out': { bg: '#CFECF2', dark: false, bar: '#1F7FB8', art: ['🗑️', 'Tosser'], el: Raft },
+  'classic/tuning-the-knobs': { bg: '#D8E8B4', dark: false, bar: '#D9502F', art: ['🎸', 'Tuned up'], el: Truffle },
+  'classic/stop-the-losers-early': { bg: '#CDE9BE', dark: false, bar: '#2B9A5C', art: ['🥇', 'Race winner'], el: Derby },
+  'classic/start-simple': { bg: '#F8DDE3', dark: false, bar: '#DB4B57', art: ['🧸', 'Baseline bear'], el: Teddy },
 };
