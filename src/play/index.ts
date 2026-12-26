@@ -126,6 +126,24 @@ import { Secret } from './w06/secret';
 import { Laser } from './w06/laser';
 import { Wander } from './w06/wander';
 import { Seal } from './w06/seal';
+import { Adder } from './w07/adder';
+import { Misty } from './w07/misty';
+import { Cheese } from './w07/cheese';
+import { Shears } from './w07/shears';
+import { Tumble } from './w07/tumble';
+import { Depot } from './w07/depot';
+import { Tug } from './w07/tug';
+import { Lamps } from './w07/lamps';
+import { Cloak } from './w07/cloak';
+import { Pot } from './w07/pot';
+import { Jenga } from './w07/jenga';
+import { Safe } from './w07/safe';
+import { Plumber } from './w07/plumber';
+import { Slicer } from './w07/slicer';
+import { Heavy } from './w07/heavy';
+import { Marble } from './w07/marble';
+import { Jury } from './w07/jury';
+import { Kitty } from './w07/kitty';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/rules-vs-examples': { bg: '#2A174F', dark: true, bar: '#F0529C', art: ['🐱', 'Party cat'], el: Bouncer },
@@ -254,4 +272,22 @@ export const PLAY: Record<string, PlayDef> = {
   'prob/clever-dice': { bg: '#24124F', dark: true, bar: '#FF5C8A', art: ['🎲', 'Clever dice'], el: Laser },
   'prob/where-do-chains-settle': { bg: '#F7E1C4', dark: false, bar: '#D94F30', art: ['🐾', 'Settled wanderer'], el: Wander },
   'prob/famous-guarantees': { bg: '#F2DFB6', dark: false, bar: '#C73528', art: ['📜', 'Guarantee'], el: Seal },
+  'data/kinds-of-data': { bg: '#F9DCCB', dark: false, bar: '#E2513C', art: ['🍱', 'Kind sorter'], el: Adder },
+  'data/explore-first': { bg: '#C4E2F2', dark: false, bar: '#2C7BC0', art: ['🔭', 'Explorer'], el: Misty },
+  'data/missing-values': { bg: '#FFF0C4', dark: false, bar: '#D5432B', art: ['🧩', 'Gap filler'], el: Cheese },
+  'data/outliers': { bg: '#CDEBD0', dark: false, bar: '#2E9A52', art: ['🦓', 'Odd one out'], el: Shears },
+  'data/dirty-data': { bg: '#CDE9F7', dark: false, bar: '#DC4636', art: ['🧽', 'Data scrubber'], el: Tumble },
+  'data/data-highways': { bg: '#1B2B4A', dark: true, bar: '#FF9A3D', art: ['🚚', 'Data hauler'], el: Depot },
+  'data/scaling': { bg: '#FBD9E6', dark: false, bar: '#D93A54', art: ['🎈', 'Same size'], el: Tug },
+  'data/encoding-categories': { bg: '#2A1C4B', dark: true, bar: '#FFD84D', art: ['🏷️', 'Tag master'], el: Lamps },
+  'data/too-many-categories': { bg: '#F6D5D8', dark: false, bar: '#C22B45', art: ['📬', 'Bucket brigade'], el: Cloak },
+  'data/feature-engineering': { bg: '#FBE3BE', dark: false, bar: '#D9462B', art: ['👨‍🍳', 'Feature chef'], el: Pot },
+  'data/choosing-features': { bg: '#C8EAE4', dark: false, bar: '#148C8C', art: ['✨', 'Best of bunch'], el: Jenga },
+  'data/train-validation-test': { bg: '#E9F1FB', dark: false, bar: '#3D70CF', art: ['🍰', 'Three slices'], el: Safe },
+  'data/data-leakage': { bg: '#10364A', dark: true, bar: '#5CC8E8', art: ['🚰', 'Leak stopper'], el: Plumber },
+  'data/fair-splits': { bg: '#FCE0E8', dark: false, bar: '#D93E5C', art: ['🃏', 'Fair deal'], el: Slicer },
+  'data/imbalanced-data': { bg: '#0A2545', dark: true, bar: '#FF6FA0', art: ['🦄', 'Rare find'], el: Heavy },
+  'data/pipelines': { bg: '#EBE0F7', dark: false, bar: '#3F78D8', art: ['🧵', 'Pipeline'], el: Marble },
+  'data/labels': { bg: '#DCE4F8', dark: false, bar: '#7D55C7', art: ['✏️', 'Label maker'], el: Jury },
+  'data/data-augmentation': { bg: '#F6D3EA', dark: false, bar: '#DB3F6B', art: ['🪞', 'Mirror trick'], el: Kitty },
 };

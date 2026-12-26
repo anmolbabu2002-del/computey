@@ -28,7 +28,7 @@ test('every hand-made lesson exists, has its own game and practises all of its i
   }
 });
 
-test('the first six worlds are entirely hand-made', () => WORLDS.slice(0, 6).flatMap(w => w.units).flatMap(u => u.lessons).forEach(l => assert.ok(games[l.id], l.id)));
+test('the first seven worlds are entirely hand-made', () => WORLDS.slice(0, 7).flatMap(w => w.units).flatMap(u => u.lessons).forEach(l => assert.ok(games[l.id], l.id)));
 
 test('every lesson has its own sticker', () => {
   const all = LESSONS.map(l => STICKER[l.id]);
