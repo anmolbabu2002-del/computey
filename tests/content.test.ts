@@ -9,9 +9,8 @@ import { rngOf } from '../src/engine/util';
 import { solve } from './solve';
 
 // Rich.tsx imports react-native, so the formula parser is loaded from its source text.
-import fs from 'node:fs';
-const rich = fs.readFileSync(new URL('../src/ui/Rich.tsx', import.meta.url), 'utf8');
-const words = new Set([...rich.matchAll(/(?:^|[{,\s])([A-Za-z]+1?): '/gm)].map(m => m[1]).concat(['frac', 'sqrt', 'hat', 'bar', 'tilde', 'vec']));
+import { parseFx } from '../src/ui/fx';
+
 
 const only = process.env.WORLD, lessons = LESSONS.filter(l => !only || l.world === only), bad: string[] = [];
 const say = (id: string, m: string) => bad.push(`${id}: ${m}`);
@@ -27,7 +26,7 @@ const text = (id: string, s: string, max: number, what: string) => {
 const src = (id: string, s: string, w = 38) => s.split('\n').forEach((l, i) => { if (l.length > w) say(id, `code line ${i + 1} is ${l.length} wide: ${l}`); });
 const fx = (id: string, f: string) => {
   let d = 0; for (const c of f) { if (c === '{') d++; if (c === '}') d--; } if (d) say(id, `formula braces: ${f}`);
-  for (const m of f.matchAll(/@([A-Za-z]+1?)/g)) { const k = [...words].filter(w => m[1].startsWith(w)).sort((a, b) => b.length - a.length)[0]; if (!k) say(id, `formula word @${m[1]}`); }
+  try { if (/undefined/.test(JSON.stringify(parseFx(f)))) say(id, `formula: ${f}`); } catch (e) { say(id, String((e as Error).message)); }
 };
 function vis(id: string, v?: Visual) {
   if (!v) return;

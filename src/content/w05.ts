@@ -67,7 +67,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       num('f = x² + y². At (3, 1), what is the first number of the gradient?', 6, '∂f/∂x = 2x = 6.'),
       lab('contour', 'Each ring is one height, like a hiking map. Which arrow points **uphill**?', { a: 1, b: 1, at: [1.2, 1.2], ask: 'up' }, 'Straight across the rings, towards higher ground.'),
       learn('Contour map', 'Rings that join points of equal height, seen from above.', 'You’re looking **down** on a valley. Rings close together mean steep. Far apart means gentle.', emo('🏔️', '→', '🗺️')),
-      lab('contour', 'Now the valley is stretched. Which arrow points steepest **downhill**?', { a: .5, b: 2, at: [-1.6, 1], ask: 'down' }, 'At a right angle to the ring. In a stretched valley, that isn’t straight at the centre!'),
+      lab('contour', 'This valley is stretched. Which arrow points steepest **downhill**?', { a: .5, b: 2, at: [-1.6, 1], ask: 'down' }, 'At a right angle to the ring. In a stretched valley, that isn’t straight at the centre!'),
       mc('A gradient always crosses the contour rings…', ['At a right angle', 'Along the ring', 'At random angles'], 'Along a ring, the height doesn’t change at all.'),
       fill('To make the loss smaller, step in the direction of the [[negative]] gradient.', ['positive', 'largest'], 'The gradient goes uphill. We want down.'),
       tf('If the gradient is all zeros, you’re on flat ground.', true, 'No direction goes up or down. It could be a valley floor, a peak or a saddle.'),

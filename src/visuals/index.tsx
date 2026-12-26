@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect, Text as ST } from 'react-native-svg';
 import type { Pt, TreeNode, Visual } from '../content/dsl';
 import { F, SERIES, blend, useTheme } from '../theme';
@@ -61,8 +61,10 @@ export function hl(line: string): [string, string][] {
   return o;
 }
 export const CodeLine = ({ s, size = 14.5 }: { s: string; size?: number }) => <Text maxFontSizeMultiplier={1.15} style={{ fontFamily: F.m, fontSize: size, lineHeight: size * 1.6, color: '#E4F1F4' }}>{hl(s).map(([t, c], i) => <Text key={i} style={{ color: c }}>{t}</Text>)}{s === '' ? ' ' : ''}</Text>;
+/** Shrinks code a little on narrow phones so that lines rarely need sideways scrolling. */
+export const codeSize = (w: number, chars: number) => Math.max(11.5, Math.min(14.5, w / (chars * .605)));
 export function Code({ src, out }: { src: string; out?: string }) {
-  const th = useTheme(), ls = src.split('\n'), sz = Math.max(...ls.map(l => l.length)) > 38 ? 12.8 : 14.5;
+  const th = useTheme(), ls = src.split('\n'), sz = codeSize(useW() - 28, Math.max(...ls.map(l => l.length)));
   return (
     <View style={{ borderRadius: 16, backgroundColor: th.codeBg, overflow: 'hidden', alignSelf: 'stretch' }}>
       <Row g={6} style={{ paddingHorizontal: 14, paddingTop: 11 }}>{['#FF6B6B', '#FFC21A', '#2AD384'].map(c => <View key={c} style={{ width: 9, height: 9, borderRadius: 9, backgroundColor: c }} />)}</Row>
@@ -81,15 +83,17 @@ export function Matrix({ m, hot, cell = 38, blank }: { m: number[][]; hot?: [num
     </View>
   );
 }
+/** Real buttons laid over a drawing, so that its squares can be tapped and read aloud. */
+export const Cells = ({ rows, cols, s, on, label, skip }: { rows: number; cols: number; s: number; on: (r: number, c: number) => void; label?: (r: number, c: number) => string; skip?: (r: number, c: number) => boolean }) => <>{Array.from({ length: rows * cols }, (_, i) => { const r = Math.floor(i / cols), c = i % cols; return skip?.(r, c) ? null : <Pressable key={i} testID={`at-${r}-${c}`} accessibilityRole="button" accessibilityLabel={label?.(r, c) ?? `row ${r + 1}, column ${c + 1}`} onPress={() => on(r, c)} style={{ position: 'absolute', left: c * s, top: r * s, width: s, height: s }} />; })}</>;
 export function Pixels({ g, size, nums, max, onCell, marks }: { g: number[][]; size: number; nums?: boolean; max?: number; onCell?: (r: number, c: number) => void; marks?: (r: number, c: number) => string | undefined }) {
   const th = useTheme(), mx = max ?? Math.max(1e-6, ...g.flat().map(Math.abs)), n = Math.max(g[0].length, 1), s = size / n;
   return (
-    <Svg width={size} height={s * g.length}>
+    <View style={{ width: size, height: s * g.length }}><Svg width={size} height={s * g.length}>
       {g.map((row, r) => row.map((v, c) => {
         const k = Math.min(1, Math.abs(v) / mx), col = v < 0 ? blend('#FFFFFF', '#1B93E6', k) : blend('#FFFFFF', '#1A2B37', k), m = marks?.(r, c);
-        return <G key={r + '-' + c}><Rect x={c * s + .5} y={r * s + .5} width={s - 1} height={s - 1} rx={Math.min(5, s * .16)} fill={col} stroke={m ?? th.line} strokeWidth={m ? 3 : 1} onPress={onCell ? () => onCell(r, c) : undefined} />{nums && <ST x={c * s + s / 2} y={r * s + s / 2 + s * .13} fontSize={Math.min(15, s * .38)} fontFamily={F.x} textAnchor="middle" fill={k > .5 ? '#fff' : '#22323B'} onPress={onCell ? () => onCell(r, c) : undefined}>{fmt(v, 1)}</ST>}</G>;
+        return <G key={r + '-' + c}><Rect x={c * s + .5} y={r * s + .5} width={s - 1} height={s - 1} rx={Math.min(5, s * .16)} fill={col} stroke={m ?? th.line} strokeWidth={m ? 3 : 1} />{nums && <ST x={c * s + s / 2} y={r * s + s / 2 + s * .13} fontSize={Math.min(15, s * .38)} fontFamily={F.x} textAnchor="middle" fill={k > .5 ? '#fff' : '#22323B'}>{fmt(v, 1)}</ST>}</G>;
       }))}
-    </Svg>
+    </Svg>{onCell && <Cells rows={g.length} cols={n} s={s} on={onCell} label={(r, c) => `row ${r + 1}, column ${c + 1}: ${fmt(g[r][c], 1)}`} />}</View>
   );
 }
 
@@ -140,7 +144,7 @@ export function TableView({ head, rows, hot, onCell, cellTone }: { head: string[
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ alignSelf: 'stretch' }}><View style={{ borderRadius: 16, borderWidth: 2, borderColor: th.line, overflow: 'hidden' }}>
       <Row g={0} style={{ backgroundColor: th.soft }}>{head.map((h, c) => <View key={c} style={{ width: (wd[c] + 2.4) * px, paddingVertical: 9, paddingHorizontal: 5 }}><T w="h" s={13} a="center" c={c === hot ? th.orangeInk : th.sub}>{h}</T></View>)}</Row>
-      {rows.map((r, i) => <Row key={i} g={0} style={{ borderTopWidth: 1.5, borderColor: th.line, alignItems: 'stretch' }}>{r.map((x, c) => { const bg = cellTone?.(i, c) ?? (c === hot ? th.orangeSoft : undefined); const body = <T w={c === 0 ? 'x' : 'b'} s={14} a="center">{x === '' ? ' ' : x}</T>; const st = { width: (wd[c] + 2.4) * px, paddingVertical: 9, paddingHorizontal: 5, backgroundColor: bg, justifyContent: 'center' as const, minHeight: 40 }; return onCell ? <Text key={c} accessibilityRole="button" accessibilityLabel={`${head[c]} row ${i + 1}: ${x === '' ? 'empty' : x}`} onPress={() => onCell(i, c)} style={{ ...st, textAlign: 'center', fontFamily: F.b, fontSize: 14, lineHeight: 22, color: th.ink }}>{x === '' ? '—' : x}</Text> : <View key={c} style={st}>{body}</View>; })}</Row>)}
+      {rows.map((r, i) => <Row key={i} g={0} style={{ borderTopWidth: 1.5, borderColor: th.line, alignItems: 'stretch' }}>{r.map((x, c) => { const bg = cellTone?.(i, c) ?? (c === hot ? th.orangeSoft : undefined); const body = <T w={c === 0 ? 'x' : 'b'} s={14} a="center">{x === '' ? ' ' : x}</T>; const st = { width: (wd[c] + 2.4) * px, paddingVertical: 9, paddingHorizontal: 5, backgroundColor: bg, justifyContent: 'center' as const, minHeight: 40 }; return onCell ? <Pressable key={c} testID={`tc-${i}-${c}`} accessibilityRole="button" accessibilityLabel={`${head[c]} row ${i + 1}: ${x === '' ? 'empty' : x}`} onPress={() => onCell(i, c)} style={{ ...st, minHeight: 44 }}><T s={14} a="center">{x === '' ? '—' : x}</T></Pressable> : <View key={c} style={st}>{body}</View>; })}</Row>)}
     </View></ScrollView>
   );
 }
@@ -148,7 +152,7 @@ function TreeV({ n, col, edge }: { n: TreeNode; col: string; edge?: string }) {
   const th = useTheme();
   return (
     <View style={{ alignItems: 'center', paddingHorizontal: 4 }}>
-      {edge && <T w="x" s={13} c={th.orangeInk}>{edge}</T>}
+      {!!edge && <T w="x" s={13} c={th.orangeInk}>{edge}</T>}
       <View style={{ borderRadius: n.kids ? 13 : 22, backgroundColor: n.kids ? th.card : th.primarySoft, borderWidth: 2, borderColor: n.kids ? col : th.primary, paddingHorizontal: 11, paddingVertical: 7, maxWidth: 130 }}><T w="x" s={13.5} a="center">{n.q}</T></View>
       {n.kids && <><View style={{ width: 2.5, height: 11, backgroundColor: th.faint }} /><Row g={2} style={{ alignItems: 'flex-start' }}>{n.kids.map(([e, k], i) => <View key={i} style={{ alignItems: 'center' }}><Row g={0} style={{ alignSelf: 'stretch' }}><View style={{ flex: 1, height: 2.5, backgroundColor: i === 0 ? 'transparent' : th.faint }} /><View style={{ flex: 1, height: 2.5, backgroundColor: i === n.kids!.length - 1 ? 'transparent' : th.faint }} /></Row><View style={{ width: 2.5, height: 7, backgroundColor: th.faint }} /><TreeV n={k} col={col} edge={e} /></View>)}</Row></>}
     </View>

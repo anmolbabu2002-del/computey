@@ -25,6 +25,16 @@ export function defQuestion(c: Concept, r: Rng, mode = Math.floor(r() * 3)): Ste
       : r() < .5 ? tf(`**${c.term}**: ${c.def}`, true, `Right, that is exactly what ${c.term} means.`) : tf(`**${c.term}**: ${others[0].def}`, false, `That describes **${others[0].term}**. ${c.term}: ${c.def}`);
   return { ...s, c: c.id, id: `~${c.id}~${mode}` };
 }
+const words = (t: string) => t.toLowerCase().normalize('NFKD').split(/[^a-z0-9]+/).filter(w => w.length > 2 && !/^(the|and|for|with|what|how|your|from|that|into|are|you|not|does|can)$/.test(w)).map(w => w.slice(0, 5));
+/** A question asked outside its own lesson needs a little context: its topic, unless that would give the answer away. */
+export function topicOf(s: Step): string | null {
+  const c = s.c ? CONCEPTS_BY[s.c] : undefined;
+  if (!c || s.id?.startsWith(`~${c.id}`)) return null;
+  const right = s.k === 'mc' ? s.a[0] : s.k === 'multi' ? s.yes.join(' ') : s.k === 'fill' || s.k === 'code' ? [...(s.k === 'code' ? s.src : s.q).matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1]).join(' ') : '';
+  const hit = new Set(words(right)), safe = (t: string) => !words(t).some(w => hit.has(w)), term = c.term.replace(/ \(.*\)$/, '');
+  const lesson = LESSON_BY_ID[c.lesson]?.name ?? '';
+  return safe(term) ? term : safe(lesson) ? lesson : worldOf(c.world).name;
+}
 const HARD: Record<string, number> = { tf: 0, mc: 1, match: 1, sort: 2, multi: 2, order: 2, fill: 3, num: 4, code: 4, bug: 3, lab: 3, gen: 4 };
 
 /** Choose how to test a concept: avoid recently seen questions, and ask harder forms as memory gets stronger. */
@@ -32,8 +42,14 @@ export function questionFor(cid: string, m: Mem | undefined, r: Rng, o: { labs?:
   const c = CONCEPTS_BY[cid]; if (!c) return null;
   const seen = new Set(m?.seen ?? []);
   let pool: Step[] = c.qs.filter(q => (o.labs !== false || q.k !== 'lab') && (!o.quick || q.k === 'mc' || q.k === 'tf'));
-  const freshPool = pool.filter(q => !seen.has(q.id!)); if (freshPool.length) pool = freshPool;
-  const defs = [0, 1, 2].filter(k => !seen.has(`~${cid}~${k}`));
+  const defs = [0, 1, 2].filter(k => !seen.has(`~${cid}~${k}`)), fresh = pool.filter(q => !seen.has(q.id!));
+  // everything has been asked lately: bring back the form the learner has not seen for the longest time
+  if (!fresh.length && !defs.length && (o.quick || !c.gens.length)) {
+    const old = [...(m?.seen ?? [])].reverse().find(id => id.startsWith(`~${cid}~`) || pool.some(q => q.id === id));
+    if (old?.startsWith('~')) return defQuestion(c, r, Number(old.at(-1)));
+    const q = pool.find(x => x.id === old); if (q) return real(q, r);
+  }
+  pool = fresh;
   const want = m ? Math.min(4, Math.log2(1 + m.s)) : 1;
   const cand = [...pool.map(q => ({ q, w: 3 / (1 + Math.abs((HARD[q.k] ?? 1) - want)) })), ...(o.quick ? [] : c.gens.map(g => ({ q: { k: 'gen', g, c: cid, id: `~gen~${g}` } as Step, w: 2.4 }))), ...defs.map(k => ({ q: null, k, w: want < 1.5 ? 1.2 : .7 }))] as { q: Step | null; k?: number; w: number }[];
   if (!cand.length) return defQuestion(c, r);

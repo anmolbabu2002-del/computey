@@ -11,7 +11,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       learn('Dimension', 'How many numbers a vector has.', '[3, 2] lives in 2 dimensions. A 28×28 photo has 784 numbers, so it lives in **784 dimensions**.\n\nYou can’t picture it. Nobody can. The maths still works!', big('784', 'dimensions in one tiny photo')),
       num('How many dimensions does [4, 0, 1, 9] have?', 4, 'Count the numbers: four.'),
       tf('[1, 2] and [2, 1] are the same vector.', false, 'Order matters. They point in different directions.'),
-      lab('vector', 'Now point it to **[−2, 4]**.', { mode: 'set', target: [-2, 4], n: 5, init: [2, 0] }, 'Negative first number means left.'),
+      lab('vector', 'Point the arrow to **[−2, 4]**.', { mode: 'set', target: [-2, 4], n: 5, init: [2, 0] }, 'Negative first number means left.'),
     ]),
     L('Add, subtract, stretch', 'Combine arrows like Lego', [
       learn('Vector addition', 'Add matching numbers; the arrows join tip to tail.', 'Walk along the first arrow. Then walk along the second. **Where you end up is the sum.**', fx('[1, 2] + [3, 1] = [4, 3]')),
@@ -105,7 +105,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       say('Columns tell you everything', 'Column 1 says where **[1, 0]** lands. Column 2 says where **[0, 1]** lands.\n\nAll other points follow along.', mats([[0, -1], [1, 0]])),
       lab('transform', '**Rotate** everything by 90° to the left. Match the dashed shape.', { target: [[0, -1], [1, 0]] }, 'Right becomes up, and up becomes left. Read the columns!'),
       match([['[[2,0],[0,2]]', 'Double everything'], ['[[−1,0],[0,1]]', 'Mirror left and right'], ['[[1,1],[0,1]]', 'Slant sideways'], ['[[0,−1],[1,0]]', 'Quarter turn']], 'Match the matrix to its move'),
-      lab('transform', 'Now a **shear**: slant space sideways.', { target: [[1, 1], [0, 1]] }, 'Higher points slide further right, like a pushed deck of cards.'),
+      lab('transform', 'Make a **shear**: slant space sideways.', { target: [[1, 1], [0, 1]] }, 'Higher points slide further right, like a pushed deck of cards.'),
       learn('Chained transformations', 'Doing one transformation after another: multiply the matrices.', 'First B, then A? That’s the single matrix **A × B**. Read it from right to left.', flow('x', 'B', 'A', 'ABx')),
       mc('Stacking two linear layers with nothing between them gives you…', ['Just one linear layer', 'A twice as powerful network', 'A curved boundary'], 'A × B is only another matrix. That’s why networks need something *non-linear* between layers.'),
       tf('A linear transformation always leaves the origin (0, 0) in place.', true, 'Any matrix times zero is zero. To shift things you add a bias.'),
@@ -191,7 +191,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       fill('PCA keeps the directions with the largest [[eigenvalues]], because they hold the most [[spread]].', ['colours', 'zeros'], 'Big eigenvalue = a lot of variation = a lot of information.'),
       learn('Positive semi-definite', 'A symmetric matrix that never gives a negative xᵀAx.', 'Every covariance matrix has this property: all its eigenvalues are **zero or more**. Spread can’t be negative!', fx('x^{@T}Ax @ge 0')),
       mc('Which can’t be the eigenvalues of a covariance matrix?', ['4 and −1', '4 and 1', '4 and 0'], 'Negative spread makes no sense.'),
-      lab('pca', 'Again, with a steeper cloud.', { angle: 115, seed: 9, init: 30 }, 'Longest axis found. In 784 dimensions the computer does exactly this.'),
+      lab('pca', 'A steeper cloud: turn the line to where the points spread most.', { angle: 115, seed: 9, init: 30 }, 'Longest axis found. In 784 dimensions the computer does exactly this.'),
     ]),
     L('SVD', 'Take any matrix apart', [
       learn('SVD', 'Splits any matrix into rotate, stretch, rotate.', 'The superstar of linear algebra. **Every** matrix, however weird, is just: turn, stretch, turn.', fx('A = U @Sigma V^{@T}')),

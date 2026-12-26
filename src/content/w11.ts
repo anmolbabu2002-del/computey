@@ -40,7 +40,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       mc('Why does a kernel with all values 1/9 blur the picture?', ['It mixes each pixel with its neighbours', 'It throws half of the pixels away', 'It finds edges'], 'Averages soften every sudden change.'),
       learn('Learned kernels', 'In a CNN nobody writes the kernels; training finds them.', 'Old way: experts designed kernels by hand. New way: **start with random numbers** and let gradient descent find the best ones.', flow('Random', 'Training', 'Edge finders!')),
       tf('The first layer of trained CNNs usually ends up with edge and colour detectors.', true, 'And so does the first stage of your own brain’s visual system. Amazing!'),
-      lab('kernelpick', 'And which one finds **vertical** edges?', { img: V, ks: [{ n: 'A', k: blur }, { n: 'B', k: kh }, { n: 'C', k: kv }], want: 2 }, 'It lights up on both sides of the stripe: once for dark to bright, once for bright to dark.'),
+      lab('kernelpick', 'Which one finds **vertical** edges?', { img: V, ks: [{ n: 'A', k: blur }, { n: 'B', k: kh }, { n: 'C', k: kv }], want: 2 }, 'It lights up on both sides of the stripe: once for dark to bright, once for bright to dark.'),
       on('Edge detection', mc('A photo of a plain white wall. How many edges will be found?', ['Almost none', 'Thousands', 'Exactly four'], 'No change, no edge.')),
     ]),
     L('Padding and stride', 'Control the size', [
@@ -61,7 +61,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       lab('conv', 'Do one max-pooling step on this block.', { img: [[2, 8, 1, 0], [4, 3, 5, 2], [0, 1, 9, 6], [7, 2, 3, 4]], at: [0, 0], mode: 'max', k: 2 }, 'Just the largest of the four.'),
       num('A 32 × 32 map goes through 2 × 2 max pooling. How wide is it now?', 16, 'Half in each direction.'),
       learn('Average pooling', 'Takes the mean of each block instead of the maximum.', 'Softer: the **average** of the block. Often used once at the very end over the whole map (**global** average pooling).', mats([[2, 4], [6, 8]], '→', [[5]])),
-      lab('conv', 'Now an **average**-pooling step.', { img: [[2, 6, 1, 1], [4, 8, 3, 3], [0, 0, 5, 5], [4, 4, 7, 7]], at: [0, 0], mode: 'avg', k: 2 }, '(2 + 6 + 4 + 8) ÷ 4 = 5.'),
+      lab('conv', 'Do an **average**-pooling step.', { img: [[2, 6, 1, 1], [4, 8, 3, 3], [0, 0, 5, 5], [4, 4, 7, 7]], at: [0, 0], mode: 'avg', k: 2 }, '(2 + 6 + 4 + 8) ÷ 4 = 5.'),
       mc('How many weights does a pooling layer learn?', ['None', 'Four', 'Nine'], 'It’s a fixed rule. Nothing to learn.'),
       learn('Translation invariance', 'The answer stays the same if the object moves a little.', 'A cat in the corner is still a cat. Pooling forgets the exact position, **on purpose**.', emo('🐱', '↔️', '🐱')),
       on('Translation invariance', mc('For which task is forgetting the position a problem?', ['Drawing a box around the cat', 'Saying “there’s a cat”', 'Counting cat photos'], 'To draw a box you need to know **where**. Those networks keep the details.')),

@@ -128,7 +128,7 @@ export default world({ id: 'reward', name: 'Reward Ridge', tag: 'Learn by trying
       mc('“Jump” led to a return of +20. What happens to the chance of jumping there?', ['It goes up', 'It goes down', 'It stays'], 'Do more of what works.'),
       learn('Baseline (RL)', 'Subtract the average return so only better-than-usual actions are boosted.', 'A 7 in an easy exam isn’t special. Compare with **the usual**: better than average? Then more of it.', fx('return − average')),
       on('Baseline (RL)', num('The usual return is 10. This time you got 13. What’s the advantage?', 3, '13 − 10 = +3. Better than usual!')),
-      on('Baseline (RL)', mc('And you got 6 where 10 is usual. What happens to this action?', ['It becomes less likely', 'It becomes more likely'], '6 is positive, but worse than usual.')),
+      on('Baseline (RL)', mc('You got a return of 6 where 10 is usual. What happens to this action?', ['It becomes less likely', 'It becomes more likely'], '6 is positive, but worse than usual.')),
       learn('Continuous actions', 'Actions that are any number, such as an angle or a force.', 'The network outputs a **bell curve**: “turn about 12°, give or take 2”. Then sample from it.', plot({ f: [x => Math.exp(-((x - 12) ** 2) / 8)], x: [0, 24], y: [0, 1.15], xl: 'angle' })),
       on('Continuous actions', mc('What does the network output for a continuous action?', ['The mean and spread of a bell curve', 'A table of all angles', 'Always 0'], 'Sampling gives exploration for free.')),
       on('Policy gradient', sort('Value-based or policy-based?', { 'Value-based': ['DQN', 'Picks the highest Q'], 'Policy-based': ['REINFORCE', 'Outputs action chances'] }, 'And the best of both? See the next lesson!')),

@@ -4,7 +4,7 @@ import { hash, rngOf, shuffle, dayKey, weekKey, DAY } from './util';
 // ------------------------------------------------------------------ levels
 export const TITLES = ['Curious Human', 'Pattern Spotter', 'Data Dabbler', 'Number Wrangler', 'Code Sprout', 'Vector Voyager', 'Odds Oracle', 'Slope Surfer', 'Data Smith', 'Model Maker', 'Feature Finder', 'Tree Whisperer', 'Neuron Tamer', 'Layer Builder', 'Backprop Boss', 'Pixel Prophet', 'Token Tinkerer', 'Attention Ace', 'Prompt Pilot', 'Noise Sculptor', 'Reward Ranger', 'Pipeline Pro', 'Fairness Guardian', 'Paper Hunter', 'Research Rebel', 'ML Expert', 'ML Hero'];
 export const xpForLevel = (l: number) => 50 * (l - 1) * l / 2 + 30 * (l - 1); // total xp needed to reach level l
-export function levelOf(xp: number) { let l = 1; while (xp >= xpForLevel(l + 1)) l++; const a = xpForLevel(l), b = xpForLevel(l + 1); return { level: l, into: xp - a, need: b - a, title: TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) / 2))] }; }
+export function levelOf(xp: number) { let l = 1; while (xp >= xpForLevel(l + 1)) l++; const a = xpForLevel(l), b = xpForLevel(l + 1); return { level: l, into: xp - a, need: b - a, title: TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) * 0.83))] }; }
 
 // ------------------------------------------------------------------ daily quests
 export type QuestKind = 'xp' | 'lessons' | 'perfect' | 'combo' | 'flash' | 'review' | 'correct' | 'labs';

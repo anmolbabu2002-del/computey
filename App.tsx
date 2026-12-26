@@ -21,7 +21,9 @@ import type { Routes } from './src/nav';
 import { useStore } from './src/store';
 import { useTheme } from './src/theme';
 import { Icon, IconName } from './src/ui/Icon';
-import { MAXW, T } from './src/ui/kit';
+import { Guard } from './src/ui/Guard';
+import { Mascot } from './src/ui/Mascot';
+import { Btn, MAXW, T } from './src/ui/kit';
 import { Guide, Learn, WorldMap } from './src/screens/Learn';
 import { Codex, ConceptPage, Memory } from './src/screens/Memory';
 import { Formulas, Interview, LabTab, NetLab, Papers, ProjectPage, Projects, Sandbox } from './src/screens/Lab';
@@ -60,6 +62,10 @@ function Tabs() {
   return <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={p => <TabBar {...p} />}><Tab.Screen name="Learn" component={Learn} /><Tab.Screen name="Memory" component={Memory} /><Tab.Screen name="Lab" component={LabTab} /><Tab.Screen name="Quests" component={Quests} /><Tab.Screen name="Me" component={Me} /></Tab.Navigator>;
 }
 
+function Oops({ retry }: { retry: () => void }) {
+  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, gap: 16 }}><Mascot size={170} mood="sad" /><T w="h" s={25} a="center">I tripped over a cable</T><T s={16} a="center">Your progress is safe. Let’s plug me back in.</T><Btn label="Restart" onPress={retry} style={{ alignSelf: 'stretch' }} /></View>;
+}
+
 export default function App() {
   const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium, JetBrainsMono_700Bold });
   const ready = useStore(s => s.ready), onboarded = useStore(s => s.onboarded), th = useTheme(), first = useRef(false), [late, setLate] = useState(false);
@@ -76,7 +82,7 @@ export default function App() {
   return (
     <SafeAreaProvider style={{ backgroundColor: th.bg }}>
       <StatusBar style={th.dark ? 'light' : 'dark'} />
-      {!onboarded ? <Onboarding onDone={() => { first.current = true; }} /> : (
+      <Guard fallback={retry => <Oops retry={retry} />}>{!onboarded ? <Onboarding onDone={() => { first.current = true; }} /> : (
         <NavigationContainer ref={ref} onReady={onReady} documentTitle={{ enabled: false }} theme={{ ...base, colors: { ...base.colors, background: th.bg, card: th.bg, text: th.ink, border: th.line, primary: th.primary } }}>
           <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.bg } }}>
             <Stack.Screen name="Tabs" component={Tabs} />
@@ -90,7 +96,7 @@ export default function App() {
             {__DEV__ && <Stack.Screen name="Stage" component={Stage} />}
           </Stack.Navigator>
         </NavigationContainer>
-      )}
+      )}</Guard>
     </SafeAreaProvider>
   );
 }

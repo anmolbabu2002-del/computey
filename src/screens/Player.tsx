@@ -3,7 +3,7 @@ import { Animated, BackHandler, Pressable, ScrollView, View } from 'react-native
 import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CONCEPT, LESSON_BY_ID, UNITS, worldOf } from '../content';
-import { Item, bossKey, buildBoss, buildConcept, buildExam, buildLesson, buildMistakes, buildQuiz, buildReview, buildSprint, retryOf } from '../engine/session';
+import { Item, bossKey, buildBoss, buildConcept, buildExam, buildLesson, buildMistakes, buildQuiz, buildReview, buildSprint, retryOf, topicOf } from '../engine/session';
 import { cheer, comboCheer } from '../engine/cheers';
 import { buzz, sfx, sfxCorrect } from '../audio';
 import { Answer, MAX_HEARTS, Reward, SessionKind, useStore } from '../store';
@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon';
 import { Boss, Mascot } from '../ui/Mascot';
 import { Bar, Btn, Confetti, IconBtn, MAXW, ND, Pop, Row, Sheet, T } from '../ui/kit';
 import { Rich } from '../ui/Rich';
+import { Guard } from '../ui/Guard';
 import { Exercise, Report } from '../exercises';
 import { useNav } from '../nav';
 import { Results } from './Results';
@@ -63,6 +64,9 @@ export function Player() {
   useEffect(() => { if (kind !== 'sprint' || phase === 'intro' || phase === 'end') return; const i = setInterval(() => setLeft(x => { if (x === 6 || x === 4 || x === 3 || x === 2) sfx('tick'); return x - 1; }), 1000); return () => clearInterval(i); }, [phase === 'intro' || phase === 'end']);
   useEffect(() => { if (kind === 'sprint' && left <= 0) end(true); }, [left]);
 
+  // a card that fails to draw is swapped for a friendly note and never counts against the learner
+  const skipBroken = () => setQueue(q => q.map((x, i) => (i === at ? { ...x, step: { k: 'learn', title: 'Loose cable!', body: 'This card fell off my desk while I was drawing it. **Not your fault**, and it costs you nothing. On we go!' } } : x)));
+
   const check = (r: Report = rep) => {
     if (phase !== 'ask' || !it) return;
     const a: Answer = { c: it.step.c, ok: r.ok, id: it.step.id ?? '~', flash: it.flash, retry: it.retry, lab: it.step.k === 'lab', ms: Date.now() - t0.current };
@@ -108,7 +112,7 @@ export function Player() {
       {fight && <Row g={12} style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 6 }}><Boss seed={world.seed + (unit?.idx ?? 7)} color={world.color} size={66} hurt={hit} /><View style={{ flex: 1, gap: 4 }}><T w="h" s={15}>{world.boss}</T><Bar v={1 - right / (total - allowed)} color={th.bad} h={12} /></View></Row>}
       <ScrollView ref={scroll} style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ width: '100%', maxWidth: MAXW, alignSelf: 'center', padding: 20, paddingTop: 8, flexGrow: 1 }}>
-          <Pop key={it.uid} from="right" style={{ flexGrow: 1 }}><Exercise step={it.step} seed={it.seed} locked={told} report={onReport} color={color} flash={it.flash && !fight && kind !== 'sprint' && kind !== 'jump'} retry={it.retry} /></Pop>
+          <Pop key={it.uid + it.step.k} from="right" style={{ flexGrow: 1 }}><Guard onFail={skipBroken}><Exercise step={it.step} seed={it.seed} locked={told} report={onReport} color={color} flash={it.flash && !fight && kind !== 'sprint' && kind !== 'jump'} retry={it.retry} topic={kind !== 'lesson' || it.flash ? topicOf(it.step) : null} /></Guard></Pop>
         </View>
       </ScrollView>
       {flash && <ComboFlash key={flash.k} s={flash.s} onDone={() => setFlash(null)} />}

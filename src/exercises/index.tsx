@@ -7,7 +7,7 @@ import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
 import { Bubble, Pop, Row, T, Tile, Tone } from '../ui/kit';
 import { Rich } from '../ui/Rich';
-import { CodeLine, Vis } from '../visuals';
+import { CodeLine, Vis, codeSize, useW } from '../visuals';
 import { fmt, rngOf, shuffle } from '../engine/util';
 import { Pad, parseNum } from '../ui/Pad';
 import { Lab } from '../labs';
@@ -17,7 +17,7 @@ export type ExProps<K extends Step['k'] = Step['k']> = { step: Extract<Step, { k
 
 const ASK: Record<string, string> = { mc: 'Pick the best answer', multi: 'Select all that apply', tf: 'True or false?', fill: 'Fill in the blanks', num: 'Work it out', match: 'Match the pairs', order: 'Tap in the right order', sort: 'Sort them out', code: 'Complete the code', bug: 'Find the buggy line', lab: 'Hands-on lab' };
 
-export function Exercise(p: ExProps & { flash?: boolean; retry?: boolean }) {
+export function Exercise(p: ExProps & { flash?: boolean; retry?: boolean; topic?: string | null }) {
   const th = useTheme(), s = p.step;
   if (s.k === 'learn') return <Learn step={s} color={p.color} />;
   const tag = p.retry ? ['Second chance', th.orangeInk, 'refresh'] as const : p.flash ? ['Flashback', th.violetInk, 'brain'] as const : s.k === 'lab' ? ['Hands-on lab', th.blueInk, 'flask'] as const : [ASK[s.k], th.sub, null] as const;
@@ -25,7 +25,7 @@ export function Exercise(p: ExProps & { flash?: boolean; retry?: boolean }) {
   const talk = (s.k === 'mc' || s.k === 'tf' || s.k === 'multi' || s.k === 'num') && !('v' in s && s.v) && (q?.length ?? 0) < 130 && !q?.includes('\n') && p.seed % 6 < (s.k === 'multi' ? 2 : 5);
   return (
     <View style={{ gap: 16, flexGrow: 1 }}>
-      <Row g={6}>{tag[2] && <Icon n={tag[2]} s={17} c={tag[1]} c2={th.bg} />}<T w="x" s={14} c={tag[1]}>{tag[0]}</T></Row>
+      <Row g={6}>{tag[2] && <Icon n={tag[2]} s={17} c={tag[1]} c2={th.bg} />}<T w="x" s={14} c={tag[1]}>{tag[0]}</T>{p.topic && <View style={{ marginLeft: 4, flexShrink: 1, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 9, backgroundColor: th.soft }}><T w="b" s={13} c={th.sub} n={1}>{p.topic}</T></View>}</Row>
       {s.k !== 'fill' && q && (talk ? <Row g={14} style={{ alignItems: 'flex-start' }}><Mascot size={86} mood={p.seed % 2 ? 'happy' : 'think'} /><Bubble style={{ flex: 1, marginTop: 6 }}><Rich s={q} size={18} bold={th.blueInk} /></Bubble></Row> : <Rich s={q} size={20} bold={th.blueInk} style={{ lineHeight: 28 }} />)}
       {'v' in s && s.v && <Vis v={s.v} color={p.color} />}
       <Body {...p} />
@@ -121,10 +121,11 @@ function Fill({ step: s, seed, locked, report }: ExProps<'fill'>) {
 }
 function CodeFill({ step: s, seed, locked, report }: ExProps<'code'>) {
   const th = useTheme(), b = useBlanks(s.src, s.no, seed, locked, report); let k = -1;
+  const sz = codeSize(useW() - 34, Math.max(...s.src.split('\n').map(l => l.replace(/\[\[|\]\]/g, '').length + 2.4 * (l.split('[[').length - 1))));
   const lines: React.ReactNode[][] = [[]];
   b.parts.forEach((p, pi) => {
-    if (p.startsWith('[[')) { k++; const i = k, v = b.put[i], ok = v !== null && b.bank[v] === b.want[i]; lines[lines.length - 1].push(<Pressable key={pi} accessibilityRole="button" accessibilityLabel={v === null ? 'empty blank' : b.bank[v]} onPress={() => b.lift(i)} style={{ minWidth: 54, minHeight: 28, borderRadius: 7, borderWidth: 2, borderColor: locked ? (ok ? '#2AD384' : '#FF7A7A') : v === null ? '#4A6775' : '#FFC21A', backgroundColor: '#20404F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 }}><Text style={{ fontFamily: F.mb, fontSize: 14.5, lineHeight: 21, color: locked && !ok ? '#FF9B9B' : '#FFE08A' }}>{v === null ? ' ' : b.bank[v]}</Text></Pressable>); }
-    else p.split('\n').forEach((l, j) => { if (j > 0) lines.push([]); if (l) lines[lines.length - 1].push(<CodeLine key={pi + '.' + j} s={l} />); });
+    if (p.startsWith('[[')) { k++; const i = k, v = b.put[i], ok = v !== null && b.bank[v] === b.want[i]; lines[lines.length - 1].push(<Pressable key={pi} accessibilityRole="button" accessibilityLabel={v === null ? 'empty blank' : b.bank[v]} onPress={() => b.lift(i)} style={{ minWidth: 44, minHeight: 28, borderRadius: 7, borderWidth: 2, borderColor: locked ? (ok ? '#2AD384' : '#FF7A7A') : v === null ? '#4A6775' : '#FFC21A', backgroundColor: '#20404F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ fontFamily: F.mb, fontSize: sz, lineHeight: 21, color: locked && !ok ? '#FF9B9B' : '#FFE08A' }}>{v === null ? ' ' : b.bank[v]}</Text></Pressable>); }
+    else p.split('\n').forEach((l, j) => { if (j > 0) lines.push([]); if (l) lines[lines.length - 1].push(<CodeLine key={pi + '.' + j} s={l} size={sz} />); });
   });
   return (
     <><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderRadius: 16, backgroundColor: th.codeBg, flexGrow: 0 }} contentContainerStyle={{ padding: 15 }}><View style={{ gap: 3 }}>{lines.map((l, i) => <Row key={i} g={0} style={{ minHeight: 26 }}>{l}</Row>)}</View></ScrollView>

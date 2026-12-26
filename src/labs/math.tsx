@@ -77,8 +77,8 @@ export function GridFill({ p, locked, report }: LabProps) {
   };
   return (
     <View style={{ gap: 14, marginTop: 'auto' }}>
-      {p.mats && <Row g={8} wrap style={{ justifyContent: 'center' }}>{p.mats.map((x: any, i: number) => typeof x === 'string' ? <T key={i} w="h" s={22} c={th.sub}>{x}</T> : <Matrix key={i} m={x} />)}</Row>}
-      <View style={{ alignSelf: 'center', gap: 6, borderRadius: 16, backgroundColor: th.soft, padding: 10 }}>{p.head && <Row g={6}>{p.head.map((h: string, i: number) => <View key={i} style={{ flex: 1, minWidth: 52 }}><T w="x" s={13} a="center" c={th.sub}>{h}</T></View>)}</Row>}{p.rows.map((r: any[], i: number) => <Row key={i} g={6}>{r.map((x, j) => <View key={j} style={{ flex: 1, minWidth: 52, minHeight: 42, justifyContent: 'center', alignItems: 'center' }}>{cell(x, i, j)}</View>)}</Row>)}</View>
+      {Array.isArray(p.mats) && <Row g={8} wrap style={{ justifyContent: 'center' }}>{p.mats.map((x: any, i: number) => typeof x === 'string' ? <T key={i} w="h" s={22} c={th.sub}>{x}</T> : <Matrix key={i} m={x} />)}</Row>}
+      <View style={{ alignSelf: 'center', gap: 6, borderRadius: 16, backgroundColor: p.mats === true ? 'transparent' : th.soft, padding: 10, ...(p.mats === true && { borderRadius: 10, borderLeftWidth: 4, borderRightWidth: 4, borderColor: th.ink }) }}>{p.head && <Row g={6}>{p.head.map((h: string, i: number) => <View key={i} style={{ flex: 1, minWidth: 52 }}><T w="x" s={13} a="center" c={th.sub}>{h}</T></View>)}</Row>}{p.rows.map((r: any[], i: number) => <Row key={i} g={6}>{r.map((x, j) => <View key={j} style={{ flex: 1, minWidth: 52, minHeight: 42, justifyContent: 'center', alignItems: 'center' }}>{cell(x, i, j)}</View>)}</Row>)}</View>
       <Pad v={v[cur]} dis={locked} set={x => setV(v.map((q, i) => (i === cur ? x : q)))} />
     </View>
   );

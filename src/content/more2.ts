@@ -9,8 +9,8 @@ export const metric = L('Same or different?', 'Metric learning, siamese nets, tr
   on('Metric learning', num('Vectors: you [1, 2], unknown person [4, 6]. What’s the distance?', 5, '√(3² + 4²) = 5.')),
   on('Siamese network', mc('The distance is 0.3 and your threshold is 0.6. What does the phone do?', ['Unlock', 'Stay locked'], 'Closer than the threshold: same person.')),
   learn('Triplet loss', 'Pull the anchor to a match and push it from a non-match, by a margin.', 'Three photos: you, you again, somebody else. “**You must be closer to you** than to them, with room to spare.”', fx('@max(0, d(a, p) − d(a, n) + margin)')),
-  num('Distance to the match 0.4, to the other person 0.9, margin 0.2. What’s the loss?', 0, '0.4 − 0.9 + 0.2 = −0.3, and max(0, …) makes it 0. Already well separated!'),
-  num('Now the other person is at 0.5. Distance to the match is still 0.4, margin 0.2. Loss?', .1, '0.4 − 0.5 + 0.2 = 0.1: too close, so keep pushing.'),
+  num('Triplet loss: the match is at distance 0.4, the other person at 0.9, margin 0.2. What’s the loss?', 0, '0.4 − 0.9 + 0.2 = −0.3, and max(0, …) makes it 0. Already well separated!'),
+  num('Triplet loss: the match is at distance 0.4, the other person at 0.5, margin 0.2. What’s the loss?', .1, '0.4 − 0.5 + 0.2 = 0.1: too close, so keep pushing.'),
   learn('Hard negative', 'A non-match that looks very similar.', 'You against a dog? Too easy, **nothing to learn**. You against your twin? Now we’re talking!', emo('🙂', '🆚', '🙂')),
   on('Hard negative', mc('Which pairs teach the network the most?', ['Different people who look alike', 'A face and a car', 'The same photo twice'], 'Difficult examples give the largest slopes.')),
 ]);

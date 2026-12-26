@@ -89,7 +89,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
     L('The coordinate plane', 'Turn numbers into places', [
       learn('Coordinates', 'A pair (x, y): how far across, then how far up.', 'Two number lines crossing make a map. **(3, 2)** means 3 right, 2 up.\n\nAcross first, then up.', plot({ x: [-4, 4], y: [-4, 4], marks: [{ x: 3, y: 2, s: '(3, 2)' }] })),
       lab('plotpt', 'Tap the point **(2, 4)**', { target: [2, 4], n: 5 }, '2 to the right, 4 up.'),
-      lab('plotpt', 'Now with negatives: **(−3, 1)**', { target: [-3, 1], n: 5 }, '3 to the left, 1 up.'),
+      lab('plotpt', 'With negatives: **(−3, 1)**', { target: [-3, 1], n: 5 }, '3 to the left, 1 up.'),
       learn('Scatter plot', 'A picture of data where each example is one dot.', 'Each row of a table becomes a **dot**. Suddenly patterns jump out!', plot({ pts: [[1, 2], [2, 2.6], [3, 4.1], [4, 4.6], [5, 6.2]], x: [0, 6], y: [0, 7], xl: 'study hours', yl: 'score' })),
       mc('What does this scatter plot suggest?', ['More ice cream is sold on hot days', 'Heat stops ice cream sales', 'No pattern at all'], 'The dots climb together: warmer days, more sales.', plot({ pts: [[12, 20], [16, 31], [19, 42], [24, 55], [28, 71], [31, 80]], x: [8, 36], y: [0, 100], xl: '°C', yl: 'sales' })),
       lab('plotpt', 'Plot **(0, −4)**', { target: [0, -4], n: 5 }, 'Don’t move sideways, go 4 down.'),
@@ -142,7 +142,7 @@ export default world({ id: 'nums', name: 'Number Sense', tag: 'All the school ma
       num('x = [7, 2, 9]. What is x₃?', 9, 'The third item is 9.'),
       mc('What’s the difference between x² and x₂?', ['x² is x times x; x₂ is the second x', 'x² is the second x; x₂ is x times x', 'x² is x halved; x₂ is x doubled'], 'High: a power. Low: an address.'),
       learn('Double index', 'Two subscripts: row first, then column.', 'In a table we need two addresses. **aᵢⱼ** means row i, column j.\n\nAlways row first. Say it: “row, column”.', table(['', 'col 1', 'col 2'], [['row 1', 5, 8], ['row 2', 3, 6]])),
-      num('In that table, what is a₂₁?', 3, 'Row 2, column 1 holds 3.', { v: table(['', 'col 1', 'col 2'], [['row 1', 5, 8], ['row 2', 3, 6]]) }),
+      num('In this table, what is a₂₁?', 3, 'Row 2, column 1 holds 3.', { v: table(['', 'col 1', 'col 2'], [['row 1', 5, 8], ['row 2', 3, 6]]) }),
       lab('gridfill', 'Fill the table so that **aᵢⱼ = i + j**', { head: ['', 'j = 1', 'j = 2'], rows: [['i = 1', null, null], ['i = 2', null, null]], ans: [2, 3, 3, 4] }, 'Row number plus column number each time.'),
       tf('In ML, x⁽³⁾ with brackets often means “the third example”, not x cubed.', true, 'The brackets warn you that it’s an index, not a power. Papers do this a lot.'),
     ]),
