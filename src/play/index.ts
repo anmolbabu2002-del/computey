@@ -408,6 +408,8 @@ import { Thinker } from './w15/thinker';
 import { Ponds } from './w15/ponds';
 import { CuriousMinds, MindReaders, LetItEvolve, EveryStep, QCliff, DqnGame, Wobble, GarageUp } from './w15/more1';
 import { Slices, Theatre, FinePrint, Gloomy, ManyScreens, GoLegend, Cleverer, LuckRisk, RealWorld, Cheaters, CopyExpert, TeamPlay } from './w15/more2';
+import { NeedMl, Decide, LabBook, Trail, TestPilot, Waiter, RushHour, Post, Boxed, CloudCraft, Conductor, FastCat, TinyThings, Canary, Breaker, WorldMoves, OnCall } from './w16/a';
+import { LoopBreaker, FeatureShop, ChatKeeper, PlanB, PromiseMe, GpuTour, ChipNumbers, BeastFeeder, Teamwork, LineManager, MemorySaver, CakeSplit, LemonSqueeze, TightShoes, TinyTuner, CityPlanner } from './w16/b';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -807,6 +809,39 @@ export const PLAY: Record<string, PlayDef> = {
   'reward/when-agents-cheat-and-compete': { bg: '#FDE3D2', dark: false, bar: '#C8321F', el: Cheaters },
   'reward/copy-the-expert': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: CopyExpert },
   'reward/team-play': { bg: '#161D3F', dark: true, bar: '#FFD23F', el: TeamPlay },
+  'ship/do-we-even-need-ml': { bg: '#F9EBCF', dark: false, bar: '#C8321F', el: NeedMl },
+  'ship/from-question-to-decision': { bg: '#DBF1E3', dark: false, bar: '#0B7A50', el: Decide },
+  'ship/keep-track-of-everything': { bg: '#FBF3C4', dark: false, bar: '#B5540A', el: LabBook },
+  'ship/follow-the-data': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: Trail },
+  'ship/test-your-ml': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: TestPilot },
+  'ship/serving-a-model': { bg: '#FDE3D2', dark: false, bar: '#C8321F', el: Waiter },
+  'ship/thousands-at-once': { bg: '#ECE4FA', dark: false, bar: '#8B3FC4', el: RushHour },
+  'ship/letters-calls-and-limits': { bg: '#FCE2E8', dark: false, bar: '#D0342C', el: Post },
+  'ship/it-works-on-my-machine': { bg: '#E3E9EC', dark: false, bar: '#C8321F', el: Boxed },
+  'ship/cloud-and-craft': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: CloudCraft },
+  'ship/keys-and-conductors': { bg: '#3A1526', dark: true, bar: '#FFC24A', el: Conductor },
+  'ship/faster-please': { bg: '#2A1740', dark: true, bar: '#FFB03A', el: FastCat },
+  'ship/ai-on-tiny-things': { bg: '#0F2F3F', dark: true, bar: '#5BE0C0', el: TinyThings },
+  'ship/release-without-fear': { bg: '#FBF3C4', dark: false, bar: '#B5540A', el: Canary },
+  'ship/break-it-before-they-do': { bg: '#1E2429', dark: true, bar: '#7BE07B', el: Breaker },
+  'ship/the-world-moves-on': { bg: '#DBF1E3', dark: false, bar: '#0B7A50', el: WorldMoves },
+  'ship/watch-it-closely': { bg: '#161D3F', dark: true, bar: '#FFD23F', el: OnCall },
+  'ship/models-that-shape-the-world': { bg: '#FDE3D2', dark: false, bar: '#C8321F', el: LoopBreaker },
+  'ship/feature-stores': { bg: '#F9EBCF', dark: false, bar: '#C8321F', el: FeatureShop },
+  'ship/llms-in-production': { bg: '#161D3F', dark: true, bar: '#FFD23F', el: ChatKeeper },
+  'ship/remember-and-fall-back': { bg: '#ECE4FA', dark: false, bar: '#8B3FC4', el: PlanB },
+  'ship/promises-to-your-users': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: PromiseMe },
+  'ship/inside-a-gpu': { bg: '#1E2429', dark: true, bar: '#7BE07B', el: GpuTour },
+  'ship/numbers-for-chips': { bg: '#FBF3C4', dark: false, bar: '#B5540A', el: ChipNumbers },
+  'ship/feed-the-beast': { bg: '#3A1526', dark: true, bar: '#FFC24A', el: BeastFeeder },
+  'ship/share-the-work': { bg: '#DDF0F7', dark: false, bar: '#C8321F', el: Teamwork },
+  'ship/cut-the-giant': { bg: '#2A1740', dark: true, bar: '#FFB03A', el: LineManager },
+  'ship/memory-tricks': { bg: '#0F2F3F', dark: true, bar: '#5BE0C0', el: MemorySaver },
+  'ship/split-it-even-further': { bg: '#FCE2E8', dark: false, bar: '#D0342C', el: CakeSplit },
+  'ship/squeeze-out-the-last-drop': { bg: '#FBF3C4', dark: false, bar: '#B5540A', el: LemonSqueeze },
+  'ship/train-for-tight-shoes': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: TightShoes },
+  'ship/tune-small-train-big': { bg: '#12322A', dark: true, bar: '#FFD75E', el: TinyTuner },
+  'ship/design-a-whole-system': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: CityPlanner },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
