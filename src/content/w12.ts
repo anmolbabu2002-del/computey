@@ -75,7 +75,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       learn('Static embedding', 'One fixed vector per word, whatever the context.', '“I sat on the river **bank**.” “I went to the **bank** for money.” One word, two meanings, but only one vector. Problem!', emo('🏞️', '=', '🏦', '🤨')),
       learn('Contextual embedding', 'A vector that changes with the surrounding words.', 'The solution: compute the vector **from the whole sentence**. Then each “bank” gets its own meaning.', cmp(['Static', ['One vector per word']], ['Contextual', ['One vector per use']])),
       on('Contextual embedding', sort('What does “bat” mean here?', { 'Animal': ['The bat slept upside down', 'A bat flew out of the cave'], 'Sport': ['He swung the bat', 'A wooden bat'] }, 'You used the context. Transformers do the same.')),
-      on('Static embedding', mc('Which method gives “bank” the same vector everywhere?', ['Word2vec', 'BERT', 'GPT'], 'It’s a fixed dictionary: one word, one entry.')),
+      on('Static embedding', mc('“River bank” and “bank robbery”: what does word2vec do?', ['The same vector for both', 'Two different vectors', 'It leaves the word out'], 'It’s a fixed dictionary: one word, one entry.')),
       learn('Sentence embedding', 'One vector for a whole sentence or paragraph.', 'Turn every help article into a vector. Turn the question into a vector. **Nearest one wins.** That’s semantic search!', flow('Question', 'vector', 'nearest texts')),
       mc('Someone searches “my screen is black”. The article is titled “Display won’t turn on”. What finds it?', ['Sentence embeddings', 'Exact word matching', 'Counting letters'], 'Not one word in common, yet the same meaning.'),
       learn('Padding and packing', 'Filling short texts so a batch has equal lengths.', 'A batch must be a neat rectangle. Short sentences get **filler tokens**, which the model is told to ignore.', table(['1', '2', '3', '4'], [['I', 'love', 'big', 'dogs'], ['Hi', '<pad>', '<pad>', '<pad>']])),
@@ -159,7 +159,7 @@ export default world({ id: 'lang', name: 'Language Lagoon', tag: 'From counting 
       mc('How do you hide a word before the softmax?', ['Set its score to minus infinity', 'Set its score to 0', 'Delete the word'], 'e^(−∞) = 0, so it gets exactly zero attention. A score of 0 would still get some!'),
       learn('Cross-attention', 'Queries from one sequence, keys and values from another.', 'The translator’s decoder asks (**Q**), the original sentence answers (**K, V**). Also how text steers image generators.', flow('French so far: Q', 'English: K, V', 'next French word')),
       on('Cross-attention', mc('An image generator follows your text prompt. Where does the text come in?', ['Keys and values of cross-attention', 'The learning rate', 'The causal mask'], 'The picture asks “what should I be?”, and the text answers.')),
-      on('Causal mask', tf('BERT, which fills in blanks, needs a causal mask.', false, 'It may look both ways. Only next-word predictors need the mask.')),
+      on('Causal mask', tf('A model that fills in blanks needs a causal mask.', false, 'It may look both ways. Only next-word predictors need the mask.')),
       on('Multi-head attention', tf('Different heads are told in advance what to look for.', false, 'They work it out during training.')),
     ]),
     L('Where am I?', 'Position information', [

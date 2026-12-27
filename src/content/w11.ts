@@ -93,7 +93,7 @@ export default world({ id: 'vision', name: 'Vision Bay', tag: 'Teach computers t
       learn('Flatten', 'Unrolling the feature maps into one long vector.', 'The last maps become **one long list** of numbers, ready for an ordinary layer to make the decision.', flow('7 × 7 × 512', '25,088 numbers')),
       num('You flatten a map of size 4 × 4 × 32. How long is the vector?', 512, '4 × 4 × 32 = 512.'),
       on('Convolutional neural network', tf('In a CNN, spatial size usually goes down while the number of channels goes up.', true, 'Less “where”, more “what”.')),
-      on('Receptive field', mc('An object is 200 pixels wide, but your neurons only see 30. What’s wrong?', ['They never see the whole object', 'Nothing', 'They overfit'], 'Go deeper, use stride or pooling, or dilated convolutions.')),
+      on('Receptive field', mc('An object is 200 pixels wide, but your neurons only see 30. What’s wrong?', ['They never see the whole object', 'Nothing', 'They overfit'], 'Go deeper, or use stride or pooling. Then each neuron sees more.')),
     ]),
     L('The hall of fame', 'From LeNet to ConvNeXt', [
       learn('ImageNet', 'A dataset of over a million labelled photos that started the deep learning boom.', '1.2 million photos, 1,000 kinds of things. A yearly contest that changed history.', big('1.2M', 'labelled photos')),

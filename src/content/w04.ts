@@ -119,7 +119,7 @@ export default world({ id: 'linalg', name: 'Vector Valley', tag: 'The linear alg
       num('A colour photo is 32 × 32 with 3 colours. How many numbers is that?', 3072, '32 × 32 × 3 = 3,072.'),
       learn('Batch axis', 'The first axis: which example in the group.', 'GPUs love doing many things at once. So we stack examples along a new **first** axis: the batch.', fx('(@o{64}, 3, 32, 32)')),
       mc('A tensor has shape (64, 3, 32, 32). What is the 64?', ['The number of images', 'The image height', 'The number of colours'], 'In PyTorch: batch, channels, height, width.'),
-      code('Swap the last two axes in PyTorch', 'y = x.[[transpose]]([[-2]], -1)', ['reshape', '0', 'flip2'], 'This one appears inside every attention layer.'),
+      code('Swap the last two axes in PyTorch', 'y = x.[[transpose]]([[-2]], -1)', ['reshape', '0', 'flip2'], 'You will write this line a lot, once you build a transformer.'),
       learn('Element-wise product', 'Multiply matching entries; the shape stays the same.', 'Not matrix multiplication! Each number just meets its twin. Written ⊙, or `*` in NumPy.', mats([[1, 2], [3, 4]], '⊙', [[10, 0], [1, 2]], '=', [[10, 0], [3, 8]])),
       match([['`A @ B`', 'Rows meet columns'], ['`A * B`', 'Twin by twin'], ['`A.T`', 'Flip it']], 'Match the code to its meaning'),
       out('a = np.array([1, 2, 3])\nprint(a * a)\nprint(a @ a)', ['[1 4 9] then 14', '14 then [1 4 9]', '[1 4 9] then [1 4 9]'], '`*` keeps the shape. `@` adds everything up: 1 + 4 + 9.'),

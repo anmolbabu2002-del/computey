@@ -11,7 +11,7 @@ export const diagonal = L('Jump a hundred steps', 'Diagonalisation and matrix po
   lab('dial', 'A signal passes through **50 layers**, each multiplying it by λ. Keep it alive!', { label: 'λ', min: .8, max: 1.2, step: .02, init: .8, f: (l: number) => l ** 50, out: 'Signal after 50 layers', goal: [.9, 1.1], goalText: 'Finish with about 1', fmtY: (y: number) => y < .01 ? y.toFixed(5) : y > 100 ? Math.round(y).toLocaleString('en') : y.toFixed(2) }, 'Only λ = 1 survives. A hair below fades, a hair above explodes. Deep networks fight exactly this.'),
   on('Matrix power', sort('What happens to each direction after many rounds?', { 'Fades away': ['λ = 0.9', 'λ = −0.5'], 'Explodes': ['λ = 1.1', 'λ = −2'] }, 'Only the size counts. The minus sign just makes it flip each time.')),
   learn('Spectral theorem', 'Symmetric matrices always have real eigenvalues and right-angled eigenvectors.', 'Mirror-image across the diagonal? Then the eigenvectors stand **perfectly square** to each other. Guaranteed.', mats([[2, 1], [1, 2]])),
-  on('Spectral theorem', mc('Why can PCA always find right-angled directions?', ['A covariance matrix is symmetric', 'Data is always round', 'It only uses two columns'], 'a with b varies exactly as b with a. So it’s symmetric.')),
+  on('Spectral theorem', mc('A table says how much each pair of friends chats. Ana with Bo equals Bo with Ana. Can we find right-angled special directions?', ['Yes, the table is symmetric', 'No, never', 'Only with 2 friends'], 'Mirror tables always have them. Soon you’ll use this to shrink data.')),
   on('Diagonalisation', code('Take A apart and rebuild it', 'lam, V = np.linalg.[[eig]](A)\nD = np.[[diag]](lam)\nA2 = V @ D @ np.linalg.[[inv]](V)', ['sum', 'mean', 'log'], 'A2 equals A again, up to tiny rounding errors.')),
 ]);
 
@@ -39,7 +39,7 @@ export const stepsize = L('How far should I step?', 'Line search and trust regio
   on('Armijo condition', mc('The slope promises a drop of 10. You demand at least a tenth. The loss drops by 3. Accept the step?', ['Yes, 3 is more than 1', 'No, 3 is less than 10', 'No, never accept a first try'], 'A tenth of 10 is 1. You got 3.')),
   learn('Trust-region method', 'Believe your simple map only close by, and adjust how close.', 'A map of your street won’t help two towns away. Map was right? **Widen the circle.** Wrong? Shrink it.', scene('bowl', { opt: ['gd'], b: 2 })),
   on('Trust-region method', mc('Your map predicted a drop of 10. In reality it’s 9.7. What now?', ['Make the trusted circle bigger', 'Make it smaller', 'Throw the map away'], 'The map is reliable here, so dare to go further.')),
-  on('Line search', mc('Why do deep networks rarely use line search?', ['Every try costs a forward pass, and batches are noisy', 'Networks have no slope', 'It only works for one weight'], 'With millions of steps, a good schedule is cheaper than careful measuring.')),
+  on('Line search', mc('Why do deep networks rarely use line search?', ['Every try means running over data again', 'Networks have no slope at all', 'It only works for one single weight'], 'With millions of steps, a good plan for the step size is cheaper than careful measuring.')),
 ]);
 
 export const einsum = L('One line for any product', 'Einsum and named axes', [

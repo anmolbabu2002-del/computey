@@ -74,7 +74,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
       gen('minmax'),
       gen('minmax'),
       mc('One value is a million, the rest are below 10. What does min-max do?', ['Squashes the rest near 0', 'Handles it perfectly', 'Deletes the outlier'], 'A single outlier ruins min-max. Standardising, or using the median and IQR, is safer.'),
-      sort('Does this model need scaling?', { 'Needs scaling': ['k-nearest neighbours', 'Neural network', 'SVM'], 'Doesn’t care': ['Decision tree', 'Random forest'] }, 'Trees only ask “above or below?”. The ruler doesn’t matter.'),
+      sort('Does this method need scaling?', { 'Needs scaling': ['It measures distances', 'It takes steps downhill', 'It adds up weighted columns'], 'Doesn’t care': ['It asks “above 30?”', 'It counts how often a word appears'] }, 'Who only asks “above or below?” doesn’t mind the ruler. You’ll meet such methods soon: trees!'),
       bug('This leaks test information. Which line?', 'sc = StandardScaler()\nsc.fit(X_all)\na = sc.transform(X_train)\nb = sc.transform(X_test)', 2, 'Fit the scaler on `X_train` only. The test set must stay unseen.'),
     ]),
     M5.crooked,
@@ -105,7 +105,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
     L('Choosing features', 'More is not always better', [
       learn('Feature selection', 'Keeping the useful features and dropping the rest.', 'A thousand clues, most of them useless, is just **noise**. Fewer good ones train faster and generalise better.', emo('🧺', '🍎', '🍎', '🪨')),
       match([['Filter', 'Score each feature alone'], ['Wrapper', 'Try sets and compare models'], ['Embedded', 'The model picks while training']], 'Three ways to choose'),
-      mc('Lasso regression sets useless weights to exactly zero. Which kind of selection is that?', ['Embedded', 'Filter', 'Wrapper'], 'The selecting happens inside the training.'),
+      mc('While it trains, a model sets useless weights to exactly zero. Which kind of selection is that?', ['Embedded', 'Filter', 'Wrapper'], 'The selecting happens inside the training.'),
       lab('shrink', 'Turn up the L1 penalty until only the **two** strongest features survive.', { names: ['area', 'rooms', 'door colour', 'owner’s name', 'garden'], w: [5, 3.4, .6, .3, 1.5], kind: 'l1', goal: (w: number[]) => w.filter(x => Math.abs(x) > 1e-9).length === 2, goalText: 'Exactly 2 features left', max: 5 }, 'The weak clues hit zero first. You just did automatic feature selection.'),
       learn('Multicollinearity', 'Features that nearly repeat each other.', 'Height in cm **and** in inches? The model can’t decide who gets the credit, and the weights go wild.', heat([[1, .99, .2], [.99, 1, .2], [.2, .2, 1]], ['cm', 'inch', 'age'], ['cm', 'inch', 'age'])),
       mc('Two of your features have a correlation of 0.99. What’s a sensible fix?', ['Drop one of them', 'Add a third copy', 'Multiply all rows by 2'], 'You lose almost nothing and gain stability.'),
@@ -151,7 +151,7 @@ export default world({ id: 'data', name: 'Data Forge', tag: 'Turn messy reality 
     ]),
     L('Imbalanced data', 'Find the needle in the haystack', [
       learn('Imbalanced data', 'One class is far rarer than the other.', 'Fraud: 1 in 1,000. Rare illness: 1 in 10,000. Exactly the cases you care about are the ones you **barely see**.', bars([['normal', 999], ['fraud', 1]])),
-      mc('Which number is dangerous for imbalanced data?', ['Accuracy', 'Recall', 'Precision'], 'Always saying “normal” gets 99.9% accuracy.'),
+      mc('1 of 1,000 payments is fake. A model always says “normal”. Which number makes it look brilliant?', ['Its accuracy', 'The fakes it caught', 'Its mistakes on fakes'], 'It’s right 99.9% of the time, and catches nobody!'),
       learn('Class weights', 'Make mistakes on the rare class cost more.', 'Tell the model: missing one fraud is as bad as **100 false alarms**. It starts paying attention.', table(['class', 'weight'], [['normal', 1], ['fraud', 100]])),
       mc('What happens if you raise the weight of the rare class?', ['It finds more rare cases, with more false alarms', 'It ignores the rare class completely', 'Training stops'], 'You’re telling it that a miss is expensive, so it speaks up more often.'),
       learn('Resampling', 'Copy rare examples, or drop some common ones.', '**Oversampling** repeats the rare ones. **Undersampling** throws away common ones. Only ever do it on the training set!', cmp(['Oversample', ['Copy the rare class', 'Risk: memorising']], ['Undersample', ['Drop the common class', 'Risk: losing information']])),

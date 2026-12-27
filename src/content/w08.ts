@@ -220,7 +220,7 @@ export default world({ id: 'classic', name: 'Classic Kingdom', tag: 'Regression,
       mc('You have 8 hyperparameters and time for 50 runs. What do you use?', ['Random search', 'Full grid search', 'Guess once'], 'A grid with 3 values each would need 6,561 runs.'),
       learn('Nested cross-validation', 'An inner loop to tune, an outer loop to judge.', 'Tuning on the same folds you report is a mild form of cheating. **Judge the winner on folds it never saw.**', flow('Outer: judge', 'Inner: tune')),
       on('Nested cross-validation', mc('Why not report the best score from your grid search?', ['It’s the luckiest of many tries', 'It’s always wrong by 10%', 'Grids are illegal'], 'The more you try, the luckier the winner looks.')),
-      order('A sensible tuning plan', ['Get a simple baseline', 'Random search over wide ranges', 'Zoom in on the best area', 'Test once at the end'], 'Wide first, then narrow.'),
+      order('A sensible tuning plan', ['Try the settings that came with it', 'Random search over wide ranges', 'Zoom in on the best area', 'Test once at the end'], 'Wide first, then narrow.'),
     ]),
     M3.halving,
     L('Start simple', 'Baselines, learning curves and no free lunch', [

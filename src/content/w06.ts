@@ -206,7 +206,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       learn('Maximum likelihood', 'Choose the parameters that make the observed data most likely.', 'Which knob settings would have made **this data** the least surprising? Pick those.\n\nThat’s what training is.', fx('@hat{@theta} = @argmax_{@theta} P(data | @theta)')),
       num('You see 3 heads in 12 flips. What is the maximum likelihood estimate of p?', .25, '3 ÷ 12 = 0.25.'),
       learn('Log-likelihood', 'The log of the likelihood: products become sums.', 'Multiplying a million small chances gives 0 on a computer. Take the **log** and just add.', fx('log L = @sum_{i} log P(x_{i}|@theta)')),
-      match([['Normal errors', 'Squared error loss'], ['Yes/no labels', 'Log loss'], ['Pick one of many', 'Cross-entropy loss']], 'Each loss comes from a likelihood. Match them!'),
+      match([['Measuring errors in cm', 'Normal'], ['Yes or no', 'Bernoulli'], ['Visitors per hour', 'Poisson']], 'Which distribution would you start with?'),
       learn('MAP estimate', 'Maximum likelihood plus a prior belief.', '3 flips, 3 heads. Is p = 1? Silly! A **prior** says “coins are usually fair” and pulls the guess back.', fx('@argmax_{@theta} P(data|@theta) P(@theta)')),
       mc('Which gives the more sensible answer after seeing only 2 flips?', ['MAP, because it uses a prior', 'Maximum likelihood', 'Both are equally good'], 'With little data, prior knowledge helps. With lots of data, the two agree.'),
       tf('A prior that says “weights are probably small” leads to regularisation.', true, 'A bell-shaped prior on the weights gives exactly the L2 penalty. Everything connects!'),
@@ -224,7 +224,7 @@ export default world({ id: 'prob', name: 'Chance Canyon', tag: 'Probability, sta
       lab('distmatch', 'Move the blocks to make the weather as **unpredictable** as possible.', { labels: ['sun', 'rain', 'snow', 'fog'], init: [5, 2, 1, 0], goal: 'even' }, 'All equal: maximum entropy, 2 bits. You have no idea what’s coming.'),
       lab('distmatch', 'Make the outcome **completely certain**. Zero entropy!', { labels: ['sun', 'rain', 'snow', 'fog'], init: [2, 2, 2, 2], goal: 'sure' }, 'All the blocks on one option. No surprise left.'),
       order('From lowest to highest entropy', ['A coin with two heads', 'A coin that’s 90% heads', 'A fair coin', 'A fair die'], 'More options, more evenly spread, more surprise.'),
-      mc('Where will decision trees use entropy?', ['To find the most useful question', 'To draw the tree', 'To count the leaves'], 'A good question reduces the surprise the most. See you in the Algorithm Forest!'),
+      mc('You play “Guess who?”. Which question is the best one?', ['The one that removes the most surprise', 'The longest one', 'The one with the rarest answer'], 'A good question lowers the entropy the most. In the Algorithm Forest, whole trees grow this way!'),
     ]),
     L('Cross-entropy and KL', 'The loss of every classifier and chatbot', [
       learn('Cross-entropy', 'Average surprise when you believe q but the truth is p.', 'You’re sure it will be sunny. It rains. **Big surprise, big penalty.**\n\nThis is the loss that trains nearly every classifier and chatbot.', fx('H(p, q) = −@sum p log q')),
