@@ -25,21 +25,21 @@ type Data = {
   mem: Record<string, Mem>; mistakes: Mistake[]; sinceQuiz: number;
   quests: { day: string; list: Quest[] }; week: string; weekXp: number; tier: number; weekNews?: { from: number; to: number; rank: number };
   stats: Stats; badges: Record<string, number>; doubleUntil: number;
-  outfits: Outfit[]; outfit: Outfit; projects: Record<string, number[]>; papers: Record<string, true>; world: string; chests: Record<string, true>;
+  outfits: Outfit[]; outfit: Outfit; projects: Record<string, number[]>; papers: Record<string, true>; /** Library: 1 on my list, 2 finished. */ books: Record<string, number>; world: string; chests: Record<string, true>;
   settings: { sound: boolean; haptics: boolean; dark: boolean; calm: boolean; hearts: boolean; remind: number | null };
 };
 type Actions = {
   set: (p: Partial<Data>) => void; setting: (p: Partial<Data['settings']>) => void; tick: () => void;
   loseHeart: () => void; addHearts: (n: number) => void; buy: (cost: number, p: (d: Data) => Partial<Data>) => boolean;
   finish: (r: Result) => Reward; claimQuest: (i: number) => number; openChest: (id: string) => number;
-  toggleProject: (id: string, step: number, total: number) => boolean; togglePaper: (id: string) => void; bump: (k: keyof Stats, v?: number, max?: boolean) => void; reset: () => void; /** Puts a saved copy in place of everything here. */ restore: (saved: unknown) => void;
+  toggleProject: (id: string, step: number, total: number) => boolean; togglePaper: (id: string) => void; shelve: (id: string, v: 0 | 1 | 2) => number; bump: (k: keyof Stats, v?: number, max?: boolean) => void; reset: () => void; /** Puts a saved copy in place of everything here. */ restore: (saved: unknown) => void;
 };
 export type State = Data & Actions;
 
 const fresh = (): Data => ({
   ready: false, onboarded: false, name: '', why: '', goal: 30, joined: dayKey(), xp: 0, xpDays: {}, gems: 60, hearts: MAX_HEARTS, heartsAt: Date.now(),
   streak: 0, bestStreak: 0, lastDay: '', freezes: 1, frozen: [], done: {}, bosses: {}, exams: {}, skipped: {}, mem: {}, mistakes: [], sinceQuiz: 0,
-  quests: { day: '', list: [] }, week: weekKey(), weekXp: 0, tier: 0, stats: zero, badges: {}, doubleUntil: 0, outfits: ['none'], outfit: 'none', projects: {}, papers: {}, world: 'boot', chests: {},
+  quests: { day: '', list: [] }, week: weekKey(), weekXp: 0, tier: 0, stats: zero, badges: {}, doubleUntil: 0, outfits: ['none'], outfit: 'none', projects: {}, papers: {}, books: {}, world: 'boot', chests: {},
   settings: { sound: true, haptics: true, dark: false, calm: false, hearts: true, remind: null },
 });
 
@@ -167,6 +167,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return false;
   },
   togglePaper: id => { const s = get(), papers = { ...s.papers }; if (papers[id]) delete papers[id]; else papers[id] = true; set({ papers, stats: { ...s.stats, papers: Math.max(s.stats.papers, Object.keys(papers).length) } }); awardBadges(set, get); },
+  shelve: (id, v) => { const s = get(), books = { ...s.books }, k = 'lib:' + id, gems = v === 2 && !s.chests[k] ? 10 : 0; if (v) books[id] = v; else delete books[id]; set({ books, ...(gems ? { gems: s.gems + gems, chests: { ...s.chests, [k]: true as const } } : {}) }); return gems; },
   reset: () => { set({ ...fresh(), weekNews: undefined, ready: true }); void disk.forget(KEY); },
   restore: saved => { set({ weekNews: undefined, ...sane(saved, fresh()), onboarded: true, ready: true }); get().tick(); awardBadges(set, get); },
 }), {

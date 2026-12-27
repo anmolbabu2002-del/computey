@@ -3,6 +3,7 @@ import { Linking, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { LabId } from '../content/dsl';
 import type { IconName } from '../ui/Icon';
+import { LIBRARY } from '../content/library';
 import { FORMULAS, INTERVIEW, PAPERS, PROJECTS } from '../content/resources';
 import { Act, DataName, MLP, dataset } from '../engine/ml';
 import { shuffle } from '../engine/util';
@@ -41,6 +42,7 @@ export function LabTab() {
       <Card color="#14252F" label="Neural network playground" onPress={() => nav.navigate('NetLab')} style={{ gap: 10, overflow: 'hidden' }}><Row g={12}><View style={{ flex: 1, gap: 4 }}><Tag s="Flagship" c="#4A3300" bg="#FFC21A" icon="star" /><T w="h" s={23} c="#fff">Neural Net Playground</T><T w="b" s={15} c="#B8CCD5">Build a network, pick a puzzle, press train. It learns for real, on your phone.</T></View><View style={{ justifyContent: 'center' }}><Emo e="🕸️" s={62} /></View></Row></Card>
       <T w="h" s={20}>Playgrounds</T>
       <Row g={11} wrap style={{ alignItems: 'stretch' }}>{SANDBOX.map(b => <View key={b.id} style={{ width: '47%', flexGrow: 1 }}><Card label={b.name} onPress={() => nav.navigate('Sandbox', { id: b.id })} style={{ flex: 1, gap: 6, minHeight: 158 }}><View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}><Icon n={b.icon} s={27} c="#fff" c2={b.color} /></View><T w="h" s={16.5}>{b.name}</T><T w="b" s={13} c={th.sub}>{b.text}</T></Card></View>)}</Row>
+      <Card color="#5B3420" label="Library" onPress={() => nav.navigate('Library')} style={{ gap: 8 }}><Row g={12}><View style={{ flex: 1, gap: 4 }}><T w="h" s={22} c="#fff">Library</T><T w="b" s={15} c="#F3D9C2">{`${LIBRARY.length} of the best free books, courses and toys, one shelf per world.`}</T></View><Emo e="📚" s={58} /></Row></Card>
       <T w="h" s={20} style={{ marginTop: 6 }}>Become employable</T>
       {([['Projects', 'Projects', 'case', '#FF7F1F', `${pd} of ${PROJECTS.length} built. Real things for your portfolio.`], ['Papers', 'Paper club', 'doc', '#12B3A6', `${Object.keys(s.papers).length} of ${PAPERS.length} read. The papers that built this field.`], ['Interview', 'Interview room', 'chat', '#F0529C', `${INTERVIEW.length} real-style questions. Answer out loud, then check.`], ['Formulas', 'Formula vault', 'sigma', '#8656F0', `${FORMULAS.reduce((n, g) => n + g.items.length, 0)} formulas with plain-English meaning.`]] as const).map(([r, n, i, c, t]) => <Card key={r} label={n} onPress={() => nav.navigate(r as any)}><Row g={13}><View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}><Icon n={i} s={29} c="#fff" c2={c} /></View><View style={{ flex: 1 }}><T w="h" s={18}>{n}</T><T w="b" s={14} c={th.sub}>{t}</T></View><Icon n="next" s={20} c={th.faint} /></Row></Card>)}
     </Page>

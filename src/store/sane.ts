@@ -22,7 +22,7 @@ export function sane<T extends Record<string, any>>(saved: any, fresh: T, now = 
   for (const k in o.mem) { const m = o.mem[k]; o.mem[k] = { ...m, at: Math.min(m.at, now), born: num(m.born) ? Math.min(m.born, now) : Math.min(m.at, now), reps: num(m.reps) ? m.reps : 1, lapses: num(m.lapses) ? m.lapses : 0, seen: Array.isArray(m.seen) ? m.seen.filter((x: any) => typeof x === 'string') : [] }; }
   o.done = clean(o.done, d => obj(d) && num(d.n) && num(d.at));
   for (const k in o.done) if (!num(o.done[k].best)) o.done[k] = { ...o.done[k], best: 0 };
-  for (const k of ['xpDays', 'bosses', 'exams', 'badges']) o[k] = clean(o[k], num);
+  for (const k of ['xpDays', 'bosses', 'exams', 'badges', 'books']) o[k] = clean(o[k], num);
   for (const k of ['skipped', 'papers', 'chests']) o[k] = clean(o[k], v => v === true);
   for (const k of ['bosses', 'skipped', 'chests']) o[k] = newKeys(o[k]);
   o.projects = clean(o.projects, v => Array.isArray(v) && v.every(num));
