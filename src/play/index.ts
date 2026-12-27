@@ -338,6 +338,14 @@ import { Chord } from './w12/chord';
 import { Accordion } from './w12/accordion';
 import { Moderator } from './w12/moderator';
 import { Strobe } from './w12/strobe';
+import { Gobbler } from './w13/gobbler';
+import { Stew } from './w13/stew';
+import { Beanstalk } from './w13/beanstalk';
+import { Infirmary } from './w13/infirmary';
+import { Desk } from './w13/desk';
+import { Relay } from './w13/relay';
+import { Duvet } from './w13/duvet';
+import { Switchboard } from './w13/switchboard';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -649,6 +657,14 @@ export const PLAY: Record<string, PlayDef> = {
   'lang/talk-to-me': { bg: '#FBE3EB', dark: false, bar: '#D3305F', el: Accordion },
   'lang/who-said-that': { bg: '#DDF1EF', dark: false, bar: '#1F8A84', el: Moderator },
   'lang/signals-filters-and-aliasing': { bg: '#EFE9F8', dark: false, bar: '#6B4FB3', el: Strobe },
+  'llm/pretraining': { bg: '#ECE6FB', dark: false, bar: '#6741D9', el: Gobbler },
+  'llm/the-data-recipe': { bg: '#FFEBD6', dark: false, bar: '#C2571A', el: Stew },
+  'llm/scaling-laws': { bg: '#DDF3E1', dark: false, bar: '#17905A', el: Beanstalk },
+  'llm/inside-a-modern-llm': { bg: '#DCEFF6', dark: false, bar: '#1C7FA6', el: Infirmary },
+  'llm/the-memory-trick': { bg: '#F6EBDD', dark: false, bar: '#A06A35', el: Desk },
+  'llm/shorter-looks-longer-texts': { bg: '#FFE3D3', dark: false, bar: '#D9572B', el: Relay },
+  'llm/under-newer-hoods': { bg: '#DEE9FB', dark: false, bar: '#3B6FD4', el: Duvet },
+  'llm/endless-pages': { bg: '#DDEFE9', dark: false, bar: '#2B8577', el: Switchboard },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
