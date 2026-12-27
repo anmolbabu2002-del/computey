@@ -1304,6 +1304,25 @@ def load_iris(return_X_y=False, as_frame=False):
         return X, y
     return Bunch(data=X, target=y, target_names=np.array(['setosa', 'versicolor', 'virginica']), feature_names=n)
 
+def load_digits(n_class=10, return_X_y=False, as_frame=False):
+    X, y = np.array(DIG_X), np.array(DIG_Y)
+    if n_class < 10:
+        k = y < n_class
+        X, y = X[k], y[k]
+    n = [f'pixel_{i}_{j}' for i in range(8) for j in range(8)]
+    if as_frame:
+        import pandas as pd
+        f = pd.DataFrame({c: X[:, j].tolist() for j, c in enumerate(n)})
+        t = pd.Series(y.tolist(), name='target')
+        if return_X_y:
+            return f, t
+        g = f.copy()
+        g['target'] = y.tolist()
+        return Bunch(data=f, target=t, frame=g, feature_names=n, target_names=np.arange(n_class), images=X.reshape(-1, 8, 8))
+    if return_X_y:
+        return X, y
+    return Bunch(data=X, target=y, feature_names=n, target_names=np.arange(n_class), images=X.reshape(-1, 8, 8))
+
 def _mix(X, y, r):
     ix = np.arange(len(X))
     r.shuffle(ix)
@@ -1356,6 +1375,6 @@ export const SKP: Record<string, string> = {
   preprocessing: 'StandardScaler MinMaxScaler LabelEncoder OneHotEncoder PolynomialFeatures', impute: 'SimpleImputer', 'feature_extraction.text': 'CountVectorizer TfidfVectorizer', pipeline: 'Pipeline make_pipeline', compose: 'ColumnTransformer',
   model_selection: 'train_test_split KFold StratifiedKFold cross_val_score GridSearchCV RandomizedSearchCV ParameterGrid learning_curve',
   metrics: 'accuracy_score confusion_matrix precision_score recall_score f1_score classification_report roc_curve auc roc_auc_score precision_recall_curve log_loss mean_squared_error root_mean_squared_error mean_absolute_error r2_score silhouette_score',
-  datasets: 'load_iris make_blobs make_moons make_circles', base: 'clone', exceptions: 'NotFittedError',
+  datasets: 'load_iris load_digits make_blobs make_moons make_circles', base: 'clone', exceptions: 'NotFittedError',
 };
 export const IRIS = '513514024930140247321302463115025036140254391704463414035034150244291402493115015437150248341602483014014330110158401202574415045439130451351403573817035138150354341702513715044636100251331705483419025030160250341604523515025234140247321602483116025434150452411501554214024931150250321202553513024936140144301302513415025035130345231303443213025035160651381904483014035138160246321402533715025033140270324714643245156931491555234013652846155728451363334716492433106629461352273914502035105930421560224010612947145629361367314414563045155827411062224515562539115932481861284013632549156128471264294313663044146828481467305017602945155726351055243811552437105827391260275116543045156034451667314715632344135630411355254013552644126130461458264012502333105627421357304212572942136229431351253011572841136333602558275119713059216329561865305822763066214925451773296318672558187236612565325120642753196830552157255020582851246432532365305518773867227726692360225015693257235628492077286720632749186733572172326018622848186130491864285621723058167428611979386420642856226328511561265614773061236334562464315518603048186931542167315624693151235827511968325923673357256730522363255019653052206234542359305118';

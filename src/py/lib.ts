@@ -7,6 +7,7 @@ import { MT } from './rand';
 import { fastModule } from './fast';
 import { torchModule } from './torch';
 import { NN, NNP } from './torchpy';
+import { DIGITS, DIGIT_Y } from './digits';
 import { IRIS, SK, SKP } from './skpy';
 import { OS, loadTen, saveTen } from './osmod';
 import { aio } from './aio';
@@ -14,9 +15,12 @@ import { csvMod, ioMod } from './csv';
 import { sqlmod } from './sqlmod';
 import { STD, STDP } from './stdpy';
 import type { Py } from './run';
-import { PyBuiltin, PyBytes, PyDict, PyIter, PyList, PyModule, PyObj, PyRange, PySet, PyTuple, type V, big, err, fits, into, fl, hk, isInt, isNum, tname } from './values';
+import { Nd, PyBuiltin, PyBytes, PyDict, PyIter, PyList, PyModule, PyObj, PyRange, PySet, PyTuple, type V, big, err, fits, into, fl, hk, isInt, isNum, tname } from './values';
 export { type Kw } from './values';
 
+/** The handwritten digits as two arrays, unpacked the first time somebody asks. */
+let dig: { DIG_X: Nd; DIG_Y: Nd } | null = null;
+const digits = () => (dig ??= { DIG_X: new Nd(Array.from(DIGITS, c => c.charCodeAt(0) - 65), [1797, 64], 'float64'), DIG_Y: new Nd(Array.from(DIGIT_Y, Number), [1797], 'int64') });
 const mk = (o: Record<string, V>) => new Map(Object.entries(o).map(([k, v]) => [k, typeof v === 'function' ? new PyBuiltin(k, v) : v]));
 const f1 = (n: string, f: (x: number) => number, ok: (x: number) => boolean = () => true) => (a: V[]) => { if (!isNum(a[0])) throw err('TypeError', `must be real number, not ${tname(a[0])}`); const x = Number(a[0]); if (!ok(x)) throw err('ValueError', 'math domain error'); const r = f(x); if (!Number.isFinite(r) && Number.isFinite(x) && n === 'exp') throw err('OverflowError', 'math range error'); return r; };
 const pick = (r: MT, a: V[], py: Py) => { const l = [...py.iter(a[0])]; if (!l.length) throw err('IndexError', 'Cannot choose from an empty sequence'); return l[r.below(l.length)]; };
@@ -72,7 +76,7 @@ export const MODS: Record<string, (py: Py) => Map<string, V>> = {
   typing: () => mk({ List: null, Dict: null, Optional: null, Any: null, Tuple: null }), ...OS, ...Object.fromEntries(Object.keys(STDP).map(k => [k, (py: Py) => { const all = py.lib('std', STD); return new Map(STDP[k].split(' ').map(n => [n, all.get(n)])); }])),
   numpy: py => npModule(py), 'numpy.random': py => (npModule(py).get('random') as PyModule).attrs, csv: py => mk({ ...csvMod(py), QUOTE_ALL: 1n, QUOTE_MINIMAL: 0n }), io: py => mk(ioMod(py)),
   _fast: py => fastModule(py), _torch: py => torchModule(py), torch: py => { const nn = py.lib('torch', NN), M = (n: string) => py.mod('torch.' + n); return new Map([...[...torchModule(py)].filter(([k]) => k[0] !== '_' || k === '__version__'), ['no_grad', nn.get('no_grad')], ['inference_mode', nn.get('no_grad')], ['save', new PyBuiltin('save', a => saveTen(py, a))], ['load', new PyBuiltin('load', a => loadTen(py, a))], ['nn', M('nn')], ['optim', M('optim')], ['utils', M('utils')], ['cuda', new PyModule('torch.cuda', mk({ is_available: () => false }))]]); }, 'torch.utils': py => new Map([['data', py.mod('torch.utils.data')]]),
-  ...Object.fromEntries(Object.keys(NNP).map(k => ['torch.' + k, (py: Py) => { const all = py.lib('torch', NN), m = new Map<string, V>(NNP[k].split(' ').map(n => [n, all.get(n)])); if (k === 'nn') for (const q of ['functional', 'init', 'utils']) m.set(q, py.mod('torch.nn.' + q)); if (k === 'optim') m.set('lr_scheduler', py.mod('torch.optim.lr_scheduler')); return m; }])), ...Object.fromEntries(Object.keys(SKP).map(k => ['sklearn.' + k, (py: Py) => { const all = py.lib('sklearn', SK, { IRIS }); return new Map(SKP[k].split(' ').map(n => [n, all.get(n)])); }])),
+  ...Object.fromEntries(Object.keys(NNP).map(k => ['torch.' + k, (py: Py) => { const all = py.lib('torch', NN), m = new Map<string, V>(NNP[k].split(' ').map(n => [n, all.get(n)])); if (k === 'nn') for (const q of ['functional', 'init', 'utils']) m.set(q, py.mod('torch.nn.' + q)); if (k === 'optim') m.set('lr_scheduler', py.mod('torch.optim.lr_scheduler')); return m; }])), ...Object.fromEntries(Object.keys(SKP).map(k => ['sklearn.' + k, (py: Py) => { const all = py.lib('sklearn', SK, { IRIS, ...digits() }); return new Map(SKP[k].split(' ').map(n => [n, all.get(n)])); }])),
   sklearn: py => new Map<string, V>([['__version__', '1.7.0'], ['clone', py.mod('sklearn.base').attrs.get('clone')], ...Object.keys(SKP).filter(k => !k.includes('.')).map(k => [k, py.mod('sklearn.' + k)] as [string, V])]), 'sklearn.feature_extraction': py => new Map([['text', py.mod('sklearn.feature_extraction.text')]]),
 };
 void PyErr; void PySet;
