@@ -270,6 +270,17 @@ import { Flamingo } from './w09/flamingo';
 import { Masks } from './w09/masks';
 import { Clockwork } from './w09/clockwork';
 import { Heartless } from './w09/heartless';
+import { Mosaic } from './w11/mosaic';
+import { Loupe } from './w11/loupe';
+import { Filters } from './w11/filters';
+import { Kangaroo } from './w11/kangaroo';
+import { Sumo } from './w11/sumo';
+import { Sushi } from './w11/sushi';
+import { Spyglass } from './w11/spyglass';
+import { Museum } from './w11/museum';
+import { Tuner } from './w11/tuner';
+import { Forager } from './w11/forager';
+import { Scissors } from './w11/scissors';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -513,6 +524,17 @@ export const PLAY: Record<string, PlayDef> = {
   'forest/one-cause-many-answers': { bg: '#4B2360', dark: true, bar: '#FFD34D', el: Masks },
   'forest/take-time-apart': { bg: '#FFE8CC', dark: false, bar: '#E07A1F', el: Clockwork },
   'forest/a-click-is-not-a-heart': { bg: '#FBDDEB', dark: false, bar: '#D6336C', el: Heartless },
+  'vision/a-picture-is-a-grid': { bg: '#CFE6F5', dark: false, bar: '#2F6FE0', el: Mosaic },
+  'vision/the-sliding-window': { bg: '#DCE8FA', dark: false, bar: '#2F6FE0', el: Loupe },
+  'vision/edges-blurs-sharpening': { bg: '#E9E2FA', dark: false, bar: '#7D3FC4', el: Filters },
+  'vision/padding-and-stride': { bg: '#FBE4C6', dark: false, bar: '#C0702B', el: Kangaroo },
+  'vision/pooling': { bg: '#FFE9DC', dark: false, bar: '#D8433B', el: Sumo },
+  'vision/many-channels': { bg: '#D3EEF2', dark: false, bar: '#17905A', el: Sushi },
+  'vision/building-a-cnn': { bg: '#D9EFE9', dark: false, bar: '#17905A', el: Spyglass },
+  'vision/the-hall-of-fame': { bg: '#F7E7CF', dark: false, bar: '#C93A2E', el: Museum },
+  'vision/smarter-blocks': { bg: '#E2E6F3', dark: false, bar: '#2F6FE0', el: Tuner },
+  'vision/transfer-learning': { bg: '#EFE9CF', dark: false, bar: '#8A7A2E', el: Forager },
+  'vision/trickier-practice-pictures': { bg: '#F2DFF6', dark: false, bar: '#A23FC4', el: Scissors },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },

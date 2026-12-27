@@ -1,0 +1,44 @@
+import React, { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Circle, Line, Path, Rect } from 'react-native-svg';
+import { At, Back, Burst, Go, Hand, P, Pop, Say, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { Ask, Lab, S, Stage, rnd } from '../w06/bits';
+import { Grid, Pix, grey, paint } from './pics';
+
+/* Dive into a cat until only numbers are left, dress a chameleon with three lamps, and shuffle a picture. */
+const DK = '#16283A', RD = '#D8433B', GN = '#17905A', BL = '#2F6FE0', YL = '#FFC93C';
+export const Mosaic = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L} />;
+const crop = (g: Grid, r: number, c: number, n: number) => g.slice(r, r + n).map(w => w.slice(c, c + n));
+/** Four steps closer: photo, blocks, squares, numbers. */
+function Dive({ g, W, H, on, p }: S) {
+  const [z, setZ] = useState(0), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, w = Math.min(W - 40, H * (sm ? .45 : .48)), x0 = (W - w) / 2, y0 = H * (sm ? .33 : .28), full = useMemo(() => grey(paint('cat', 48)), []), V = useMemo(() => [full, crop(full, 16, 8, 20), crop(full, 22, 13, 7), crop(full, 22, 13, 7)], [full]), idle = useIdle(z, 2400), q = V[z];
+  const dive = () => { if (z > 2) return; setZ(z + 1); sfx('whoosh'); buzz('light'); p((z + 1) * .2); if (z === 2) after(1700, () => { setSt(1); }); };
+  return <><Back W={W} H={H}><Pix g={q} x={x0} y={y0} w={w} gap={z > 1 ? 1.5 : 0} /></Back>
+    <Say c={DK} hi={RD} s={st > 1 ? 'One tiny square is a **pixel**, stored as a number. That’s all a computer ever sees of your cat!' : st ? 'A small picture is **28** pixels wide and **28** tall. How many numbers is that?' : ['A lovely cat! But what does the **computer** see? Tap the picture to get closer.', 'Closer …', 'Aha: only little **squares**! And even closer …', 'Only numbers! **0** is black, **255** is white.'][z]} />
+    {z === 3 && q.map((r, i) => r.map((v, j) => <View key={`${i}-${j}`} pointerEvents="none" style={{ position: 'absolute', left: x0 + j * w / 7, top: y0 + i * w / 7, width: w / 7, height: w / 7, alignItems: 'center', justifyContent: 'center' }}><Pop d={(i + j) * 40}><T w="mb" s={w / 7 * .36} c={v > .5 ? '#111' : '#fff'}>{Math.round(v * 255)}</T></Pop></View>))}
+    {z < 3 && <Pressable testID="dive" accessibilityRole="button" accessibilityLabel="Closer" onPress={dive} style={{ position: 'absolute', left: x0, top: y0, width: w, height: w, zIndex: 8 }} />}{idle && z < 3 && <Hand x={x0 + w * .37} y={y0 + w * .54} />}
+    {st === 1 && <Ask g={g} W={W} H={H} c="pixel" k="count" o={['56', '784', '255']} y="784" ok="28 × 28 = 784" no="28 rows with 28 pixels each." on={() => { p(1); sfx('gem'); after(600, () => setSt(2)); }} />}{st > 1 && <Go s="Now in colour" on={on} />}</>;
+}
+const WANT: [string, number[]][] = [['yellow', [1, 1, 0]], ['turquoise', [0, 1, 1]], ['white', [1, 1, 1]]];
+const mix = (l: number[]) => `rgb(${l.map(v => 40 + v * 210).join(',')})`;
+/** Three lamps, three grids: the chameleon has to match its leaf. */
+function Lamps3({ g, W, H, on, p }: S) {
+  const [i, setI] = useState(0), [l, setL] = useState([0, 0, 0]), [st, setSt] = useState(0), [win, setWin] = useState(false), after = useAfter(), sm = H < 600, cx = W / 2, cy = H * (sm ? .5 : .45), u = Math.min(W * .3, H * .15), idle = useIdle(l.join() + i, 3500), [name, want] = WANT[Math.min(i, 2)], C = ['#FF4040', '#36D35B', '#3D8BFF'], bad = [0, 1, 2].find(j => l[j] !== want[j]) ?? 0;
+  const flip = (j: number) => { if (st || win) return; const n = l.map((v, q) => (q === j ? 1 - v : v)); setL(n); sfx('select'); buzz('light'); if (n.every((v, q) => v === want[q])) { setWin(true); g.ok('colour-channel', 'cham' + i, [`Red + green = yellow!`, 'Green + blue = turquoise!', 'All three lamps: white!'][i]); sfx((['correct2', 'correct3', 'win'] as const)[i]); p((i + 1) * .25); after(1300, () => { setWin(false); if (i < 2) { setI(i + 1); setL([0, 0, 0]); } else setSt(1); }); } };
+  const col = mix(l);
+  return <><Back W={W} H={H}><Rect x={10} y={cy - u * 1.35} width={W - 20} height={u * 3} rx={26} fill="#142233" /><Path d={`M${cx - u * 2} ${cy + u * .95}Q${cx - u * .6} ${cy + u * .55} ${cx + u * 2} ${cy + u * .85}Q${cx + u * .2} ${cy + u * 1.7} ${cx - u * 2} ${cy + u * .95}Z`} fill={mix(want)} /><Path d={`M${cx + u * .75} ${cy + u * .3}q${u * .9} ${-u * .2} ${u * .75} ${-u * .8}q${-u * .2} ${-u * .45} ${-u * .55} ${-u * .15}q${-u * .1} ${u * .3} ${u * .2} ${u * .25}`} stroke={col} strokeWidth={u * .22} strokeLinecap="round" fill="none" /><Path d={`M${cx - u * .9} ${cy + u * .4}q${u * .1} ${-u * 1.35} ${u * 1.1} ${-u * 1.1}q${u * .9} ${u * .2} ${u * .75} ${u * 1.1}Z`} fill={col} /><Circle cx={cx - u * .95} cy={cy} r={u * .47} fill={col} /><Circle cx={cx - u * 1.08} cy={cy - u * .1} r={u * .2} fill="#fff" /><Circle cx={cx - u * 1.12} cy={cy - u * .1} r={u * .09} fill="#111" />{[-.5, .15, .6].map(a => <Line key={a} x1={cx + a * u} x2={cx + a * u - u * .1} y1={cy + u * .35} y2={cy + u * .85} stroke={col} strokeWidth={u * .17} strokeLinecap="round" />)}</Back>
+    <Say c={DK} hi={RD} s={st > 1 ? 'A colour photo is **three grids**: one each for red, green and blue light. Each grid is a **colour channel**.' : st ? 'A colour photo, **100 × 100** pixels. How many numbers does it hold?' : `The chameleon wants to hide on the **${name}** leaf. Switch on the right lamps!`} />
+    {!st && [0, 1, 2].map(j => <Pressable key={j} testID={'lamp-' + j} accessibilityRole="button" accessibilityLabel={['Red', 'Green', 'Blue'][j]} onPress={() => flip(j)} style={{ position: 'absolute', left: W * (.2 + j * .3) - 42, bottom: sm ? 22 : 60, width: 84, height: 92, borderRadius: 26, backgroundColor: l[j] ? C[j] : '#31425A', borderWidth: 4, borderColor: C[j], alignItems: 'center', justifyContent: 'center' }}><T w="r" s={30}>💡</T><T w="h" s={16} c={l[j] ? '#10202E' : '#fff'}>{['Red', 'Green', 'Blue'][j]}</T></Pressable>)}
+    {idle && !st && !win && <Hand x={W * (.2 + bad * .3)} y={H - (sm ? 68 : 106)} />}{st === 1 && <Ask g={g} W={W} H={H} c="colour-channel" k="rgb" o={['10,000', '30,000', '300']} size={W < 350 ? 16 : 19} y="30,000" ok="100 × 100 × 3" no="Three grids on top of each other!" on={() => { p(1); sfx('gem'); after(600, () => setSt(2)); }} />}{st > 1 && <Go s="Feed the network" on={on} />}</>;
+}
+/** Shuffle all pixels: for you it's gone, for a plain network nothing has changed. */
+function Shuf({ g, W, H, p }: S) {
+  const [n, setN] = useState(0), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, w = Math.min(W * .56, H * (sm ? .255 : .32)), y0 = H * (sm ? .36 : .31), pic = useMemo(() => paint('cat', 24), []), idle = useIdle(n, 2500);
+  const mess = useMemo(() => { const r = rnd(n * 7 + 3), o = Array.from({ length: 576 }, (_, i) => i); if (n) for (let i = 575; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return pic.map(c => Array.from({ length: 24 }, (_, a) => Array.from({ length: 24 }, (_, b) => c[Math.floor(o[a * 24 + b] / 24)][o[a * 24 + b] % 24]))) as [Grid, Grid, Grid]; }, [n, pic]);
+  const go = () => { if (n > 1) return; setN(n + 1); sfx('whoosh'); buzz('medium'); p((n + 1) * .25); if (n === 1) after(1700, () => setSt(1)); };
+  return <><Back W={W} H={H}><Pix rgb={mess} x={W / 2 - w / 2} y={y0} w={w} />{Array.from({ length: 11 }, (_, i) => [0, 1, 2, 3].map(j => <Line key={`${i}-${j}`} x1={W / 2 - w / 2 + (i + .5) * w / 11} y1={y0 + w + 4} x2={W * (.2 + j * .2)} y2={y0 + w + H * .115} stroke={DK} strokeWidth={1} opacity={.35} />))}{[0, 1, 2, 3].map(j => <Circle key={j} cx={W * (.2 + j * .2)} cy={y0 + w + H * .12} r={sm ? 13 : 17} fill={BL} />)}</Back>
+    <Say c={DK} hi={RD} s={st > 1 ? 'A photo of 224 × 224 to 1,000 neurons: **150 million weights**, and no idea what’s next to what. We need a better plan!' : st ? 'You can’t see the cat any more, but the network doesn’t mind. What does it **not know**?' : n ? 'Gone! But the plain network just sees one long list. Shuffle once more!' : 'Every pixel goes to every neuron: a plain MLP. Now **shuffle the pixels**. Who will complain?'} />
+    {n > 0 && st < 2 && <At x={W / 2} y={y0 + w + H * .12 + (sm ? 30 : 42)} w={W} h={36}><Pop key={n}><Lab s="“Fine by me, still the same list.”" size={W < 350 ? 14 : 16} /></Pop></At>}{!st && <Go id="mess" s={n ? 'Shuffle again' : 'Shuffle the pixels'} on={go} c={RD} />}{idle && !st && n < 2 && <Hand x={W / 2} y={H - 44} />}
+    {st === 1 && <Ask g={g} W={W} H={H} c="why-not-a-plain-mlp" k="know" o={['Which pixels are neighbours', 'How bright they are']} size={W < 350 ? 12.5 : 14.5} y="Which pixels are neighbours" ok="It has no sense of place." no="It gets every brightness as a number!" on={() => { p(1); sfx('win'); after(600, () => setSt(2)); }} />}<Burst x={W / 2} y={H / 2} k={st > 1 ? 1 : 0} c={[YL, RD, BL, GN]} r={150} n={22} />{st > 1 && <Go s="Finish" on={() => g.end()} />}</>;
+}
+const L = [Dive, Lamps3, Shuf];
