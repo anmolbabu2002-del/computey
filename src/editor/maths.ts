@@ -2,8 +2,10 @@
 import type { Exam } from './grade';
 
 const CUT = /«([\s\S]*?)»/g;
-/** One program holds both the task and its solution. A gap over several lines becomes an empty line. */
-export const gap = (src: string, o: Omit<Exam, 'start' | 'sol'>): Exam => ({ ...o, sol: src.replace(CUT, '$1'), start: src.replace(CUT, (_, a: string) => (a.includes('\n') ? '' : '____')) });
+/** The note that marks a gap of several lines. */
+export const HERE = 'your code here';
+/** One program holds both the task and its solution. A gap over several lines becomes a note. */
+export const gap = (src: string, o: Omit<Exam, 'start' | 'sol'>): Exam => ({ ...o, sol: src.replace(CUT, '$1'), start: src.replace(CUT, (_, a: string) => (a.includes('\n') ? '# ' + HERE + ` (${a.split('\n').length} lines)` : '____')) });
 
 export const MATHS: Record<string, Exam> = {
   // ------------------------------------------------------------ vectors and matrices

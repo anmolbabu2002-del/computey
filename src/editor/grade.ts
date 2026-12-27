@@ -27,6 +27,7 @@ export function gradeHoles(src: string, no: string[], t: string): boolean {
 /** Friendly words for the errors everybody meets. */
 export function explain(type: string, msg: string, line: string): string {
   const n = msg.match(/'([^']+)'/)?.[1];
+  if (type === 'NameError' && /^_+$/.test(n ?? '')) return 'There’s still a gap in this line. Tap it and write what belongs there!';
   if (type === 'NameError') return /^(Print|PRINT|Len|For|If|true|false|none)$/.test(n ?? '') ? `Python cares about capitals: write ${({ true: 'True', false: 'False', none: 'None' } as Record<string, string>)[n!] ?? n!.toLowerCase()}.` : `Python doesn’t know ${n ? `“${n}”` : 'that name'}. A typo? Or text without quotes?`;
   if (type === 'IndentationError') return /expected an indented/.test(msg) ? 'The line after a colon has to move in by 4 spaces.' : 'The spaces at the start of this line don’t fit the lines around it.';
   if (type === 'SyntaxError') { if (/never closed|EOF|unexpected end/i.test(msg)) return 'A bracket is still open. Find its partner!'; if (/unterminated|string literal/i.test(msg)) return 'A quote is missing at the end of this text.'; if (/expected ':'/.test(msg) || (/^\s*(if|for|while|def|class|else|elif|try|except)\b/.test(line) && !/:\s*(#.*)?$/.test(line))) return 'A colon : is missing at the end of this line.'; if (/^\s*(if|while|elif)\b[^=]*[^=!<>]=[^=]/.test(line)) return 'Use == to compare. A single = stores something.'; return 'Python can’t read this line. Look for a missing sign.'; }

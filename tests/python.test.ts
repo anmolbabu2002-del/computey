@@ -25,3 +25,13 @@ test('pandas and NumPy print what the real ones print, and the same seed gives t
   for (const [e, want] of out) { const r = run(`${head}\nprint(${e})`, { ms: 4000 }); assert.equal(r.err ? `${r.err.type}: ${r.err.msg}` : r.out.trimEnd(), want, e); }
   for (const [s, e, want] of rng) { const r = run(`import numpy as np\nr = np.random.default_rng(${s})\nprint(${e})`, { ms: 4000 }); assert.equal(r.err ? `${r.err.type}: ${r.err.msg}` : r.out.trimEnd(), want, e); }
 });
+
+test('the standard library and NumPy answer like real Python (library.txt was written by the real one)', () => {
+  const read = (n: string) => readFileSync(new URL('./golden/' + n, import.meta.url), 'utf8'), r = run(read('library.py'), { ms: 20000, limit: 4e6 });
+  assert.ok(!r.err); const a = r.out.trimEnd().split('\n'), b = read('library.txt').trimEnd().split('\n'); b.forEach((l, i) => assert.equal(a[i], l)); assert.equal(a.length, b.length);
+});
+
+test('two sessions at once keep their own types, and importing a module does not change them', () => {
+  const src = 'import argparse, bisect, statistics\nstatistics.fmean([1])\nprint(type({}) is dict, type(3) is int, isinstance("a", str), dict.fromkeys([1]))';
+  for (let i = 0; i < 2; i++) assert.equal(run(src).out.trim(), 'True True True {1: None}');
+});

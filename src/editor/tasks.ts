@@ -3,6 +3,7 @@ import { run } from '../py/run';
 import type { Exam } from './grade';
 import { MATHS } from './maths';
 import { AGENTS } from './agents';
+import { EDGE } from './edge';
 import { GIANTS } from './giants';
 import { MODELS } from './models';
 import { SENSES } from './senses';
@@ -60,4 +61,4 @@ const PRO: Record<string, Exam> = {
   'neuron/one-line-for-any-product': { c: 'einsum', say: 'Compare each of 4 questions `Q` with each of 6 notes `K`, for both examples in the batch. One **einsum**!', start: 'import torch\n\ntorch.manual_seed(0)\nQ = torch.randn(2, 4, 3)\nK = torch.randn(2, 6, 3)\ns = torch.einsum("____", Q, K)\nprint(s.shape)', sol: 'import torch\n\ntorch.manual_seed(0)\nQ = torch.randn(2, 4, 3)\nK = torch.randn(2, 6, 3)\ns = torch.einsum("bqd,bkd->bqk", Q, K)\nprint(s.shape)', want: 'torch.Size([2, 4, 6])', probe: 'print(bool(torch.allclose(s, Q @ K.transpose(1, 2))))', hint: ['Name the axes: batch b, question q, note k, numbers d.', '"bqd,bkd->bqk": d is missing on the right, so it’s added up.'], done: 'That line is the **heart of attention**. You’ll meet it again in World 12.' },
   'neuron/save-load-reuse': { c: 'state-dict', say: 'Save `model` into **best.pt**, then fill the empty `twin` with it, so both give the same answer.', start: 'import torch\nimport torch.nn as nn\n\ndef make():\n    return nn.Sequential(\n        nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 2))\n\nmodel, twin = make(), make()\ntorch.save(____, "best.pt")\ntwin.____\n\nx = torch.ones(1, 4)\nprint(torch.equal(model(x), twin(x)))', sol: 'import torch\nimport torch.nn as nn\n\ndef make():\n    return nn.Sequential(\n        nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 2))\n\nmodel, twin = make(), make()\ntorch.save(model.state_dict(), "best.pt")\ntwin.load_state_dict(torch.load("best.pt"))\n\nx = torch.ones(1, 4)\nprint(torch.equal(model(x), twin(x)))', want: 'True', must: [[/best\.pt.*[\s\S]*best\.pt/, 'Write the file best.pt, and read it again.']], hint: ['model.state_dict() are all the weights with their names.', 'twin.load_state_dict(torch.load("best.pt"))'], done: 'Your model survives **switching everything off**. Now you can share it!' },
 };
-export const TASKS: Record<string, Exam> = { ...CAMP, ...PRO, ...MATHS, ...MODELS, ...SENSES, ...GIANTS, ...AGENTS };
+export const TASKS: Record<string, Exam> = { ...CAMP, ...PRO, ...MATHS, ...MODELS, ...SENSES, ...GIANTS, ...AGENTS, ...EDGE };

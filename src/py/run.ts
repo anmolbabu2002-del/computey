@@ -2,10 +2,11 @@
 import { type Node, PyErr, parse } from './parse';
 import { type Kw, MODS } from './lib';
 import { EXC, HUGE, Nd, TYPES, PyBytes, bare, digits, fits, into, PyBound, PyBuiltin, PyClass, PyDict, PyFunc, PyIter, PyList, PyModule, PyObj, PyProp, PyRange, PySet, PyTuple, Raw, Scope, type V, big, err, fl, hk, idOf, idx, isInt, isNum, qs, setHash, tname, toFixed } from './values';
-import { BUILT, METH } from './builtins';
+import { BUILT, METH, wake } from './builtins';
 import { wait } from './aio';
 import type { Fig } from './plt';
 import { at } from './path';
+import { MORE } from './morepy';
 import { ndBin, ndCmp, ndGet, ndIter, ndSet, ndStr, ndUn, ndAttr } from './np';
 
 export type Step = { line: number; vars: Record<string, string>; out: number; fn: string };
@@ -179,15 +180,16 @@ export class Py {
   attr(o: V, n: string): V {
     if (o instanceof PyObj) { if (n === '__class__') return o.cls; if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); d.set = (k, v) => { o.attrs.set(k, v); return PyDict.prototype.set.call(d, k, v) as PyDict; }; return d; } const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') return this.call(c.f, [o]); if (o.attrs.has(n)) return o.attrs.get(n); if (c !== undefined) return this.bound(o, c, o.cls); if (n === 'args' && o.attrs.has('$args')) return o.attrs.get('$args'); const ga = o.cls.find('__getattr__'); if (ga) return this.call(new PyBound(o, ga), [n]); throw err('AttributeError', `'${o.cls.name}' object has no attribute '${n}'`); }
     if (o instanceof PyClass) { if (n === '__name__' || n === '__qualname__') return o.name.startsWith('numpy.') ? o.name.slice(6) : o.name; if (n === '__mro__') { const m: PyClass[] = [], go = (c: PyClass) => { if (!m.includes(c)) m.push(c); c.bases.forEach(go); }; go(o); return new PyTuple(m); } if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); return d; } const c = o.find(n); if (c !== undefined) return c instanceof PyProp ? (c.kind === 'classmethod' ? new PyBound(o, c.f) : c.kind === 'staticmethod' ? c.f : c) : c; const m = this.typeMethod(o, n); if (m) return m; throw err('AttributeError', `type object '${o.name}' has no attribute '${n}'`); }
-    if (o instanceof PyModule) { if (o.attrs.has(n)) return o.attrs.get(n); throw err('AttributeError', `module '${o.name}' has no attribute '${n}'`); }
+    if (o instanceof PyModule) { if (o.attrs.has(n) || this.more(o, n)) return o.attrs.get(n); throw err('AttributeError', `module '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyFunc) { if (n === '__name__') return o.name; if (n === '__doc__') { const s = o.b?.[0]; return s?.k === 'expr' && s.e.k === 'const' && typeof s.e.v === 'string' ? s.e.v : null; } if (o.attrs.has(n)) return o.attrs.get(n); }
     if (o instanceof Nd) { const r = ndAttr(this, o, n); if (r !== undefined) return r; throw err('AttributeError', `'numpy.ndarray' object has no attribute '${n}'`); }
     if (o !== null && typeof o === 'object' && JS_OWN.has(n)) throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); // names every JavaScript object has
     if (o instanceof PyIter && n === '__next__') return new PyBuiltin('__next__', () => this.next(o)); if (o?.getattr) { const r = o.getattr(n, this); if (r !== undefined) return r; }
     if (o?.supOf) { const s = o as { supOf: PyClass; obj: V; own: PyClass }; for (const b of s.own.bases) { const c = b.find(n); if (c !== undefined) return this.bound(s.obj, c, s.supOf); } if (n === '__init__') return new PyBuiltin('__init__', a => { if (s.obj instanceof PyObj && s.supOf.sub(EXC.BaseException)) s.obj.attrs.set('$args', new PyTuple(a)); return null; }); if (n === '__setattr__') return new PyBuiltin(n, a => { s.obj.attrs.set(a[0], a[1]); return null; }); throw err('AttributeError', `'super' object has no attribute '${n}'`); }
+    if (isNum(o) && (n === 'real' || n === 'imag')) return n === 'real' ? o : isInt(o) ? 0n : 0;
     if (n === '__class__') return TYPES[tname(o)] ?? new PyClass(tname(o), []); const f = METH(this, o, n); if (f) return new PyBuiltin(n, f, o); throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`);
   }
-  typeMethod(c: PyClass, n: string): V { if (TYPES[c.name] !== c) return null; const like: Record<string, V> = { str: '', int: 0n, float: 0.5, bool: true, list: new PyList([]), tuple: new PyTuple([]), dict: new PyDict(), set: new PySet() }; if (c.name in like && !METH(this, like[c.name], n)) return null; return new PyBuiltin(n, (a, k) => { const f = METH(this, a[0], n); if (!f) throw err('AttributeError', `type object '${c.name}' has no attribute '${n}'`); return f(a.slice(1), k); }); }
+  typeMethod(c: PyClass, n: string): V { if (TYPES[c.name] !== c) return null; const like: Record<string, V> = { str: '', int: 0n, float: 0.5, bool: true, list: new PyList([]), tuple: new PyTuple([]), dict: new PyDict(), set: new PySet() }; if (c.name === 'dict' && n === 'fromkeys') return new PyBuiltin(n, a => { const d = new PyDict(); for (const x of this.iter(a[0])) d.set(x, a[1] ?? null); return d; }); if (c.name === 'str' && n === 'maketrans') return new PyBuiltin(n, a => { const d = new PyDict(), code = (x: V) => (typeof x === 'string' ? BigInt(x.codePointAt(0)!) : x); if (a.length === 1) { for (const [k, v] of a[0].m.values()) d.set(code(k), v); return d; } const p = [...a[0]], q = [...a[1]]; if (p.length !== q.length) throw err('ValueError', 'the first two maketrans arguments must have equal length'); p.forEach((c1, i) => d.set(code(c1), code(q[i]))); for (const c1 of a[2] ?? '') d.set(code(c1), null); return d; }); if (c.name in like && !METH(this, like[c.name], n)) return null; return new PyBuiltin(n, (a, k) => { const f = METH(this, a[0], n); if (!f) throw err('AttributeError', `type object '${c.name}' has no attribute '${n}'`); return f(a.slice(1), k); }); }
   bound(o: V, c: V, cls: PyClass): V { if (c instanceof PyFunc) return new PyBound(o, c); if (c instanceof PyProp) return c.kind === 'classmethod' ? new PyBound(cls, c.f) : c.kind === 'staticmethod' ? c.f : c.kind === 'property' ? this.call(c.f, [o]) : c; if (c instanceof PyBuiltin && c.self === 'method') return new PyBound(o, c); return c; }
   setAttr(o: V, n: string, v: V) { if (o instanceof PyObj) { const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') { if (!c.set) throw err('AttributeError', `property '${n}' of '${o.cls.name}' object has no setter`); this.call(c.set, [o, v]); return; } const sa = o.cls.find('__setattr__'); if (sa) { this.call(new PyBound(o, sa), [n, v]); return; } o.attrs.set(n, v); return; } if (o instanceof PyClass || o instanceof PyFunc) { o.attrs.set(n, v); return; } if (o instanceof Nd && n === 'shape') { o.sh = [...this.iter(v)].map(Number); return; } if (o?.setattr) { o.setattr(n, v, this); return; } throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); }
   callNode(n: Node, env: Scope): V {
@@ -239,7 +241,7 @@ export class Py {
         case 'return': return { ret: n.e ? this.ev(n.e, env) : null };
         case 'break': return BRK as Sig; case 'continue': return CNT as Sig; case 'pass': break;
         case 'import': for (const [m, a] of n.ms) { const x = this.mod(m); if (a) this.put(a, x, env); else this.put(m.split('.')[0], this.mod(m.split('.')[0]), env); } break;
-        case 'from': { const m = this.mod(n.n); for (const [a, as] of n.ns) if (a === '*') m.attrs.forEach((v, k) => this.put(k, v, env)); else { if (!m.attrs.has(a)) { const q = this.own(n.n + '.' + a); if (q) { this.put(as, this.mod(n.n + '.' + a), env); continue; } throw err('ImportError', `cannot import name '${a}' from '${n.n}'`); } this.put(as, m.attrs.get(a), env); } break; }
+        case 'from': { const m = this.mod(n.n); for (const [a, as] of n.ns) if (a === '*' && (this.more(m, a) || true)) m.attrs.forEach((v, k) => this.put(k, v, env)); else { if (!m.attrs.has(a) && !this.more(m, a)) { const q = this.own(n.n + '.' + a); if (q) { this.put(as, this.mod(n.n + '.' + a), env); continue; } throw err('ImportError', `cannot import name '${a}' from '${n.n}'`); } this.put(as, m.attrs.get(a), env); } break; }
         case 'global': n.ns.forEach((x: string) => env.globals.add(x)); break; case 'nonlocal': n.ns.forEach((x: string) => env.non.add(x)); break;
         case 'del': { const go = (t: Node) => { if (t.k === 'tuple') t.a.forEach(go); else if (t.k === 'name') { if (!env.v.delete(t.v)) throw err('NameError', `name '${t.v}' is not defined`); } else if (t.k === 'idx') this.delItem(this.ev(t.a, env), this.ev(t.i, env)); else { const o = this.ev(t.a, env); if (!o.attrs?.delete(t.n)) throw err('AttributeError', `'${tname(o)}' object has no attribute '${t.n}'`); } }; go(n.v); break; }
         case 'assert': if (!this.truth(this.ev(n.c, env))) throw err('AssertionError', n.m ? this.str(this.ev(n.m, env)) : ''); break;
@@ -283,6 +285,8 @@ export class Py {
     const got = this.libs.get(n); if (got) return got; const sc = new Scope(null, null), l = this.line, k = this.n; sc.lib = true; for (const [a, b] of BUILT(this)) sc.v.set(a, b); for (const a in seed) sc.v.set(a, seed[a]); const own = new Set(sc.v.keys()); sc.v.set('__name__', n);
     this.exec((TREES[n] ??= parse(src)), sc).next(); this.line = l; this.n = k; const m = new Map([...sc.v].filter(([a]) => !own.has(a) && a !== '__name__')); this.libs.set(n, m); return m;
   }
+  /** Names of a module that are written in Python: loaded when the first of them is wanted. */
+  more(m: PyModule, n: string): boolean { const src = Object.hasOwn(MORE, m.name) && this.mods.get(m.name) === m && !this.libs.has('+' + m.name) ? MORE[m.name] : null; if (src) for (const [k, v] of this.lib('+' + m.name, src)) if (k[0] !== '_' && !(v instanceof PyModule) && !m.attrs.has(k)) m.attrs.set(k, v); return m.attrs.has(n); }
   /** Your own files can be imported too. They win over libraries with the same name, just like in real Python. */
   own(n: string): PyModule | null {
     const dir = this.opt.here ?? this.cwd, f = at(dir, n.replace(/\./g, '/') + '.py'), init = at(dir, n.replace(/\./g, '/') + '/__init__.py'), p = f !== null && f in this.files ? f : init !== null && init in this.files ? init : null;
@@ -334,7 +338,7 @@ export function report(py: Py, e: PyErr): Bad & { file: string; at: number } {
   const w = py.where(e.line), syn = ['SyntaxError', 'IndentationError'].includes(e.type);
   return { type: e.type, msg: e.msg, line: w.line, file: w.name, at: w.i, text: `${syn ? '' : 'Traceback (most recent call last):\n'}  File "${w.name}", line ${w.line}\n${w.text ? `    ${w.text}\n` : ''}${e.type}${e.msg ? `: ${e.msg}` : ''}` };
 }
-export const hashing = (py: Py) => setHash(o => { const f = o.cls.find('__hash__'); return f ? py.call(new PyBound(o, f), []) : undefined; });
+export const hashing = (py: Py) => { wake(py); setHash(o => { const f = o.cls.find('__hash__'); return f ? py.call(new PyBound(o, f), []) : undefined; }); };
 /** Runs a program and tells everything that happened. Never throws. */
 export function run(src: string, opt: Opt = {}): Result & { py: Py } {
   const py = new Py(opt); hashing(py); for (const k in opt.seed ?? {}) py.top.v.set(k, opt.seed![k]); const base = new Set(py.top.v.keys()); let e: PyErr | null = null;
