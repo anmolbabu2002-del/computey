@@ -17,7 +17,7 @@ export const rnd = (seed: number) => () => { seed = (seed + 0x6D2B79F5) | 0; let
 export function Ask({ g, W, H, c, k, o, y, ok, no, on, size = 21, bg, ink, bottom }: { g: Game; W: number; H: number; c: string; k: string; o: string[]; y: string; ok?: string; no: string | Record<string, string>; on: () => void; size?: number; bg?: string; ink?: string; bottom?: number }) {
   const [off, setOff] = useState<string[]>([]), [done, setDone] = useState(false), idle = useIdle(off.length + '|' + done, 4500);
   const ask = (s: string) => { if (done) return; if (s === y) { setDone(true); sfx('match'); g.ok(c, k, ok); on(); } else { setOff([...off, s]); g.no(c, k, typeof no === 'string' ? no : no[s]); } };
-  return <><Opts id={k} o={o} off={off} on={ask} size={W < 350 ? size * .86 : size} c={bg} ink={ink} bottom={bottom} />{idle && !done && off.length > 0 && <Hand x={optX(W, o.length, o.indexOf(y))} y={H - (bottom ?? 20) - 28} />}</>;
+  return <><Opts id={k} o={o} off={off} won={done ? y : undefined} on={ask} size={W < 350 ? size * .86 : size} c={bg} ink={ink} bottom={bottom} />{idle && !done && off.length > 0 && <Hand x={optX(W, o.length, o.indexOf(y))} y={H - (bottom ?? 20) - 28} />}</>;
 }
 /** A white label. */
 export const Lab = ({ s, c = '#22323B', bg = '#fff', size = 18, r = 14 }: { s: React.ReactNode; c?: string; bg?: string; size?: number; r?: number }) => <View style={{ backgroundColor: bg, borderRadius: r, paddingHorizontal: size * .72, paddingVertical: size * .36 }}><T w="h" s={size} c={c} a="center">{s}</T></View>;

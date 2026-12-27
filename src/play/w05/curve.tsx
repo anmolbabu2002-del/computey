@@ -1,4 +1,5 @@
 /** Helpers for Slope Summit: curves as paths, a tiny animation clock and a row of answers. */
+import { Answers } from '../answers';
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { Chip } from '../kit';
@@ -16,6 +17,6 @@ export function useRun() {
   return (ms: number, step: (t: number) => void, done?: () => void) => { clearInterval(r.current); const t0 = Date.now(); r.current = setInterval(() => { const t = Math.min(1, (Date.now() - t0) / ms); step(t); if (t >= 1) { clearInterval(r.current); done?.(); } }, 33); };
 }
 /** Answers in one row at the bottom. */
-export const Opts = ({ id, o, off = [], on, size = 22, c = '#fff', ink = '#22323B', bottom = 20 }: { id: string; o: string[]; off?: string[]; on: (s: string) => void; size?: number; c?: string; ink?: string; bottom?: number }) => <View style={{ position: 'absolute', left: 16, right: 16, bottom, flexDirection: 'row', gap: 10, zIndex: 12 }}>{o.map(s => <View key={s} style={{ flex: 1 }}><Chip id={`${id}-${s}`} s={s} size={size} c={c} ink={ink} dis={off.includes(s)} on={() => on(s)} /></View>)}</View>;
+export const Opts = Answers;
 /** Where the finger should point when the row above waits for answer number i. */
 export const optX = (W: number, n: number, i: number) => 16 + (W - 32 + 10) * (i + .5) / n - 5;
