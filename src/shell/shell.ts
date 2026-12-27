@@ -167,7 +167,7 @@ export class Shell {
   desktop(name: string): { files: Files; work: Work[] } | null { const d = this.far === name ? this.desk() : this.desks[name]; return d ? { files: d.files, work: d.work } : null; }
   private sqlite(a: string[]): Reply {
     if (!a[0]) throw new Fail('sqlite3: which database? Try: sqlite3 shop.db "SELECT ..."'); const p = this.spot(a[0]), q = a.slice(1).join(' ').trim(); let db; try { db = load(this.files[p] ?? ''); } catch { throw new Fail(`Error: ${a[0]}: file is not a database`, 26); }
-    if (!q) throw new Fail(`Put your question behind the file name:\n  sqlite3 ${a[0]} ".tables"\n  sqlite3 ${a[0]} "SELECT * FROM ..."`); if (q === '.tables') return { out: [...db.tabs.values()].map(t => t.n).sort().join('  ') + '\n', code: 0 }; if (q === '.schema') return { out: [...db.tabs.values()].map(t => (t.view ? `CREATE VIEW ${t.n};\n` : `CREATE TABLE ${t.n} (${t.cols.map((c, i) => `${c.n}${c.ty ? ' ' + c.ty : ''}${i === t.pk ? ' PRIMARY KEY' : ''}`).join(', ')});\n`)).join(''), code: 0 };
+    if (!q) throw new Fail(`Put your question behind the file name:\n  sqlite3 ${a[0]} ".tables"\n  sqlite3 ${a[0]} "SELECT * FROM ..."`); if (q === '.tables') return { out: [...db.tabs.values()].map(t => t.n).sort().join('  ') + '\n', code: 0 }; if (q === '.schema') return { out: [...db.tabs.values()].map(t => `${db.ddl(t)};\n`).join(''), code: 0 };
     try { const rs = db.exec(q); if (rs.some(r => !['select', 'explain'].includes(r.kind))) this.files[p] = dump(db); return { out: rs.flatMap(r => r.rows.map(x => x.map(cell).join('|') + '\n')).join(''), code: 0 }; } catch (e) { if (e instanceof SqlErr) throw new Fail(`Error: ${e.message}\n(${plain(e, q, db)})`); throw e; }
   }
   /** A folder stays when its last file goes. */

@@ -3,7 +3,7 @@ export class PyErr extends Error {
   type: string; msg: string; line: number; val: any; calls: string[] = []; fatal = false;
   constructor(type: string, msg: string, line = 0, val?: any) { super(`${type}: ${msg}`); Object.setPrototypeOf(this, PyErr.prototype); this.type = type; this.msg = msg; this.line = line; this.val = val; }
 }
-export type Tok = { t: 'name' | 'kw' | 'int' | 'num' | 'str' | 'f' | 'op' | 'nl' | 'in' | 'de' | 'end'; v: string; line: number; col: number };
+export type Tok = { t: 'b' | 'name' | 'kw' | 'int' | 'num' | 'str' | 'f' | 'op' | 'nl' | 'in' | 'de' | 'end'; v: string; line: number; col: number };
 export type Node = { k: string; line: number; [x: string]: any };
 const KW = new Set('False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
 const OPS = ['**=', '//=', '>>=', '<<=', '...', '!=', '==', '<=', '>=', '->', '+=', '-=', '*=', '/=', '%=', '@=', '&=', '|=', '^=', ':=', '**', '//', '<<', '>>', ...'+-*/%@&|^~<>()[]{},:.;='];
@@ -38,7 +38,7 @@ export function lex(src: string, from = 0): Tok[] {
         if (ch === '\\' && raw) { v += ch + s[j + 1]; j += 2; continue; }
         v += ch; j++;
       }
-      push(f ? 'f' : 'str', v, l0); i = j + q.length; continue;
+      if (/b/i.test(pre[1])) { if (/[^\x00-\xff]/.test(v)) throw syn('bytes can only contain ASCII literal characters', l0); push('b', v, l0); } else push(f ? 'f' : 'str', v, l0); i = j + q.length; continue;
     }
     const num = /^(0[xX][\da-fA-F_]+|0[bB][01_]+|(\d[\d_]*)?\.?\d[\d_]*(\.(?!\.))?([eE][+-]?\d+)?)/.exec(s.slice(i, i + 64));
     if (num && /[\d.]/.test(c) && num[0] !== '.') {
@@ -163,6 +163,7 @@ class Parser {
       case 'name': this.i++; return { k: 'name', line, v: t.v };
       case 'int': this.i++; if (/^0\d/.test(t.v)) throw syn('leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers', line); return { k: 'const', line, v: BigInt(t.v) };
       case 'num': this.i++; return { k: 'const', line, v: Number(t.v) };
+      case 'b': { let v = ''; while (this.t.t === 'b') v += this.ts[this.i++].v; return { k: 'bytes', line, v }; }
       case 'str': case 'f': { const ps: any[] = []; while (this.t.t === 'str' || this.t.t === 'f') { const q = this.ts[this.i++]; if (q.t === 'str') ps.push(q.v); else ps.push(...fparts(q.v, q.line + this.off - 1)); } return ps.every(p => typeof p === 'string') ? { k: 'const', line, v: ps.join('') } : { k: 'fstr', line, ps }; }
       case 'kw': if (t.v === 'True' || t.v === 'False') { this.i++; return { k: 'const', line, v: t.v === 'True' }; } if (t.v === 'None') { this.i++; return { k: 'const', line, v: null }; } if (t.v === 'yield') return this.yield_(); if (t.v === 'not') return this.not(); if (t.v === 'lambda') return this.expr(); return this.bad();
       case 'op': {

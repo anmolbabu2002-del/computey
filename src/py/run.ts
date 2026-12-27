@@ -1,7 +1,7 @@
 /** Runs the tree that parse.ts builds. Expressions are plain calls; statements are generators, so `yield` can pause them. */
 import { type Node, PyErr, parse } from './parse';
 import { type Kw, MODS } from './lib';
-import { EXC, Nd, TYPES, PyBound, PyBuiltin, PyClass, PyDict, PyFunc, PyIter, PyList, PyModule, PyObj, PyProp, PyRange, PySet, PyTuple, Raw, Scope, type V, big, err, fl, hk, idOf, idx, isInt, isNum, qs, setHash, tname, toFixed } from './values';
+import { EXC, HUGE, Nd, TYPES, PyBytes, bare, digits, fits, into, PyBound, PyBuiltin, PyClass, PyDict, PyFunc, PyIter, PyList, PyModule, PyObj, PyProp, PyRange, PySet, PyTuple, Raw, Scope, type V, big, err, fl, hk, idOf, idx, isInt, isNum, qs, setHash, tname, toFixed } from './values';
 import { BUILT, METH } from './builtins';
 import { wait } from './aio';
 import type { Fig } from './plt';
@@ -25,7 +25,7 @@ export class Py {
   add(name: string, src: string) { this.srcs.push({ name, src }); return (this.srcs.length - 1) * BLOCK; }
   where(line: number) { const f = this.srcs[Math.floor(line / BLOCK)], n = line % BLOCK; return { name: f?.name ?? 'main.py', line: n, text: f?.src.split('\n')[n - 1]?.trim() ?? '', i: Math.floor(line / BLOCK) }; }
   show?: (f: Fig) => void; /** What the program tells the shell when it ends: 0 is fine. */ code = 0;
-  constructor(public opt: Opt = {}) { this.inp = [...(opt.input ?? [])]; this.limit = opt.limit ?? 400000; this.files = opt.live ?? { ...(opt.files ?? {}) }; this.dirs = opt.dirs ?? new Set(); this.cwd = opt.cwd ?? ''; this.argv = opt.argv ?? [opt.name ?? 'main.py']; this.env = opt.env ?? { HOME: '/home/me', USER: 'me' }; for (const [k, v] of BUILT(this)) this.top.v.set(k, v); this.top.v.set('__name__', '__main__'); }
+  constructor(public opt: Opt = {}) { this.inp = [...(opt.input ?? [])]; this.limit = opt.limit ?? 400000; this.files = opt.live ?? bare(opt.files); this.dirs = opt.dirs ?? new Set(); this.cwd = opt.cwd ?? ''; this.argv = opt.argv ?? [opt.name ?? 'main.py']; this.env = opt.env ?? { HOME: '/home/me', USER: 'me' }; for (const [k, v] of BUILT(this)) this.top.v.set(k, v); this.top.v.set('__name__', '__main__'); }
   write(s: string) { if (this.len > 60000) throw Object.assign(err('MemoryError', 'too much output'), { fatal: true }); this.out.push(s); this.len += s.length; }
   tick(line: number, env: Scope) {
     this.line = line; if (++this.n > this.limit || (this.n % 512 === 0 && Date.now() - this.t0 > (this.opt.ms ?? 4000))) throw Object.assign(err('Timeout', 'this program does not seem to stop'), { fatal: true });
@@ -44,7 +44,7 @@ export class Py {
   ev(n: Node, env: Scope): V {
     switch (n.k) {
       case 'const': return n.v;
-      case 'name': return this.look(n.v, env);
+      case 'name': return this.look(n.v, env); case 'bytes': return PyBytes.lit(n.v);
       case 'bin': return this.bin(n.op, this.ev(n.a, env), this.ev(n.b, env));
       case 'call': return this.callNode(n, env);
       case 'attr': return this.attr(this.ev(n.a, env), n.n);
@@ -67,7 +67,7 @@ export class Py {
     }
     throw err('SyntaxError', 'invalid syntax');
   }
-  many(a: Node[], env: Scope): V[] { const r: V[] = []; for (const x of a) if (x.k === 'star') r.push(...this.iter(this.ev(x.e, env))); else r.push(this.ev(x, env)); return r; }
+  many(a: Node[], env: Scope): V[] { const r: V[] = []; for (const x of a) if (x.k === 'star') into(r, this.iter(this.ev(x.e, env))); else r.push(this.ev(x, env)); return r; }
   piece(p: any, env: Scope): string { const v = this.ev(p.e, env), sp = p.spec.map((x: any) => (typeof x === 'string' ? x : this.piece(x, env))).join(''), t = p.conv === 'r' ? this.repr(v) : p.conv === 's' ? this.str(v) : v; return (p.eq ?? '') + (p.eq && !p.conv && !sp ? this.repr(v) : this.fmt(t, sp)); }
   comp(n: Node, env: Scope): V {
     const me = this, sc = new Scope(env, env.top ?? env); sc.globals = env.globals; const first = this.iter(this.ev(n.fs[0].it, env));
@@ -75,6 +75,8 @@ export class Py {
     if (n.kind === 'gen') return new PyIter(go(0), 'generator'); if (n.kind === 'list') return new PyList([...go(0)]); if (n.kind === 'set') return new PySet(go(0)); const d = new PyDict(); for (const [k, v] of go(0)) d.set(k, v); return d;
   }
   tickQuick() { if (this.n > this.limit * 3 || Date.now() - this.t0 > (this.opt.ms ?? 4000)) throw Object.assign(err('Timeout', 'this program does not seem to stop'), { fatal: true }); }
+  /** Built-in loops, like sum(range(10**12)), look at the clock too. `i`: how many so far. */
+  pulse(i: number, most = 1e7) { if (i >= most) throw Object.assign(err('MemoryError', 'that is too much for here'), { fatal: true }); if (Date.now() - this.t0 > (this.opt.ms ?? 4000)) throw Object.assign(err('Timeout', 'this program does not seem to stop'), { fatal: true }); }
   defs(ps: any[], env: Scope) { return ps.map(p => ({ n: p.n, s: p.s, has: !!p.d, d: p.d ? this.ev(p.d, env) : undefined })); }
 
   truth(v: V): boolean {
@@ -88,15 +90,15 @@ export class Py {
     if (a?.un) return a.un(o); if (!isNum(a) || (o === '~' && !isInt(a))) throw err('TypeError', `bad operand type for unary ${o}: '${tname(a)}'`); if (o === '-') return isInt(a) ? -big(a) : -a; if (o === '~') return ~big(a); return isInt(a) ? big(a) : a;
   }
   bin(o: string, a: V, b: V): V {
-    if (typeof a === 'bigint' && typeof b === 'bigint') { if (o === '+') return a + b; if (o === '-') return a - b; if (o === '*') return a * b; }
+    if (typeof a === 'bigint' && typeof b === 'bigint') { if (o === '+') return a + b; if (o === '-') return a - b; if (o === '*') return a > HUGE || b > HUGE || a < -HUGE || b < -HUGE ? fits(a) && fits(b) && a * b : a * b; }
     if ((a instanceof Nd || b instanceof Nd) && !a?.binop && !b?.binop) { const x = b instanceof PyObj ? this.dunder(o, a, b) : undefined; return x !== undefined ? x : ndBin(this, o, a, b); }
     if (isNum(a) && isNum(b)) return this.num(o, a, b);
     if (a?.binop) { const r = a.binop(o, b, false); if (r !== undefined) return r; } if (b?.binop) { const r = b.binop(o, a, true); if (r !== undefined) return r; }
     if (o === '+') {
-      if (typeof a === 'string' && typeof b === 'string') return a + b; if (a instanceof PyList && b instanceof PyList) return new PyList([...a.a, ...b.a]); if (a instanceof PyTuple && b instanceof PyTuple) return new PyTuple([...a.a, ...b.a]);
+      if (typeof a === 'string' && typeof b === 'string') { if (a.length + b.length > 2e7) throw err('MemoryError', 'that text is too long for here'); return a + b; } if (a instanceof PyList && b instanceof PyList) { if (a.a.length + b.a.length > 5e6) throw err('MemoryError', 'that list is too long for here'); return new PyList(a.a.concat(b.a)); } if (a instanceof PyTuple && b instanceof PyTuple) return new PyTuple([...a.a, ...b.a]);
       if (!(a instanceof PyObj) && !(b instanceof PyObj)) { if (typeof a === 'string') throw err('TypeError', `can only concatenate str (not "${tname(b)}") to str`); if (a instanceof PyList) throw err('TypeError', `can only concatenate list (not "${tname(b)}") to list`); if (a instanceof PyTuple) throw err('TypeError', `can only concatenate tuple (not "${tname(b)}") to tuple`); }
     }
-    if (o === '*') { const [s, n] = isInt(b) ? [a, b] : [b, a]; if (isInt(n)) { const k = Math.max(0, Number(n)); if (typeof s === 'string') { if (s.length * k > 1e6) throw err('MemoryError', ''); return s.repeat(k); } if (s instanceof PyList || s instanceof PyTuple) { if (s.a.length * k > 2e6) throw err('MemoryError', ''); const r: V[] = []; for (let i = 0; i < k; i++) r.push(...s.a); return s instanceof PyList ? new PyList(r) : new PyTuple(r); } } if (typeof a === 'string' || a instanceof PyList) if (typeof b !== 'object' || b instanceof PyList) throw err('TypeError', `can't multiply sequence by non-int of type '${tname(b)}'`); }
+    if (o === '*') { const [s, n] = isInt(b) ? [a, b] : [b, a]; if (isInt(n)) { const k = Math.max(0, Number(n)); if (typeof s === 'string') { if (s.length * k > 1e6) throw err('MemoryError', ''); return s.repeat(k); } if (s instanceof PyList || s instanceof PyTuple) { if (s.a.length * k > 2e6) throw err('MemoryError', ''); const r: V[] = []; for (let i = 0; i < k; i++) into(r, s.a); return s instanceof PyList ? new PyList(r) : new PyTuple(r); } } if (typeof a === 'string' || a instanceof PyList) if (typeof b !== 'object' || b instanceof PyList) throw err('TypeError', `can't multiply sequence by non-int of type '${tname(b)}'`); }
     if (o === '%' && typeof a === 'string') return this.pct(a, b);
     if (a instanceof PySet && b instanceof PySet) { if (o === '|') return new PySet([...a.m.values(), ...b.m.values()]); if (o === '&') return new PySet([...a.m.values()].filter(x => b.has(x))); if (o === '-') return new PySet([...a.m.values()].filter(x => !b.has(x))); if (o === '^') return new PySet([...[...a.m.values()].filter(x => !b.has(x)), ...[...b.m.values()].filter(x => !a.has(x))]); }
     if (a instanceof PyDict && b instanceof PyDict) { if (o === '|') { const d = new PyDict(); for (const q of [a, b]) for (const [k, v] of q.m.values()) d.set(k, v); return d; } if (a.kind === 'Counter' && (o === '+' || o === '-')) { const d = new PyDict(); d.kind = 'Counter'; d.def = 0n; for (const k of new Set([...a.keys(), ...b.keys()])) { const v = this.bin(o, a.get(k) ?? 0n, b.get(k) ?? 0n); if (v > 0) d.set(k, v); } return d; } }
@@ -107,12 +109,12 @@ export class Py {
   num(o: string, a: V, b: V): V {
     const both = isInt(a) && isInt(b);
     if (both) { const x = big(a), y = big(b); switch (o) {
-      case '+': return x + y; case '-': return x - y; case '*': return x * y;
+      case '+': return x + y; case '-': return x - y; case '*': return fits(x) * fits(y);
       case '/': if (y === 0n) throw err('ZeroDivisionError', 'division by zero'); return Number(x) / Number(y);
       case '//': { if (y === 0n) throw err('ZeroDivisionError', 'integer division or modulo by zero'); const q = x / y; return x % y !== 0n && (x < 0n) !== (y < 0n) ? q - 1n : q; }
       case '%': { if (y === 0n) throw err('ZeroDivisionError', 'integer modulo by zero'); const r = x % y; return r !== 0n && (r < 0n) !== (y < 0n) ? r + y : r; }
-      case '**': if (y < 0n) { if (x === 0n) throw err('ZeroDivisionError', 'zero to a negative power'); return Number(x) ** Number(y); } if (y > 20000n && x !== 0n && x !== 1n && x !== -1n) throw err('MemoryError', 'that number is too big'); return x ** y;
-      case '&': case '|': case '^': { const r = o === '&' ? x & y : o === '|' ? x | y : x ^ y; return typeof a === 'boolean' && typeof b === 'boolean' ? r === 1n : r; } case '<<': return x << y; case '>>': return x >> y; } }
+      case '**': if (y < 0n) { if (x === 0n) throw err('ZeroDivisionError', 'zero to a negative power'); return Number(x) ** Number(y); } if (x === 0n || x === 1n || x === -1n) return x ** y; if (y > 1000000n || (x < 0n ? -x : x).toString(16).length * 4 * Number(y) > 1.5e6) throw err('MemoryError', 'that number is too big for here'); return x ** y;
+      case '&': case '|': case '^': { const r = o === '&' ? x & y : o === '|' ? x | y : x ^ y; return typeof a === 'boolean' && typeof b === 'boolean' ? r === 1n : r; } case '<<': case '>>': if (y < 0n) throw err('ValueError', 'negative shift count'); if (o === '>>') return x >> y; if (y > 1000000n) throw err('MemoryError', 'that number is too big for here'); return fits(x) << y; } }
     const x = Number(a), y = Number(b); switch (o) {
       case '+': return x + y; case '-': return x - y; case '*': return x * y; case '/': if (y === 0) throw err('ZeroDivisionError', 'float division by zero'); return x / y;
       case '//': if (y === 0) throw err('ZeroDivisionError', 'float floor division by zero'); return Math.floor(x / y);
@@ -149,9 +151,9 @@ export class Py {
 
   // ---------------------------------------------------------------- iterating
   iter(v: V, m?: string): Iterable<V> {
-    if (v instanceof PyList) { return (function* () { for (let i = 0; i < v.a.length; i++) yield v.a[i]; })(); } if (v instanceof PyTuple) return v.a; if (typeof v === 'string') return v; if (v instanceof PyRange) return (function* () { for (let i = 0, n = v.n; i < n; i++) yield BigInt(v.a + i * v.c); })();
-    if (v instanceof PyDict) return (function* () { const n = v.m.size; for (const [k] of v.m.values()) { yield k; if (v.m.size !== n) throw err('RuntimeError', 'dictionary changed size during iteration'); } })(); if (v instanceof PySet) return v.m.values(); if (v instanceof PyIter) return v; if (v instanceof Nd) return ndIter(v);
-    if (v instanceof PyObj) { const f = v.cls.find('__iter__'), me = this; if (f) { const it = this.call(new PyBound(v, f), []); if (!(it instanceof PyObj)) return this.iter(it); return (function* () { const nx = it.cls.find('__next__'); for (;;) { let x; try { x = me.call(new PyBound(it, nx), []); } catch (e) { if (e instanceof PyErr && e.type === 'StopIteration') return; throw e; } yield x; } })(); } const gi = v.cls.find('__getitem__'); if (gi) return (function* () { for (let i = 0n; ; i++) { let x; try { x = me.call(new PyBound(v, gi), [i]); } catch (e) { if (e instanceof PyErr && e.type === 'IndexError') return; throw e; } yield x; } })(); }
+    if (v instanceof PyList) { return (function* () { for (let i = 0; i < v.a.length; i++) yield v.a[i]; })(); } if (v instanceof PyTuple) return v.a; if (typeof v === 'string') return v; const me = this; if (v instanceof PyRange) return (function* () { for (let i = 0, n = v.n; i < n; i++) { if ((i & 4095) === 4095) me.pulse(i); yield BigInt(v.a + i * v.c); } })();
+    if (v instanceof PyDict) return (function* () { const n = v.m.size; for (const [k] of v.m.values()) { yield k; if (v.m.size !== n) throw err('RuntimeError', 'dictionary changed size during iteration'); } })(); if (v instanceof PySet) return v.m.values(); if (v instanceof PyIter) return { [Symbol.iterator]: () => { let i = 0; return { next: () => { if ((++i & 1023) === 0) me.pulse(i, 4e6); return v.it.next(); } }; } }; if (v instanceof Nd) return ndIter(v);
+    if (v instanceof PyObj) { const f = v.cls.find('__iter__'); if (f) { const it = this.call(new PyBound(v, f), []); if (!(it instanceof PyObj)) return this.iter(it); return (function* () { const nx = it.cls.find('__next__'); for (;;) { let x; try { x = me.call(new PyBound(it, nx), []); } catch (e) { if (e instanceof PyErr && e.type === 'StopIteration') return; throw e; } yield x; } })(); } const gi = v.cls.find('__getitem__'); if (gi) return (function* () { for (let i = 0n; ; i++) { let x; try { x = me.call(new PyBound(v, gi), [i]); } catch (e) { if (e instanceof PyErr && e.type === 'IndexError') return; throw e; } yield x; } })(); }
     if (v?.pyIter) return v.pyIter(); throw err('TypeError', m ?? `'${tname(v)}' object is not iterable`);
   }
   bind(t: Node, v: V, env: Scope) {
@@ -168,7 +170,7 @@ export class Py {
     if (a instanceof PyObj) { const f = a.cls.find('__getitem__'); if (f) return this.call(new PyBound(a, f), [i]); } if (a?.getitem) return a.getitem(i, this); if (a instanceof PyClass) return a; throw err('TypeError', `'${tname(a)}' object is not subscriptable`);
   }
   setItem(a: V, i: V, v: V) {
-    if (a instanceof PyList) { if (i?.sl) { const r = this.span(i, a.a.length), x = [...this.iter(v)]; if (i.c === null) { const s = r.length ? r[0] : Math.min(a.a.length, Math.max(0, i.a === null ? 0 : Number(i.a) < 0 ? Number(i.a) + a.a.length : Number(i.a))); a.a.splice(s, r.length, ...x); } else { if (x.length !== r.length) throw err('ValueError', `attempt to assign sequence of size ${x.length} to extended slice of size ${r.length}`); r.forEach((k, j) => { a.a[k] = x[j]; }); } return; } let k = idx(i); if (k < 0) k += a.a.length; if (k < 0 || k >= a.a.length) throw err('IndexError', 'list assignment index out of range'); a.a[k] = v; return; }
+    if (a instanceof PyList) { if (i?.sl) { const r = this.span(i, a.a.length), x = [...this.iter(v)]; if (i.c === null) { const s = r.length ? r[0] : Math.min(a.a.length, Math.max(0, i.a === null ? 0 : Number(i.a) < 0 ? Number(i.a) + a.a.length : Number(i.a))); if (x.length < 1e4) a.a.splice(s, r.length, ...x); else a.a = a.a.slice(0, s).concat(x, a.a.slice(s + r.length)); } else { if (x.length !== r.length) throw err('ValueError', `attempt to assign sequence of size ${x.length} to extended slice of size ${r.length}`); r.forEach((k, j) => { a.a[k] = x[j]; }); } return; } let k = idx(i); if (k < 0) k += a.a.length; if (k < 0 || k >= a.a.length) throw err('IndexError', 'list assignment index out of range'); a.a[k] = v; return; }
     if (a instanceof PyDict) { a.set(i, v); return; } if (a instanceof Nd) { ndSet(this, a, i, v); return; } if (a instanceof PyObj) { const f = a.cls.find('__setitem__'); if (f) { this.call(new PyBound(a, f), [i, v]); return; } } if (a?.setitem) { a.setitem(i, v, this); return; } throw err('TypeError', `'${tname(a)}' object does not support item assignment`);
   }
   delItem(a: V, i: V) { if (a instanceof PyList) { if (i?.sl) { const r = new Set(this.span(i, a.a.length)); a.a = a.a.filter((_: V, k: number) => !r.has(k)); return; } let k = idx(i); if (k < 0) k += a.a.length; if (k < 0 || k >= a.a.length) throw err('IndexError', 'list assignment index out of range'); a.a.splice(k, 1); return; } if (a instanceof PyDict) { if (!a.del(i)) throw err('KeyError', this.repr(i)); return; } throw err('TypeError', `'${tname(a)}' object doesn't support item deletion`); }
@@ -180,20 +182,24 @@ export class Py {
     if (o instanceof PyModule) { if (o.attrs.has(n)) return o.attrs.get(n); throw err('AttributeError', `module '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyFunc) { if (n === '__name__') return o.name; if (n === '__doc__') { const s = o.b?.[0]; return s?.k === 'expr' && s.e.k === 'const' && typeof s.e.v === 'string' ? s.e.v : null; } if (o.attrs.has(n)) return o.attrs.get(n); }
     if (o instanceof Nd) { const r = ndAttr(this, o, n); if (r !== undefined) return r; throw err('AttributeError', `'numpy.ndarray' object has no attribute '${n}'`); }
+    if (o !== null && typeof o === 'object' && JS_OWN.has(n)) throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); // names every JavaScript object has
     if (o instanceof PyIter && n === '__next__') return new PyBuiltin('__next__', () => this.next(o)); if (o?.getattr) { const r = o.getattr(n, this); if (r !== undefined) return r; }
     if (o?.supOf) { const s = o as { supOf: PyClass; obj: V; own: PyClass }; for (const b of s.own.bases) { const c = b.find(n); if (c !== undefined) return this.bound(s.obj, c, s.supOf); } if (n === '__init__') return new PyBuiltin('__init__', a => { if (s.obj instanceof PyObj && s.supOf.sub(EXC.BaseException)) s.obj.attrs.set('$args', new PyTuple(a)); return null; }); if (n === '__setattr__') return new PyBuiltin(n, a => { s.obj.attrs.set(a[0], a[1]); return null; }); throw err('AttributeError', `'super' object has no attribute '${n}'`); }
     if (n === '__class__') return TYPES[tname(o)] ?? new PyClass(tname(o), []); const f = METH(this, o, n); if (f) return new PyBuiltin(n, f, o); throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`);
   }
-  typeMethod(c: PyClass, n: string): V { if (!TYPES[c.name]) return null; return new PyBuiltin(n, (a, k) => { const f = METH(this, a[0], n); if (!f) throw err('AttributeError', `type object '${c.name}' has no attribute '${n}'`); return f(a.slice(1), k); }); }
+  typeMethod(c: PyClass, n: string): V { if (TYPES[c.name] !== c) return null; const like: Record<string, V> = { str: '', int: 0n, float: 0.5, bool: true, list: new PyList([]), tuple: new PyTuple([]), dict: new PyDict(), set: new PySet() }; if (c.name in like && !METH(this, like[c.name], n)) return null; return new PyBuiltin(n, (a, k) => { const f = METH(this, a[0], n); if (!f) throw err('AttributeError', `type object '${c.name}' has no attribute '${n}'`); return f(a.slice(1), k); }); }
   bound(o: V, c: V, cls: PyClass): V { if (c instanceof PyFunc) return new PyBound(o, c); if (c instanceof PyProp) return c.kind === 'classmethod' ? new PyBound(cls, c.f) : c.kind === 'staticmethod' ? c.f : c.kind === 'property' ? this.call(c.f, [o]) : c; if (c instanceof PyBuiltin && c.self === 'method') return new PyBound(o, c); return c; }
   setAttr(o: V, n: string, v: V) { if (o instanceof PyObj) { const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') { if (!c.set) throw err('AttributeError', `property '${n}' of '${o.cls.name}' object has no setter`); this.call(c.set, [o, v]); return; } const sa = o.cls.find('__setattr__'); if (sa) { this.call(new PyBound(o, sa), [n, v]); return; } o.attrs.set(n, v); return; } if (o instanceof PyClass || o instanceof PyFunc) { o.attrs.set(n, v); return; } if (o instanceof Nd && n === 'shape') { o.sh = [...this.iter(v)].map(Number); return; } if (o?.setattr) { o.setattr(n, v, this); return; } throw err('AttributeError', `'${tname(o)}' object has no attribute '${n}'`); }
   callNode(n: Node, env: Scope): V {
-    const f = n.f, as = this.many(n.as, env), kw: Kw = {}; for (const [k, v] of n.kw) if (k === '**') { const d = this.ev(v, env); for (const [a, b] of d.m.values()) kw[a] = b; } else kw[k] = this.ev(v, env);
+    const f = n.f, as = this.many(n.as, env), kw: Kw = bare(); for (const [k, v] of n.kw) if (k === '**') { const d = this.ev(v, env); for (const [a, b] of d.m.values()) kw[a] = b; } else kw[k] = this.ev(v, env);
     if (f.k === 'name' && f.v === 'super' && !as.length && !env.v.has('super')) { let s: Scope | null = env; while (s && !s.v.has('$cls')) s = s.up; if (!s) throw err('RuntimeError', 'super(): no arguments'); const own = s.v.get('$cls'), first = s.v.get('$self'); return { supOf: first instanceof PyObj ? first.cls : own, obj: first, own }; }
+    if (f.k === 'name' && (f.v === 'eval' || f.v === 'exec') && typeof as[0] === 'string') { const t = parse(f.v === 'eval' ? as[0].trim() : as[0], this.add('<string>', as[0])), l = this.line; if (f.v === 'eval') { if (t.length !== 1 || t[0].k !== 'expr') throw err('SyntaxError', 'invalid syntax'); const v = this.ev(t[0].e, this.scope(as[1], env)); this.line = l; return v; } this.exec(t, this.scope(as[1], env)).next(); this.line = l; return null; }
     const g = this.ev(f, env), l = this.line; this.line = n.line; try { return this.call(g, as, kw); } finally { if (!this.failing) this.line = l; }
   }
+  /** eval and exec can get their own names in a dictionary. */
+  scope(d: V, env: Scope): Scope { if (!(d instanceof PyDict)) return env; const s = new Scope(null, null); for (const [k, v] of BUILT(this)) s.v.set(k, v); for (const [k, v] of d.m.values()) s.v.set(k, v); const set = s.v.set.bind(s.v); s.v.set = (k, v) => { d.set(k, v); return set(k, v); }; return s; }
   failing = false;
-  call(f: V, a: V[], k: Kw = {}): V {
+  call(f: V, a: V[], k: Kw = bare()): V {
     if (f instanceof PyBuiltin) return f.f(a, k); if (f instanceof PyBound) return f.f instanceof PyFunc ? this.callFn(f.f, [f.self, ...a], k) : this.call(f.f, [f.self, ...a], k); if (f instanceof PyFunc) return this.callFn(f, a, k);
     if (f instanceof PyClass) {
       if (f.make) return f.make(a, k); const mk = f.bases.length ? this.root(f) : null; const o = new PyObj(f); if (mk === EXC.BaseException) o.attrs.set('$args', new PyTuple(a)); const i = f.find('__init__');
@@ -271,7 +277,7 @@ export class Py {
   toObj(e: PyErr): V { if (e.val instanceof PyObj) return e.val; const o = new PyObj(this.clsOf(e)); o.attrs.set('$args', new PyTuple(e.msg ? [e.type === 'KeyError' ? new Raw(e.msg) : e.msg] : [])); return o; }
   toErr(v: V): PyErr { if (v instanceof PyClass) v = this.call(v, []); if (!(v instanceof PyObj) || !v.cls.sub(EXC.BaseException)) return err('TypeError', 'exceptions must derive from BaseException'); return new PyErr(v.cls.name, this.str(v), this.line, v); }
   deco(n: Node, f: V, env: Scope) { for (const d of [...(n.dec ?? [])].reverse()) f = this.call(this.ev(d, env), [f]); return f; }
-  aug(o: string, a: V, b: V): V { if (a?.aug) return a.aug(o, b); if (o === '+' && a instanceof PyList) { a.a.push(...this.iter(b)); return a; } if (a instanceof Nd && !(b instanceof PyObj)) { const r = ndBin(this, o, a, b); if (r.sh.join() === a.sh.join() && (r.ty === a.ty)) { a.d = r.d; return a; } if (a.ty === 'int64' && r.ty === 'float64') throw err('UFuncTypeError', `Cannot cast ufunc '${({ '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide' } as any)[o] ?? o}' output from dtype('float64') to dtype('int64') with casting rule 'same_kind'`); return r; } if (a instanceof PyObj) { const f = a.cls.find(({ '+': '__iadd__', '-': '__isub__', '*': '__imul__' } as any)[o]); if (f) return this.call(new PyBound(a, f), [b]); } if (a instanceof PySet && b instanceof PySet && o === '|') { b.m.forEach((v, k) => a.m.set(k, v)); return a; } return this.bin(o, a, b); }
+  aug(o: string, a: V, b: V): V { if (a?.aug) return a.aug(o, b); if (o === '+' && a instanceof PyList) { const x = b instanceof PyList ? b.a : [...this.iter(b)], n = x.length; if (a.a.length + n > 5e6) throw err('MemoryError', 'that list is too long for here'); for (let i = 0; i < n; i++) a.a.push(x[i]); return a; } if (a instanceof Nd && !(b instanceof PyObj)) { const r = ndBin(this, o, a, b); if (r.sh.join() === a.sh.join() && (r.ty === a.ty)) { a.d = r.d; return a; } if (a.ty === 'int64' && r.ty === 'float64') throw err('UFuncTypeError', `Cannot cast ufunc '${({ '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide' } as any)[o] ?? o}' output from dtype('float64') to dtype('int64') with casting rule 'same_kind'`); return r; } if (a instanceof PyObj) { const f = a.cls.find(({ '+': '__iadd__', '-': '__isub__', '*': '__imul__' } as any)[o]); if (f) return this.call(new PyBound(a, f), [b]); } if (a instanceof PySet && b instanceof PySet && o === '|') { b.m.forEach((v, k) => a.m.set(k, v)); return a; } return this.bin(o, a, b); }
   /** A library written in Python. It gets its own names, and mistakes inside it are reported at the line that called it. */
   lib(n: string, src: string, seed: Record<string, V> = {}): Map<string, V> {
     const got = this.libs.get(n); if (got) return got; const sc = new Scope(null, null), l = this.line, k = this.n; sc.lib = true; for (const [a, b] of BUILT(this)) sc.v.set(a, b); for (const a in seed) sc.v.set(a, seed[a]); const own = new Set(sc.v.keys()); sc.v.set('__name__', n);
@@ -284,13 +290,13 @@ export class Py {
     const sc = new Scope(null, null), l = this.line, m = new PyModule(n, sc.v); this.mods.set(n, m); for (const [a, b] of BUILT(this)) sc.v.set(a, b); const had = new Set(sc.v.keys()); sc.v.set('__name__', n); sc.v.set('__file__', p);
     try { this.exec(parse(this.files[p], this.add(p, this.files[p])), sc).next(); } catch (e) { this.mods.delete(n); if (e instanceof PyErr && !e.line) e.line = this.line; throw e; } this.line = l; const out = new Map(sc.v); had.forEach(k => { if (out.get(k) === this.top.v.get(k) || out.get(k)?.name === k) out.delete(k); }); m.attrs = out; return m;
   }
-  mod(n: string): PyModule { let m = this.mods.get(n); if (!m) { const mine = this.own(n); if (mine) { this.mods.set(n, mine); if (n.includes('.')) { const [a, b] = [n.slice(0, n.lastIndexOf('.')), n.slice(n.lastIndexOf('.') + 1)]; this.mod(a).attrs.set(b, mine); } return mine; } const top = n.split('.')[0], lib = PIP[top]; if (lib && this.opt.have && !this.opt.have.has(lib)) throw err('ModuleNotFoundError', `No module named '${top}'`); const mk = MODS[n]; if (!mk) throw err('ModuleNotFoundError', `No module named '${n}'`); m = new PyModule(n, mk(this)); this.mods.set(n, m); } return m; }
+  mod(n: string): PyModule { let m = this.mods.get(n); if (!m) { const mine = this.own(n); if (mine) { this.mods.set(n, mine); if (n.includes('.')) { const [a, b] = [n.slice(0, n.lastIndexOf('.')), n.slice(n.lastIndexOf('.') + 1)]; this.mod(a).attrs.set(b, mine); } return mine; } const top = n.split('.')[0], lib = PIP[top]; if (lib && this.opt.have && !this.opt.have.has(lib)) throw err('ModuleNotFoundError', `No module named '${top}'`); const mk = Object.hasOwn(MODS, n) ? MODS[n] : null; if (!mk) throw err('ModuleNotFoundError', `No module named '${n}'`); m = new PyModule(n, mk(this)); this.mods.set(n, m); } return m; }
 
   // ---------------------------------------------------------------- text
   str(v: V): string { if (typeof v === 'string') return v; if (v?.pyType && v.str) return typeof v.str === 'string' ? v.str : v.str(); if (v instanceof PyObj) { const f = v.cls.find('__str__'); if (f) return this.call(new PyBound(v, f), []); if (v.cls.sub(EXC.BaseException)) { const a = v.attrs.get('$args')?.a ?? []; return a.length === 0 ? '' : a.length === 1 ? (v.cls.sub(EXC.KeyError) ? this.repr(a[0]) : this.str(a[0])) : this.repr(new PyTuple(a)); } } return this.repr(v, true); }
   repr(v: V, top = false, seen: V[] = []): string {
     if (v?.asSize) return v.asSize();
-    switch (typeof v) { case 'string': return qs(v); case 'number': return fl(v); case 'bigint': return v.toString(); case 'boolean': return v ? 'True' : 'False'; } if (v === null || v === undefined) return 'None';
+    switch (typeof v) { case 'string': return qs(v); case 'number': return fl(v); case 'bigint': return digits(v); case 'boolean': return v ? 'True' : 'False'; } if (v === null || v === undefined) return 'None';
     if (seen.includes(v)) return v instanceof PyDict ? '{...}' : '[...]'; const s2 = [...seen, v], r = (x: V) => this.repr(x, false, s2);
     if (v instanceof PyList) return `[${v.a.map(r).join(', ')}]`; if (v instanceof PyTuple) return `(${v.a.map(r).join(', ')}${v.a.length === 1 ? ',' : ''})`;
     if (v instanceof PyDict) { let e = [...v.m.values()]; if (v.kind === 'Counter') e = e.map((x, i) => [x, i] as const).sort((a, b) => Number(b[0][1]) - Number(a[0][1]) || a[1] - b[1]).map(x => x[0]); const b = `{${e.map(([k, x]) => `${r(k)}: ${r(x)}`).join(', ')}}`; return v.kind === 'Counter' ? (e.length ? `Counter(${b})` : 'Counter()') : v.kind === 'defaultdict' ? `defaultdict(${this.repr(v.def)}, ${b})` : b; }
@@ -314,9 +320,10 @@ export class Py {
     } else { if (ty && ty !== 's') throw err('ValueError', `Unknown format code '${ty}' for object of type '${tname(v)}'`); s = this.str(v); if (pre !== undefined) s = [...s].slice(0, +pre).join(''); al = al ?? '<'; if (zero && !fill) fill = '0'; }
     const n = Math.max(0, +(wid ?? 0) - [...(neg + s)].length), f = fill ?? ' '; return al === '<' ? neg + s + f.repeat(n) : al === '^' ? f.repeat(Math.floor(n / 2)) + neg + s + f.repeat(Math.ceil(n / 2)) : al === '=' ? neg + f.repeat(n) + s : f.repeat(n) + neg + s;
   }
-  pct(s: string, b: V): string { const a = b instanceof PyTuple ? [...b.a] : [b]; const r = s.replace(/%(?:\((\w+)\))?([-+0 ]*)(\d+)?(?:\.(\d+))?([sdfrgex%])/g, (_, k, fl0, w, p, t) => { if (t === '%') return '%'; if (!k && !a.length) throw err('TypeError', 'not enough arguments for format string'); const v = k ? b.get(k) : a.shift(), num = 'dfgex'.includes(t); if (num && !isNum(v)) throw err('TypeError', `%${t} format: a real number is required, not ${tname(v)}`); const x = t === 'd' ? BigInt(Math.trunc(Number(v))) : v; return this.fmt(num ? x : t === 'r' ? this.repr(v) : this.str(v), `${fl0?.includes('-') ? '<' : num ? '' : w ? '>' : ''}${fl0?.includes('+') ? '+' : ''}${fl0?.includes('0') && num ? '0' : ''}${w ?? ''}${p !== undefined && t !== 'd' ? '.' + p : ''}${num ? t : ''}`); }); if (a.length && !(b instanceof PyDict)) throw err('TypeError', 'not all arguments converted during string formatting'); return r; }
+  pct(s: string, b: V): string { const fail = () => { throw err('TypeError', 'format requires a mapping'); }, a = b instanceof PyTuple ? [...b.a] : [b]; const r = s.replace(/%(?:\((\w+)\))?([-+0 ]*)(\d+)?(?:\.(\d+))?([sdfrgex%])/g, (_, k, fl0, w, p, t) => { if (t === '%') return '%'; if (!k && !a.length) throw err('TypeError', 'not enough arguments for format string'); const v = k ? (b instanceof PyDict ? this.get(b, k) : fail()) : a.shift(), num = 'dfgex'.includes(t); if (num && !isNum(v)) throw err('TypeError', `%${t} format: a real number is required, not ${tname(v)}`); const x = t === 'd' ? BigInt(Math.trunc(Number(v))) : v; return this.fmt(num ? x : t === 'r' ? this.repr(v) : this.str(v), `${fl0?.includes('-') ? '<' : num ? '' : w ? '>' : ''}${fl0?.includes('+') ? '+' : ''}${fl0?.includes('0') && num ? '0' : ''}${w ?? ''}${p !== undefined && t !== 'd' ? '.' + p : ''}${num ? t : ''}`); }); if (a.length && !(b instanceof PyDict)) throw err('TypeError', 'not all arguments converted during string formatting'); return r; }
 }
 const PIP: Record<string, string> = { numpy: 'numpy', pandas: 'pandas', matplotlib: 'matplotlib', sklearn: 'scikit-learn', torch: 'torch', joblib: 'joblib', tqdm: 'tqdm' };
+const JS_OWN = new Set(Object.getOwnPropertyNames(Object.prototype));
 const MAXD = 180, PYV = 13, BLOCK = 100000;
 /** Small whole numbers come out of a Python set in order; text comes in the order it went in. */
 const setOrder = (a: V[]) => (a.every(x => typeof x === 'bigint' && x >= 0n && x < 1000n) && a.length < 40 ? [...a].sort((x, y) => Number(x - y)) : a);

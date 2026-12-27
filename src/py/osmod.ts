@@ -36,7 +36,7 @@ export function unpack(py: Py, s: string): V {
   const cls = (n: string, m: string): V => { let v: V; if (m === '__main__') v = py.top.v.get(n); else { if (!py.libs.has(m)) py.mod(m); v = py.libs.get(m)?.get(n); } if (!v) throw err('AttributeError', `Can't get attribute '${n}' on <module '${m}' (built-in)>`); return v; };
   const go = (x: any): V => {
     if (x === null || typeof x !== 'object') return x; const keep = <T,>(o: T): T => { seen[x.id] = o; return o; };
-    if ('i' in x) return BigInt(x.i); if ('f' in x) return num(x.f); if ('r' in x) return seen[x.r]; if ('l' in x) { const o = keep(new PyList([])); o.a.push(...x.l.map(go)); return o; } if ('t' in x) return keep(new PyTuple(x.t.map(go))); if ('s' in x) return keep(new PySet(x.s.map(go)));
+    if ('i' in x) return BigInt(x.i); if ('f' in x) return num(x.f); if ('r' in x) return seen[x.r]; if ('l' in x) { const o = keep(new PyList([])); for (const q of x.l) o.a.push(go(q)); return o; } if ('t' in x) return keep(new PyTuple(x.t.map(go))); if ('s' in x) return keep(new PySet(x.s.map(go)));
     if ('d' in x) { const o = keep(new PyDict()); if (x.k) o.kind = x.k; for (const [k, v] of x.d) o.set(go(k), go(v)); return o; } if ('n' in x) return keep(new Nd(x.y === 'str' || x.y === 'bool' ? x.n : x.n.map(num), x.h, x.y, x.q)); if ('T' in x) { const t = new Ten(x.T.map(num), x.h, x.q); t.rg = !!x.g; t.param = !!x.p; return keep(t); }
     if ('R' in x) return keep(Object.assign(new Tree(x.R.K, x.R.gain.length), x.R)); if ('C' in x) return cls(x.C, x.m); if ('o' in x) { const o = keep(new PyObj(cls(x.o, x.m))); for (const [k, v] of x.a) o.attrs.set(go(k), go(v)); return o; } return 'F' in x ? cls(x.F, '__main__') : null;
   };

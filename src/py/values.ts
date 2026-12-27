@@ -13,6 +13,16 @@ export class PyClass { attrs = new Map<string, V>(); constructor(public name: st
 let ids = 0x7f3a10;
 export class PyObj { attrs = new Map<string, V>(); id = (ids += 48); constructor(public cls: PyClass) {} }
 export type Kw = Record<string, V>;
+/** An empty map without JavaScript's own names in it, so a Python name like `constructor` is just a name. */
+export const bare = <T = V>(o?: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), o);
+/** The largest and smallest of a long row. Math.max(...a) breaks when there are too many. */
+export const maxOf = (a: ArrayLike<number>, m = -Infinity): number => { for (let i = 0; i < a.length; i++) { const x = a[i]; if (x > m || x !== x) m = x; if (m !== m) return m; } return m; };
+export const minOf = (a: ArrayLike<number>, m = Infinity): number => { for (let i = 0; i < a.length; i++) { const x = a[i]; if (x < m || x !== x) m = x; if (m !== m) return m; } return m; };
+/** Adds everything to the end, however much it is. */
+export const into = <T>(a: T[], it: Iterable<T>): T[] => { for (const x of it) a.push(x); return a; };
+/** Numbers of more than a million bits would freeze a phone. */
+export const HUGE = 1n << 1000000n; export const fits = (v: bigint): bigint => { if (v > HUGE || v < -HUGE) throw new PyErr('MemoryError', 'that number is too big for here'); return v; };
+const DIG = 10n ** 4300n; export const digits = (v: bigint): string => { if (v >= DIG || v <= -DIG) throw new PyErr('ValueError', 'Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit'); return v.toString(); };
 export class PyBuiltin { constructor(public name: string, public f: (a: V[], k: Kw) => V, public self?: V) {} }
 export class PyBound { constructor(public self: V, public f: V) {} }
 export class PyProp { constructor(public kind: string, public f: V, public set?: V) {} }
@@ -68,7 +78,27 @@ export function toFixed(x: number, d: number): string {
 /** The exception family tree. */
 export const EXC: Record<string, PyClass> = {};
 const mkExc = (n: string, b?: string) => { EXC[n] = new PyClass(n, b ? [EXC[b]] : []); };
-[['BaseException'], ['Exception', 'BaseException'], ['KeyboardInterrupt', 'BaseException'], ['SystemExit', 'BaseException'], ...'ArithmeticError LookupError ValueError TypeError NameError AttributeError RuntimeError AssertionError StopIteration ImportError OSError SyntaxError EOFError MemoryError'.split(' ').map(x => [x, 'Exception']), ['ZeroDivisionError', 'ArithmeticError'], ['OverflowError', 'ArithmeticError'], ['IndexError', 'LookupError'], ['KeyError', 'LookupError'], ['UnboundLocalError', 'NameError'], ['RecursionError', 'RuntimeError'], ['NotImplementedError', 'RuntimeError'], ['ModuleNotFoundError', 'ImportError'], ['FileNotFoundError', 'OSError'], ['FileExistsError', 'OSError'], ['PermissionError', 'OSError'], ['IsADirectoryError', 'OSError'], ['ConnectionError', 'OSError'], ['TimeoutError', 'OSError'], ['PicklingError', 'Exception'], ['UnpicklingError', 'Exception'], ['IndentationError', 'SyntaxError'], ['UnicodeDecodeError', 'ValueError'], ['LinAlgError', 'ValueError'], ['AxisError', 'ValueError'], ['UFuncTypeError', 'TypeError'], ['JSONDecodeError', 'ValueError']].forEach(([a, b]) => mkExc(a, b));
+[['BaseException'], ['Exception', 'BaseException'], ['KeyboardInterrupt', 'BaseException'], ['SystemExit', 'BaseException'], ...'ArithmeticError LookupError ValueError TypeError NameError AttributeError RuntimeError AssertionError StopIteration ImportError OSError SyntaxError EOFError MemoryError'.split(' ').map(x => [x, 'Exception']), ['ZeroDivisionError', 'ArithmeticError'], ['OverflowError', 'ArithmeticError'], ['IndexError', 'LookupError'], ['KeyError', 'LookupError'], ['UnboundLocalError', 'NameError'], ['RecursionError', 'RuntimeError'], ['NotImplementedError', 'RuntimeError'], ['ModuleNotFoundError', 'ImportError'], ['FileNotFoundError', 'OSError'], ['FileExistsError', 'OSError'], ['PermissionError', 'OSError'], ['IsADirectoryError', 'OSError'], ['ConnectionError', 'OSError'], ['TimeoutError', 'OSError'], ['UnicodeDecodeError', 'ValueError'], ['PicklingError', 'Exception'], ['UnpicklingError', 'Exception'], ['IndentationError', 'SyntaxError'], ['UnicodeDecodeError', 'ValueError'], ['LinAlgError', 'ValueError'], ['AxisError', 'ValueError'], ['UFuncTypeError', 'TypeError'], ['JSONDecodeError', 'ValueError'], ['ParserError', 'ValueError'], ['EmptyDataError', 'ValueError']].forEach(([a, b]) => mkExc(a, b));
 export const TYPES: Record<string, PyClass> = {};
 /** Text that already looks the way it should be printed. */
+/** Raw bytes, like b'hi': a row of numbers from 0 to 255. */
+export class PyBytes {
+  pyType = 'bytes'; constructor(public b: number[]) {}
+  static of(s: string): PyBytes { const u = unescape(encodeURIComponent(s)), r = new Array<number>(u.length); for (let i = 0; i < u.length; i++) r[i] = u.charCodeAt(i); return new PyBytes(r); }
+  static lit(s: string): PyBytes { return new PyBytes([...s].map(c => c.charCodeAt(0))); }
+  bin(): string { let s = ''; for (const x of this.b) s += String.fromCharCode(x); return s; }
+  /** As text, with � where the bytes are not valid UTF-8. */
+  get raw(): string { return this.text('replace'); }
+  text(how = 'strict'): string {
+    const b = this.b; let o = '';
+    for (let i = 0; i < b.length;) { const c = b[i], n = c < 0x80 ? 0 : c >= 0xc2 && c < 0xe0 ? 1 : c >= 0xe0 && c < 0xf0 ? 2 : c >= 0xf0 && c < 0xf5 ? 3 : -1; let v = n === 0 ? c : n < 0 ? 0 : c & (0x3f >> n), k = 1; while (k <= n && (b[i + k] & 0xc0) === 0x80) { v = v << 6 | (b[i + k] & 0x3f); k++; }
+      if (n < 0 || k <= n) { if (how === 'strict') throw new PyErr('UnicodeDecodeError', n < 0 ? `'utf-8' codec can't decode byte 0x${c.toString(16)} in position ${i}: invalid start byte` : i + k >= b.length ? `'utf-8' codec can't decode byte 0x${c.toString(16)} in position ${i}: unexpected end of data` : `'utf-8' codec can't decode byte 0x${c.toString(16)} in position ${i}: invalid continuation byte`); if (how !== 'ignore') o += '\uFFFD'; i += k; continue; }
+      o += String.fromCodePoint(v); i += k; } return o;
+  }
+  len() { return this.b.length; } pyIter() { return this.b.map(BigInt); } hkey() { return 'b' + this.bin(); } get order() { return this.bin(); } like(y: V) { return y instanceof PyBytes ? y : null; } truth() { return this.b.length > 0; }
+  repr() { const s = this.bin(), q = s.includes("'") && !s.includes('"') ? '"' : "'"; return 'b' + q + s.replace(/[\\\x00-\x1f\x7f-\xff]|['"]/g, c => (c === '\\' ? '\\\\' : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r' : c === "'" || c === '"' ? (c === q ? '\\' + c : c) : '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'))) + q; }
+  getitem(i: V) { const n = this.b.length; if (i?.sl) { const c = i.c === null ? 1 : Number(i.c), at = (v: V, d: number, lo: number, hi: number) => { if (v === null) return d; let k = Number(v); if (k < 0) k += n; return Math.max(lo, Math.min(hi, k)); }, r: number[] = []; if (c > 0) for (let k = at(i.a, 0, 0, n), e = at(i.b, n, 0, n); k < e; k += c) r.push(this.b[k]); else for (let k = at(i.a, n - 1, -1, n - 1), e = at(i.b, -1, -1, n - 1); k > e; k += c) r.push(this.b[k]); return new PyBytes(r); } let k = idx(i, 'byte indices must be integers or slices'); if (k < 0) k += n; if (k < 0 || k >= n) throw new PyErr('IndexError', 'index out of range'); return BigInt(this.b[k]); }
+  contains(x: V) { return x instanceof PyBytes ? this.bin().includes(x.bin()) : this.b.includes(Number(x)); }
+  binop(o: string, x: V) { if (o === '+' && x instanceof PyBytes) return new PyBytes(this.b.concat(x.b)); if (o === '+') throw new PyErr('TypeError', `can't concat ${tname(x)} to bytes`); if (o === '*' && isInt(x)) { const k = Math.max(0, Number(x)), r: number[] = []; if (k * this.b.length > 2e6) throw new PyErr('MemoryError', ''); for (let i = 0; i < k; i++) into(r, this.b); return new PyBytes(r); } return undefined; }
+}
 export class Raw { constructor(public s: string) {} }
