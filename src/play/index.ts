@@ -356,6 +356,27 @@ import { SteerMap } from './w13/compass';
 import { Shrink } from './w13/shrink';
 import { Laptop } from './w13/laptop';
 import { Ponder } from './w13/ponder';
+import { CopyShop } from './w13/copier';
+import { Vessels } from './w13/vessels';
+import { ModelZoo } from './w13/zoo';
+import { Genie } from './w13/genie';
+import { Hats } from './w13/hats';
+import { WordFence } from './w13/fence';
+import { LookUp } from './w13/lookup';
+import { Nearby } from './w13/nearby';
+import { Buckets } from './w13/buckets';
+import { Digger } from './w13/digger';
+import { Butler } from './w13/butler';
+import { Sockets } from './w13/sockets';
+import { Council } from './w13/council';
+import { Rig } from './w13/rig';
+import { Workbench } from './w13/workbench';
+import { Arena } from './w13/arena';
+import { Siege } from './w13/siege';
+import { Senses } from './w13/senses';
+import { Mirage } from './w13/mirage';
+import { Diner } from './w13/diner';
+import { Yard } from './w13/yard';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -685,6 +706,27 @@ export const PLAY: Record<string, PlayDef> = {
   'llm/smaller-and-faster': { bg: '#FBEFD3', dark: false, bar: '#C8401F', el: Shrink },
   'llm/fit-it-on-your-laptop': { bg: '#E3EAF8', dark: false, bar: '#2F7DE1', el: Laptop },
   'llm/models-that-think': { bg: '#E9E0FA', dark: false, bar: '#7A4BD8', el: Ponder },
+  'llm/fresh-from-the-lab': { bg: '#F6EEDC', dark: false, bar: '#C8401F', el: CopyShop },
+  'llm/averages-and-shortcuts': { bg: '#D5EDF0', dark: false, bar: '#0B8A5B', el: Vessels },
+  'llm/strange-new-models': { bg: '#CFEBD8', dark: false, bar: '#0B8A5B', el: ModelZoo },
+  'llm/prompting-well': { bg: '#33206B', dark: true, bar: '#FFD23F', el: Genie },
+  'llm/prompts-like-a-pro': { bg: '#FBE4D5', dark: false, bar: '#C8321F', el: Hats },
+  'llm/fence-the-words': { bg: '#0F2F38', dark: true, bar: '#FFD23F', el: WordFence },
+  'llm/look-it-up-first': { bg: '#DDEEFB', dark: false, bar: '#2F7DE1', el: LookUp },
+  'llm/finding-neighbours-fast': { bg: '#3A1D12', dark: true, bar: '#FFD23F', el: Nearby },
+  'llm/shrink-the-search': { bg: '#DDF0CF', dark: false, bar: '#0B8A5B', el: Buckets },
+  'llm/look-it-up-better': { bg: '#FBE9CF', dark: false, bar: '#C8321F', el: Digger },
+  'llm/agents': { bg: '#DCE9F5', dark: false, bar: '#2F7DE1', el: Butler },
+  'llm/plug-it-in': { bg: '#1B2550', dark: true, bar: '#FFD23F', el: Sockets },
+  'llm/many-thoughts-many-helpers': { bg: '#E6EFD2', dark: false, bar: '#0B8A5B', el: Council },
+  'llm/the-harness': { bg: '#F6E7D2', dark: false, bar: '#C8321F', el: Rig },
+  'llm/agents-at-work': { bg: '#12382F', dark: true, bar: '#4FE0A0', el: Workbench },
+  'llm/how-good-is-it-really': { bg: '#EFE3FA', dark: false, bar: '#7A4BD8', el: Arena },
+  'llm/tricks-and-attacks': { bg: '#221A48', dark: true, bar: '#FFD23F', el: Siege },
+  'llm/eyes-and-ears': { bg: '#DDF0F8', dark: false, bar: '#2F7DE1', el: Senses },
+  'llm/eyes-that-make-things-up': { bg: '#FBE9CF', dark: false, bar: '#C8321F', el: Mirage },
+  'llm/serving-millions': { bg: '#4A1A32', dark: true, bar: '#FFD23F', el: Diner },
+  'llm/a-model-in-pieces': { bg: '#DCEBEA', dark: false, bar: '#0B8A5B', el: Yard },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },

@@ -89,4 +89,10 @@ module.exports = {
     const o = await c.board(), top = o.t + o.h * .24, ln = (o.h * .62) / 3; await c.shot(); let y = o.t + o.h * .55; const fly = async k => { const t = top + (k + .5) * ln; await stroke(c, [[o.x, y], [o.x, t]], 10); y = t; };
     const ok = [2, 0, 1, 0, 1, 2, 1, 0], key = ['far is −4', '|3|', '> 5', '≤ 2', 'max: how', 'argmax: at', 'robot is unsure', '2 − 7']; let bad = 0; const seen = new Set(); for (let k = 0; k < 200 && !await c.has('go'); k++) { const s = await c.say(), i = key.findIndex(q => s.includes(q)); if (i < 0) { await c.wait(200); continue; } if (i === 1 && !bad) { bad = 1; await fly(1); await c.wait(3200); await c.shot(); } await fly(ok[i]); if (!seen.has(i)) { seen.add(i); if (i % 2 === 0) { await c.wait(900); await c.shot(); } } await c.wait(350); } await go(c);
   },
+  'how-good-is-it': async c => {
+    for (let i = 0; i < 5; i++) { await c.tap('ball'); await c.wait(1150); if (i === 2) await c.shot(); }
+    await c.tap('acc-100 %'); await c.wait(400); await c.shot(); await c.tap('acc-80 %'); await c.wait(500); await go(c);
+    for (const i of [0, 1, 2]) { await c.tap('rope-' + i); await c.wait(250); } await c.wait(700); await c.tap('cmp-Me: 5 m'); await c.wait(400); await c.shot(); await c.tap('cmp-Them: 2 m'); await c.wait(500); await go(c);
+    for (let i = 0; i < 4; i++) { await c.tap('train'); await c.wait(750); } await go(c);
+  },
 };

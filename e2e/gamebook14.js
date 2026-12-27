@@ -105,4 +105,123 @@ module.exports = {
     await wr(c, 'task-1', 'task-0', 400); await taps(c, ['task-2', 'task-3'], 400); await go(c);
     for (let i = 0; i < 5; i++) { await c.tap('ask'); await c.wait(250); } await c.wait(400); await wr(c, 'pile-36', 'pile-42', 600); await go(c);
   },
+  'fresh-from-the-lab': async c => {
+    await wr(c, 'page-1', 'page-2', 400); await taps(c, ['page-5', 'page-4'], 400); await go(c);
+    await c.tap('copy'); await c.wait(500); await c.shot(); await c.tap('copy'); await c.wait(400); await c.tap('copy'); await c.wait(1500); await wr(c, 'sv-Copy more often', 'sv-Keep real texts in', 1100); await go(c);
+    await wr(c, 'spine-1', 'spine-0', 400); await taps(c, ['spine-2', 'spine-4'], 400); await go(c);
+  },
+  'averages-and-shortcuts': async c => {
+    await wr(c, 'av-8', 'av-5', 1000); await wr(c, 'ans-0', 'ans-1', 400); await c.tap('ans-3'); await c.wait(500); await go(c);
+    const sm = await small(c), y = v => (sm ? .79 : .77) - v * (sm ? .041 : .043); await c.drag('level', .5, y(7)); await c.wait(400); await c.shot(); for (const v of [4, 6, 6]) { await c.drag('level', .5, y(v)); await c.wait(600); await c.shot(); await c.wait(1500); } await go(c);
+    await taps(c, ['sq-0', 'sq-1', 'sq-2'], 420); await c.shot(); await c.tap('sq-3'); await c.wait(1100); await wr(c, 'tr-4', 'tr-16', 1300); await taps(c, ['sq-0', 'sq-2'], 420); await c.shot(); await taps(c, ['sq-8', 'sq-15'], 420); await c.wait(700); await go(c);
+  },
+  'strange-new-models': async c => {
+    await c.tap('gap-7'); await wr(c, 'word-1', 'word-7', 300); for (const i of [2, 1, 4, 6]) { await c.tap('gap-' + i); await c.tap('word-' + i); await c.wait(150); } await go(c);
+    await wr(c, 'str-1', 'str-0', 300); await taps(c, ['str-2', 'str-5'], 300); await go(c);
+    await wr(c, 'isnt', 'is', 400); await c.wait(1100); await wr(c, 'is', 'isnt', 400); await c.wait(1100); await c.tap('is'); await c.wait(1500); await go(c);
+    await c.drag('mail', .73, .5); await c.wait(400); await c.shot(); for (const x of [.27, .73, .27, .73]) { await c.drag('mail', x, .5); await c.wait(400); } await c.wait(1000); await wr(c, 'co-22', 'co-40', 1000); await go(c);
+  },
+  'prompting-well': async c => {
+    await wr(c, 'piece-1', 'piece-0', 400); await taps(c, ['piece-2', 'piece-4'], 500); await go(c);
+    await c.tap('code-puppy'); await c.wait(300); await c.shot(); await c.tap('examples'); await c.wait(600); await wr(c, 'code-puppy', 'code-god', 400); await c.wait(1300); await c.tap('examples'); await c.wait(500); await c.tap('code-orange'); await c.wait(1700); await c.tap('examples'); await c.wait(500); await c.shot(); await c.tap('code-+'); await c.wait(1700); await go(c);
+    await c.wait(600); await c.shot(); await c.tap('cot'); await c.wait(500); await wr(c, 'tile-8', 'tile-6', 400); await c.tap('tile-11'); await c.wait(500); await go(c);
+  },
+  'prompts-like-a-pro': async c => {
+    await c.drag('hat-0', .5, .48); await c.wait(400); await c.shot(); for (const k of [1, 0, 2]) { await c.drag('hat-' + k, .5, .48); await c.wait(500); if (k === 1) await c.shot(); await c.wait(1300); } await go(c);
+    await wr(c, 'cut-4', 'cut-2', 400); await c.tap('cut-6'); await c.wait(500); await go(c);
+    await wr(c, 'wag-2', 'wag-0', 300); await taps(c, ['wag-1', 'wag-2', 'wag-3'], 300); await go(c);
+    await wr(c, 'lt-0-0', 'lt-0-1', 300); await taps(c, ['lt-1-3', 'lt-0-6'], 300); await c.shot(); await c.tap('fill'); await c.wait(1800); await go(c);
+  },
+  'fence-the-words': async c => {
+    await wr(c, 'br0-10 %', 'br0-6 %', 1000); await wr(c, 'mp-2', 'mp-3', 300); await c.tap('mp-4'); await c.wait(1500); await c.tap('br1-2 %'); await c.wait(1000); await c.tap('mp-4'); await c.wait(1500); await go(c);
+    for (let i = 0; i < 3; i++) { await c.tap('write'); await c.wait(250); } await c.shot(); await c.tap('write'); await c.wait(300); await c.shot(); await wr(c, 'hang-tea', 'hang-cake', 300); await c.tap('hang-cake'); await c.wait(300); await c.shot(); await c.tap('write'); await c.wait(1500); await go(c);
+    await wr(c, 'dr-0', 'dr-1', 300); await c.tap('dr-1'); await c.wait(300); await c.tap('dr-2'); await c.wait(300); await c.shot(); await c.tap('dr-2'); await c.wait(300); await c.tap('dr-1'); await c.wait(400); await go(c);
+    await c.tap('on'); await c.wait(2600); await c.shot(); await wr(c, 'tx-8', 'tx-4', 500); await go(c);
+  },
+  'look-it-up-first': async c => {
+    await wr(c, 'claim-1', 'claim-2', 500); await go(c);
+    await c.drag('file-1', .5, .48); await c.wait(400); await c.shot(); await c.drag('file-2', .5, .48); await c.wait(500); await c.shot(); await c.wait(1900); await c.tap('file-0'); await c.wait(2300); await go(c);
+    await wr(c, 'snip-0', 'snip-1', 400); await c.tap('snip-3'); await c.wait(500); await go(c);
+    await wr(c, 'hit-1', 'hit-2', 500); await go(c);
+  },
+  'finding-neighbours-fast': async c => {
+    await wr(c, 'song-7', 'song-6', 300); await taps(c, ['song-3', 'song-4'], 300); await go(c);
+    await c.tap('flip-0'); await c.tap('flip-1'); await c.wait(200); await c.tap('check'); await c.wait(400); await c.shot(); await c.tap('flip-1'); await c.tap('flip-2'); await c.tap('check'); await c.wait(500); await go(c);
+    await wr(c, 'hop-1', 'hop-2', 400); await c.tap('hop-4'); await c.wait(400); await c.shot(); await c.tap('exit'); await c.wait(400); await c.shot(); await c.tap('hop-6'); await c.wait(300); await c.tap('hop-7'); await c.wait(500); await go(c);
+    await wr(c, 'dog-1', 'dog-0', 400); await c.wait(1300); await c.tap('dog-1'); await c.wait(1700); await c.tap('dog-0'); await c.wait(400); await c.shot(); await c.tap('dog-1'); await c.wait(1700); await go(c);
+  },
+  'shrink-the-search': async c => {
+    await wr(c, 'tent-1', 'tent-2', 500); await wr(c, 'dot-8', 'dot-9', 500); await wr(c, 'sk-4', 'sk-8', 900); await go(c);
+    await wr(c, 'pat-1', 'pat-0', 300); await c.tap('pat-1'); await c.wait(300); await c.tap('pat-0'); await c.wait(1200); await wr(c, 'lf-6', 'lf-3', 900); await go(c);
+    await wr(c, 'bucket-01', 'bucket-10', 300); await c.tap('bucket-10'); await c.wait(300); await c.shot(); await c.tap('bucket-01'); await c.wait(300); await c.tap('bucket-11'); await c.wait(500); await go(c);
+    await wr(c, 'fnd-2', 'fnd-0', 300); await taps(c, ['fnd-1', 'fnd-3', 'fnd-4'], 250); await c.wait(900); await wr(c, 'pc-45 %', 'pc-80 %', 900); await go(c);
+  },
+  'look-it-up-better': async c => {
+    await wr(c, 'mess-2', 'mess-0', 300); await taps(c, ['mess-1', 'mess-3', 'mess-5', 'mess-7'], 250); await c.wait(500); await go(c);
+    await wr(c, 'node-2', 'node-1', 400); await c.tap('node-3'); await c.wait(400); await c.shot(); await c.tap('node-5'); await c.wait(500); await go(c);
+    await wr(c, 'cl-0', 'cl-2', 500); await c.wait(900); await wr(c, 'fs-25 %', 'fs-75 %', 900); await go(c);
+    await wr(c, 'net-0', 'net-1', 300); await taps(c, ['net-3', 'net-4'], 300); await c.wait(900); await wr(c, 'cp-20 %', 'cp-40 %', 900); await go(c);
+  },
+  'agents': async c => {
+    await wr(c, 'tool-0', 'tool-1', 500); await wr(c, 'arg-0', 'arg-1', 500); await c.shot(); await c.wait(2000); await c.tap('tool-0'); await c.wait(400); await wr(c, 'arg-1', 'arg-2', 500); await go(c);
+    await wr(c, 'act-0', 'act-1', 500); await wr(c, 'act-1', 'act-0', 500); await wr(c, 'act-0', 'act-2', 500); await wr(c, 'act-0', 'act-1', 500); await go(c);
+    await wr(c, 'note', 'let', 400); await c.tap('note'); await c.wait(400); await c.tap('let'); await c.wait(400); await c.tap('note'); await c.wait(400); await c.tap('let'); await c.wait(1100); await wr(c, 'cake-0', 'cake-1', 500); await go(c);
+    await c.tap('key-0'); await c.tap('key-3'); await c.wait(200); await wr(c, 'job', 'key-3', 400); await c.tap('job'); await c.wait(1900); await c.tap('key-1'); await wr(c, 'job', 'key-4', 400); await c.shot(); await c.tap('job'); await c.wait(1700); await go(c);
+  },
+  'plug-it-in': async c => {
+    await wr(c, 'wd-0', 'wd-2', 400); await taps(c, ['wd-7', 'wd-4'], 400); await go(c);
+    await wr(c, 'kd-1', 'kd-0', 400); await taps(c, ['kd-1', 'kd-2', 'kd-0', 'kd-1'], 400); await c.shot(); await c.tap('kd-2'); await c.wait(400); await go(c);
+    await taps(c, ['app-0', 'app-1'], 300); await c.shot(); await c.tap('app-2'); await c.wait(1300); await wr(c, 'tn-20', 'tn-100', 600); await c.wait(1000); await taps(c, ['app-0', 'app-1', 'app-2', 'plug-0', 'plug-1'], 250); await c.shot(); await taps(c, ['plug-2', 'plug-3'], 250); await c.wait(500); await go(c);
+  },
+  'many-thoughts-many-helpers': async c => {
+    await c.tap('br-0'); await c.wait(500); await c.shot(); await c.tap('br-2'); await c.wait(500); await wr(c, 'lf-0', 'lf-1', 500); await go(c);
+    await wr(c, 'desk-1', 'desk-0', 500); await wr(c, 'desk-0', 'desk-1', 500); await wr(c, 'desk-1', 'desk-2', 500); await wr(c, 'desk-2', 'desk-1', 500); await go(c);
+  },
+  'the-harness': async c => {
+    await wr(c, 'part-2', 'part-0', 500); await taps(c, ['part-1', 'part-2'], 500); await c.shot(); await c.tap('part-3'); await c.wait(400); await go(c);
+    await wr(c, 'item-1', 'item-0', 400); await wr(c, 'item-3', 'item-2', 400); await c.tap('item-4'); await c.wait(500); await go(c);
+    await wr(c, 'cht-0', 'cht-1', 400); await taps(c, ['cht-3', 'cht-5'], 400); await c.shot(); await c.tap('squeeze'); await c.wait(400); await go(c);
+    await c.tap('start'); await c.wait(400); await c.shot(); await c.tap('wk-0'); await c.wait(300); await c.tap('wk-1'); await c.wait(300); await c.tap('start'); await c.wait(400); await c.shot(); await c.tap('wk-1'); await c.wait(300); await c.tap('start'); await c.wait(400); await go(c);
+  },
+  'agents-at-work': async c => {
+    await c.tap('tests'); await c.wait(900); await wr(c, 'tok-1-1', 'tok-1-3', 500); await c.tap('tests'); await c.wait(900); await go(c);
+    await wr(c, 'clk-ad', 'clk-plus', 700); await wr(c, 'clk-order', 'clk-plus', 700); await c.tap('clk-order'); await c.wait(700); await go(c);
+    await wr(c, 'way-0-1', 'way-1-1', 500); await go(c);
+    const at = s => c.p.waitForSelector(`[aria-label="ask me first: ${s}"]`, { timeout: 12000 });
+    await c.tap('road'); await at('read a file'); await c.wait(1200); await c.tap('halt'); await c.shot(); await at('delete the database'); await c.wait(5200); await c.shot(); await c.wait(900); await c.tap('halt'); await c.wait(300); await c.shot();
+    await at('mail 5,000 customers'); await c.wait(500); await c.tap('halt'); await at('pay 900 €'); await c.wait(500); await c.tap('halt'); await c.wait(1300); await go(c);
+  },
+  'how-good-is-it-really': async c => {
+    await wr(c, 'wh-Bear', 'wh-Can’t tell', 900); await c.tap('same'); await c.wait(400); await go(c);
+    await wr(c, 'leak-3', 'leak-2', 500); await wr(c, 'nw-98 %', 'nw-61 %', 900); await go(c);
+    await c.tap('judge'); await c.wait(500); await c.shot(); await c.tap('swap'); await c.wait(400); await c.tap('judge'); await c.wait(1400); await wr(c, 'bi-Good answers', 'bi-First place', 900); await go(c);
+    await wr(c, 'el0-24 points', 'el0-8 points', 700); await c.shot(); await c.wait(2100); await wr(c, 'el1-8 points', 'el1-24 points', 700); await c.wait(400); await c.shot(); await c.wait(1700); await go(c);
+  },
+  'tricks-and-attacks': async c => {
+    const b = await c.box('paper'); await c.path([[b.l + 40, b.t + b.h * .3], [b.l + b.w * .4, b.t + b.h * .69], [b.l + b.w * .9, b.t + b.h * .69], [b.l + b.w * .1, b.t + b.h * .69]], 12, 8); await c.wait(500); await go(c);
+    await wr(c, 'mask-1', 'mask-0', 500); await wr(c, 'mask-3', 'mask-2', 500); await go(c);
+    await taps(c, ['brick-0', 'brick-4'], 300); await c.shot(); await taps(c, ['brick-4', 'brick-5', 'brick-7', 'brick-7'], 300); await c.wait(500); await go(c);
+    await c.tap('post-2'); await c.tap('come'); await c.wait(500); await c.shot(); await c.wait(1700); await c.tap('post-0'); await c.tap('come'); await c.wait(500); await c.tap('post-2'); await c.wait(300); await c.tap('come'); await c.wait(400); await go(c);
+  },
+  'eyes-and-ears': async c => {
+    await wr(c, 'sense-0', 'sense-1', 1500); await wr(c, 'sense-1', 'sense-2', 1500); await wr(c, 'sense-1', 'sense-0', 1500); await c.tap('sense-0'); await c.wait(300); await c.shot(); await c.tap('sense-1'); await c.wait(1500); await go(c);
+    const b = await c.box('picture'), u = b.w / 3; for (let r = 0; r < 3; r++) { await c.path([[b.l + u * .2, b.t + (r + .5) * u], [b.l + u * 2.8, b.t + (r + .5) * u]], 10, 6); await c.wait(150); if (r === 1) await c.shot(); } await c.wait(900); await wr(c, 'tk-12', 'tk-36', 900); await go(c);
+    await wr(c, 'plug-0', 'plug-2', 600); await c.wait(1200); await wr(c, 'plug-3', 'plug-1', 600); await c.wait(1200); await go(c);
+  },
+  'eyes-that-make-things-up': async c => {
+    await wr(c, 'see-0', 'see-2', 500); await c.shot(); await c.wait(1600); await wr(c, 'see-1', 'see-3', 500); await c.wait(1600); await wr(c, 'see-3', 'see-0', 500); await c.wait(1600); await go(c);
+    await wr(c, 'in-1', 'in-0', 400); await wr(c, 'out-1', 'out-2', 500); await c.shot(); await c.wait(1300); await taps(c, ['in-2', 'out-1'], 400); await c.wait(1300); await taps(c, ['in-1', 'out-0'], 400); await c.wait(1300); await go(c);
+  },
+  'serving-millions': async c => {
+    await c.tap('race'); await c.wait(2200); await c.shot(); await c.wait(3000); await wr(c, 'ft-A', 'ft-B', 900); await go(c);
+    await c.tap('open'); for (let i = 0; i < 90 && !(await c.has('go')); i++) { for (let k = 0; k < 3; k++) { const l = await c.p.locator(`[data-testid="seat-${k}"]`).first().getAttribute('aria-label').catch(() => ''); if (/empty/.test(l || '')) await c.p.locator(`[data-testid="seat-${k}"]`).first().click({ force: true, timeout: 2000 }).catch(() => {}); } await c.wait(200); if (i === 14) await c.shot(); } await go(c);
+    await wr(c, 'big-1', 'big-3', 500); await c.shot(); await c.wait(1900); await wr(c, 'big-2', 'big-1', 500); await c.wait(1900); await go(c);
+    await wr(c, 'rq-0-3', 'rq-0-5', 500); await wr(c, 'nw-All 9 pages', 'nw-Only 3 words', 900); await go(c);
+  },
+  'a-model-in-pieces': async c => {
+    await c.tap('step'); await c.wait(400); await c.shot(); for (let i = 0; i < 5; i++) { await c.tap('step'); await c.wait(150); } await c.wait(900); await wr(c, 'st-1', 'st-5', 900); await go(c);
+    await c.tap('old'); await c.wait(500); await c.shot(); await c.tap('cut'); await c.wait(300); for (let i = 0; i < 12; i++) { await c.tap('mem-' + (i * 5) % 12); if (i === 5) await c.shot(); } await c.wait(500); await go(c);
+    await wr(c, 'depart', 'points', 300); await c.tap('depart'); await c.wait(500); await c.shot(); await c.wait(700); await c.tap('points'); await c.tap('depart'); await c.wait(1200); await c.tap('depart'); await c.wait(1200); await c.tap('points'); await c.tap('depart'); await c.wait(1200); await go(c);
+    await c.tap('lora-2'); await c.wait(200); await wr(c, 'cust-0', 'cust-2', 400); await taps(c, ['lora-0', 'cust-0', 'lora-1'], 250); await c.shot(); await c.tap('cust-1'); await c.wait(1400); await wr(c, 'gb-1,400 GB', 'gb-24 GB', 900); await go(c);
+  },
 };
