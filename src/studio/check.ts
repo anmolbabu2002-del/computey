@@ -8,12 +8,12 @@ const inset = (s: string) => s.split('\n').map(l => '    ' + l).join('\n');
 type First = Pick<Report, 'err' | 'say' | 'out'>;
 /** Does the program run at all, and does it keep the rules? No `say` and no `err` means: go on with the tests. */
 export function start(q: Quest, src: string): First {
-  const plain = src.replace(/#.*$/gm, ''), r = run(src, { ms: 4000, limit: 2e6 }); if (r.err) return { err: r.err, say: explain(r.err.type, r.err.msg, src.split('\n')[r.err.line - 1] ?? ''), out: r.out };
+  const plain = src.replace(/#.*$/gm, ''), r = run(src, { ms: 15000, limit: 1e6 }); if (r.err) return { err: r.err, say: explain(r.err.type, r.err.msg, src.split('\n')[r.err.line - 1] ?? ''), out: r.out };
   for (const [re, say] of q.must ?? []) if (!re.test(plain)) return { say, out: r.out }; return { out: r.out };
 }
 /** One hidden test. */
 export function test(q: Quest, src: string, i: number): Mark {
-  const [name, code] = q.tests[i], r = run(`${src}\n${HELPERS}\ndef __check():\n${inset(code)}\n__check()\n`, { ms: 9000, limit: 9e6 }); if (!r.err) return { name, ok: true }; const { type, msg } = r.err, last = msg.length > 150 ? msg.slice(0, 147) + '…' : msg;
+  const [name, code] = q.tests[i], r = run(`${src}\n${HELPERS}\ndef __check():\n${inset(code)}\n__check()\n`, { ms: 25000, limit: 3e6 }); if (!r.err) return { name, ok: true }; const { type, msg } = r.err, last = msg.length > 150 ? msg.slice(0, 147) + '…' : msg;
   return { name, ok: false, say: type === 'AssertionError' ? (last ? (/^[a-z].* /i.test(last) && !/^[[({]/.test(last) ? last : `I got ${last}`) : 'That’s not the right answer yet.') : type === 'Timeout' ? 'This takes for ever. Is there an endless loop?' : type === 'TypeError' && /NoneType/.test(msg) ? 'Your function gives back nothing. Is there a return?' : `${type}: ${last}` };
 }
 export function check(q: Quest, src: string): Report {

@@ -12,7 +12,7 @@ export const solution = (src: string) => src.replace(PARTS, '$1');
 export const answers = (src: string) => [...src.matchAll(PARTS)].map(m => m[1]);
 export const holes = (src: string) => src.replace(PARTS, HOLE);
 export const unfilled = (t: string) => t.includes(HOLE);
-const see = (s: string) => { const r = run(s, { ms: 900, limit: 80000 }); return { ok: !r.err, out: r.out.trim(), plots: JSON.stringify(r.py.figs), vars: Object.entries(r.vars).map(([k, v]) => { try { return k + '=' + r.py.repr(v).replace(/0x[0-9a-f]+/g, ''); } catch { return k; } }).join('\n') }; };
+const see = (s: string) => { const r = run(s, { ms: 4000, limit: 80000 }); return { ok: !r.err, out: r.out.trim(), plots: JSON.stringify(r.py.figs), vars: Object.entries(r.vars).map(([k, v]) => { try { return k + '=' + r.py.repr(v).replace(/0x[0-9a-f]+/g, ''); } catch { return k; } }).join('\n') }; };
 /** What somebody typed into each hole, or null if the code around the holes was changed. */
 export function filled(src: string, t: string): string[] | null {
   const ps = src.split(PARTS).filter((_, i) => i % 2 === 0), esc = (p: string) => (/^ +$/.test(p) ? ' +' : '') || p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ +/g, ' *').replace(/['"]/g, '[\'"]'), m = t.replace(/[ \t]+$/gm, '').match(new RegExp('^\\s*' + ps.map(esc).join('([\\s\\S]*?)').replace(/\\?\n/g, '\\n') + '\\s*$'));
@@ -52,7 +52,7 @@ export type Exam = Job & { c: string; say: string; done: string; hint: string[];
 export type Verdict = { ok: boolean; say?: string; out: string; err?: { type: string; msg: string; line: number; text: string } };
 const clean = (s: string) => s.replace(/[ \t]+$/gm, '').trim();
 export function judge(j: Job, src: string): Verdict {
-  const opt = { ms: 1500, limit: 300000, files: j.files }, r = run(src, opt), out = r.out;
+  const opt = { ms: 8000, limit: 300000, files: j.files }, r = run(src, opt), out = r.out;
   if (r.err) return { ok: false, out, err: r.err, say: explain(r.err.type, r.err.msg, src.split('\n')[r.err.line - 1] ?? '') };
   const no = (say: string): Verdict => ({ ok: false, out, say });
   for (const [re, say] of j.must ?? []) if (!re.test(src.replace(/#.*$/gm, ''))) return no(say);

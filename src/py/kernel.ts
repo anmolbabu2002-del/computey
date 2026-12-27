@@ -20,7 +20,7 @@ export class Kernel {
   py!: Py; n = 0; had = new Set<string>(); private outs: Out[] = []; private seen = 0;
   constructor(public opt: KOpt = {}) { this.restart(); }
   restart() {
-    this.n = 0; this.py = new Py({ ms: this.opt.ms ?? 8000, limit: this.opt.limit ?? 4e6, live: this.opt.files ?? {}, dirs: this.opt.dirs, cwd: this.opt.cwd, have: this.opt.have }); const t = this.py.top.v;
+    this.n = 0; this.py = new Py({ ms: this.opt.ms ?? 25000, limit: this.opt.limit ?? 2e6, live: this.opt.files ?? {}, dirs: this.opt.dirs, cwd: this.opt.cwd, have: this.opt.have }); const t = this.py.top.v;
     t.set('display', new PyBuiltin('display', a => { a.forEach(v => this.rich(v)); return null; })); t.set('__sh', new PyBuiltin('sh', a => { const s = this.opt.shell?.(String(a[0])) ?? 'The shell is not connected here.\n'; if (s) this.py.write(s.endsWith('\n') ? s : s + '\n'); return null; }));
     this.py.show = f => { this.flush(); this.outs.push({ k: 'fig', f }); }; this.had = new Set(t.keys());
   }
