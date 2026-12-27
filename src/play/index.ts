@@ -253,6 +253,23 @@ import { Circus } from './w06/circus';
 import { Gazette } from './w07/gazette';
 import { Fairy } from './w07/fairy';
 import { Hangar } from './w07/hangar';
+import { Spoon } from './w07/spoon';
+import { Magnet } from './w07/magnet';
+import { Checkup } from './w08/checkup';
+import { Liars } from './w08/liars';
+import { Shipyard } from './w08/shipyard';
+import { Weather } from './w08/weather';
+import { Deck } from './w08/deck';
+import { Banana } from './w09/banana';
+import { Motocross } from './w09/motocross';
+import { Tube } from './w09/tube';
+import { Grades } from './w09/grades';
+import { Hikers } from './w09/hikers';
+import { Scroll } from './w09/scroll';
+import { Flamingo } from './w09/flamingo';
+import { Masks } from './w09/masks';
+import { Clockwork } from './w09/clockwork';
+import { Heartless } from './w09/heartless';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -430,6 +447,8 @@ export const PLAY: Record<string, PlayDef> = {
   'data/the-right-picture': { bg: '#ECE6D6', dark: false, bar: '#D03A3A', el: Gazette },
   'data/fill-gaps-like-a-pro': { bg: '#EAE3FF', dark: false, bar: '#D6336C', el: Fairy },
   'data/the-missing-planes': { bg: '#D7E9F7', dark: false, bar: '#D8433B', el: Hangar },
+  'data/bend-crooked-numbers': { bg: '#EFE8FB', dark: false, bar: '#C2325A', el: Spoon },
+  'data/let-the-computer-choose': { bg: '#DCE7F8', dark: false, bar: '#D8433B', el: Magnet },
   'classic/linear-regression': { bg: '#FFE3B0', dark: false, bar: '#E0523A', el: Skewer },
   'classic/how-wrong-are-we': { bg: '#DDF0FA', dark: false, bar: '#2D7FC1', el: Curling },
   'classic/many-clues-at-once': { bg: '#262B52', dark: true, bar: '#FFC94A', el: Lift },
@@ -453,6 +472,11 @@ export const PLAY: Record<string, PlayDef> = {
   'classic/tuning-the-knobs': { bg: '#D8E8B4', dark: false, bar: '#D9502F', el: Truffle },
   'classic/stop-the-losers-early': { bg: '#CDE9BE', dark: false, bar: '#2B9A5C', el: Derby },
   'classic/start-simple': { bg: '#F8DDE3', dark: false, bar: '#DB4B57', el: Teddy },
+  'classic/is-the-line-healthy': { bg: '#D5F0EE', dark: false, bar: '#12866B', el: Checkup },
+  'classic/many-lines-one-truth': { bg: '#E9E2F7', dark: false, bar: '#D8433B', el: Liars },
+  'classic/bendy-rulers': { bg: '#D3E8F5', dark: false, bar: '#B9793D', el: Shipyard },
+  'classic/repair-the-confidence': { bg: '#D6E8FB', dark: false, bar: '#2F6FE0', el: Weather },
+  'classic/more-score-cards': { bg: '#14533F', dark: true, bar: '#FFD34D', el: Deck },
   'forest/k-nearest-neighbours': { bg: '#A9C8E8', dark: false, bar: '#D9482F', el: Hungry },
   'forest/the-curse-of-dimensions': { bg: '#1B1846', dark: true, bar: '#B79BFF', el: Cosmos },
   'forest/naive-bayes': { bg: '#3E1859', dark: true, bar: '#FFCF4A', el: Oracle },
@@ -479,6 +503,16 @@ export const PLAY: Record<string, PlayDef> = {
   'forest/recommenders': { bg: '#5B1E34', dark: true, bar: '#FFCE4E', el: Cinema },
   'forest/ranking': { bg: '#D9CCF5', dark: false, bar: '#8757D6', el: Ribbon },
   'forest/learning-to-rank': { bg: '#B9E3B0', dark: false, bar: '#DA4E3E', el: Paddock },
+  'forest/learn-from-your-slips': { bg: '#FFE9A8', dark: false, bar: '#E0A100', el: Banana },
+  'forest/race-of-the-boosters': { bg: '#DCE6F7', dark: false, bar: '#2F6FE0', el: Motocross },
+  'forest/a-tube-around-the-points': { bg: '#FFE0EA', dark: false, bar: '#D8334F', el: Tube },
+  'forest/grade-the-groups': { bg: '#E3ECFA', dark: false, bar: '#2F6FE0', el: Grades },
+  'forest/more-ways-to-group': { bg: '#D8EFD3', dark: false, bar: '#17905A', el: Hikers },
+  'forest/unroll-the-map': { bg: '#F6E3C4', dark: false, bar: '#B9722E', el: Scroll },
+  'forest/odd-among-neighbours': { bg: '#FFDCE9', dark: false, bar: '#D6336C', el: Flamingo },
+  'forest/one-cause-many-answers': { bg: '#4B2360', dark: true, bar: '#FFD34D', el: Masks },
+  'forest/take-time-apart': { bg: '#FFE8CC', dark: false, bar: '#E07A1F', el: Clockwork },
+  'forest/a-click-is-not-a-heart': { bg: '#FBDDEB', dark: false, bar: '#D6336C', el: Heartless },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
