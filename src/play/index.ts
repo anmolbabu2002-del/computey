@@ -377,6 +377,27 @@ import { Senses } from './w13/senses';
 import { Mirage } from './w13/mirage';
 import { Diner } from './w13/diner';
 import { Yard } from './w13/yard';
+import { Butterflies } from './w14/butterflies';
+import { Telegram } from './w14/telegram';
+import { DreamMap } from './w14/dreammap';
+import { Forgers } from './w14/forgers';
+import { Breakdown } from './w14/breakdown';
+import { ZebraRide } from './w14/zebraride';
+import { PixelByPixel } from './w14/pixelbypixel';
+import { TileBook } from './w14/tilebook';
+import { Dunes } from './w14/dunes';
+import { LostSheep } from './w14/lostsheep';
+import { Snowstorm } from './w14/snowstorm';
+import { Rewind } from './w14/rewind';
+import { Wishes } from './w14/wishes';
+import { Sketch } from './w14/sketch';
+import { PhotoLab } from './w14/photolab';
+import { Cartridge } from './w14/cartridge';
+import { Shortcut } from './w14/shortcut';
+import { Untangle } from './w14/untangle';
+import { Studio3 } from './w14/studio3';
+import { RealFake } from './w14/realfake';
+import { Critics } from './w14/critics';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -727,6 +748,27 @@ export const PLAY: Record<string, PlayDef> = {
   'llm/eyes-that-make-things-up': { bg: '#FBE9CF', dark: false, bar: '#C8321F', el: Mirage },
   'llm/serving-millions': { bg: '#4A1A32', dark: true, bar: '#FFD23F', el: Diner },
   'llm/a-model-in-pieces': { bg: '#DCEBEA', dark: false, bar: '#0B8A5B', el: Yard },
+  'dream/judge-or-artist': { bg: '#E4F2D5', dark: false, bar: '#0B8A5B', el: Butterflies },
+  'dream/squeeze-and-redraw': { bg: '#E6E3F8', dark: false, bar: '#7A4BD8', el: Telegram },
+  'dream/a-smooth-dream-world': { bg: '#251B4C', dark: true, bar: '#FFD23F', el: DreamMap },
+  'dream/two-networks-at-war': { bg: '#EDE6F3', dark: false, bar: '#C8321F', el: Forgers },
+  'dream/when-the-game-breaks': { bg: '#FBE3D0', dark: false, bar: '#C8321F', el: Breakdown },
+  'dream/from-horse-to-zebra': { bg: '#F6EAD6', dark: false, bar: '#7A4BD8', el: ZebraRide },
+  'dream/one-piece-at-a-time': { bg: '#E1EAF8', dark: false, bar: '#2F7DE1', el: PixelByPixel },
+  'dream/a-book-of-tiny-tiles': { bg: '#12393F', dark: true, bar: '#4FE0A0', el: TileBook },
+  'dream/hills-and-valleys': { bg: '#FCEBCB', dark: false, bar: '#C8321F', el: Dunes },
+  'dream/follow-the-arrows': { bg: '#DCEFD0', dark: false, bar: '#0B8A5B', el: LostSheep },
+  'dream/diffusion': { bg: '#18304D', dark: true, bar: '#FFD23F', el: Snowstorm },
+  'dream/the-maths-of-diffusion': { bg: '#1F2352', dark: true, bar: '#FFD23F', el: Rewind },
+  'dream/say-what-you-want': { bg: '#F5E4F7', dark: false, bar: '#8B3FC4', el: Wishes },
+  'dream/not-this-but-like-that': { bg: '#E4EED6', dark: false, bar: '#0B8A5B', el: Sketch },
+  'dream/edit-and-remix': { bg: '#DCE8F7', dark: false, bar: '#2F7DE1', el: PhotoLab },
+  'dream/teach-it-your-style': { bg: '#221C45', dark: true, bar: '#FFD23F', el: Cartridge },
+  'dream/faster-and-beyond': { bg: '#DDEFF1', dark: false, bar: '#0B8A5B', el: Shortcut },
+  'dream/shorter-roads-out-of-the-fog': { bg: '#F8E7D2', dark: false, bar: '#C8321F', el: Untangle },
+  'dream/sound-shape-and-film': { bg: '#F3E6FA', dark: false, bar: '#8B3FC4', el: Studio3 },
+  'dream/real-or-fake': { bg: '#E3EAF6', dark: false, bar: '#2F7DE1', el: RealFake },
+  'dream/grade-the-artist': { bg: '#FBE6DC', dark: false, bar: '#C8321F', el: Critics },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
