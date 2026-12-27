@@ -303,6 +303,39 @@ import { Hoover } from './w11/hoover';
 import { Scanner } from './w11/scanner';
 import { Pirate } from './w11/pirate';
 import { Flood } from './w11/flood';
+import { Karate } from './w12/karate';
+import { Glue } from './w12/glue';
+import { Lifeboat } from './w12/lifeboat';
+import { Sieve } from './w12/sieve';
+import { Goldfish } from './w12/goldfish';
+import { Trimmer } from './w12/trimmer';
+import { Librarian } from './w12/librarian';
+import { Atlas } from './w12/atlas';
+import { Dating } from './w12/dating';
+import { Taffy } from './w12/taffy';
+import { Bucket } from './w12/bucket';
+import { Locks } from './w12/locks';
+import { Suitcase } from './w12/suitcase';
+import { Leash } from './w12/leash';
+import { Keyring } from './w12/keyring';
+import { Hydra } from './w12/hydra';
+import { Seats } from './w12/seats';
+import { Engine } from './w12/engine';
+import { Jobfair } from './w12/jobfair';
+import { Swindler } from './w12/swindler';
+import { Thrift } from './w12/thrift';
+import { Funnel } from './w12/funnel';
+import { Crossroads } from './w12/crossroads';
+import { Referee } from './w12/referee';
+import { Postmark } from './w12/postmark';
+import { Songbird } from './w12/songbird';
+import { Newsroom } from './w12/newsroom';
+import { Hotline } from './w12/hotline';
+import { Wagons } from './w12/wagons';
+import { Puppeteer } from './w12/puppeteer';
+import { Brickwords } from './w12/brickwords';
+import { Chord } from './w12/chord';
+import { Accordion } from './w12/accordion';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -579,6 +612,39 @@ export const PLAY: Record<string, PlayDef> = {
   'vision/eyes-before-deep-learning': { bg: '#F4ECCF', dark: false, bar: '#B8780A', el: Scanner },
   'vision/two-eyes-and-a-chase': { bg: '#1B2445', dark: true, bar: '#FFD24A', el: Pirate },
   'vision/old-school-eyes': { bg: '#D6E7EC', dark: false, bar: '#1F7F96', el: Flood },
+  'lang/chop-it-up': { bg: '#FBE6D6', dark: false, bar: '#D8433B', el: Karate },
+  'lang/building-tokens': { bg: '#E4F0FA', dark: false, bar: '#2F6FE0', el: Glue },
+  'lang/more-ways-to-chop': { bg: '#D8EEF6', dark: false, bar: '#1B87B8', el: Lifeboat },
+  'lang/bags-of-words': { bg: '#FBF1DA', dark: false, bar: '#C98A1F', el: Sieve },
+  'lang/predict-the-next-word': { bg: '#D5F0F2', dark: false, bar: '#1C93A0', el: Goldfish },
+  'lang/tidy-up-text': { bg: '#F0E4F8', dark: false, bar: '#8D5FB3', el: Trimmer },
+  'lang/the-classic-search-engine': { bg: '#F6E8DA', dark: false, bar: '#A65A2C', el: Librarian },
+  'lang/word-embeddings': { bg: '#FBF0D3', dark: false, bar: '#C98A1F', el: Atlas },
+  'lang/the-other-word-vectors': { bg: '#FBE0EA', dark: false, bar: '#D3305F', el: Dating },
+  'lang/meaning-of-sentences': { bg: '#ECE6F8', dark: false, bar: '#7A4FD0', el: Taffy },
+  'lang/recurrent-networks': { bg: '#DDEBF6', dark: false, bar: '#2F6FE0', el: Bucket },
+  'lang/lstm-and-gru': { bg: '#DCEFF2', dark: false, bar: '#1C7FA0', el: Locks },
+  'lang/sequence-to-sequence': { bg: '#F3E6F5', dark: false, bar: '#9B3FB0', el: Suitcase },
+  'lang/attention': { bg: '#E1E7FB', dark: false, bar: '#3D5BD9', el: Leash },
+  'lang/queries-keys-values': { bg: '#EAE5FA', dark: false, bar: '#7A4FD0', el: Keyring },
+  'lang/many-heads': { bg: '#DDF3EA', dark: false, bar: '#1E9E6A', el: Hydra },
+  'lang/where-am-i': { bg: '#FBE1E6', dark: false, bar: '#C62F4F', el: Seats },
+  'lang/the-full-block': { bg: '#E2E9F1', dark: false, bar: '#44607F', el: Engine },
+  'lang/the-family-tree': { bg: '#EDE5F9', dark: false, bar: '#7A4FD0', el: Jobfair },
+  'lang/famous-cousins': { bg: '#E9E5F6', dark: false, bar: '#5B4FA3', el: Swindler },
+  'lang/cheaper-attention': { bg: '#D9F0EC', dark: false, bar: '#1C8C82', el: Thrift },
+  'lang/search-by-meaning': { bg: '#FBE9DB', dark: false, bar: '#C76A2A', el: Funnel },
+  'lang/choosing-the-next-word': { bg: '#1E1B3A', dark: true, bar: '#FFC93C', el: Crossroads },
+  'lang/is-this-text-any-good': { bg: '#DCE9F4', dark: false, bar: '#2F6FE0', el: Referee },
+  'lang/the-language-toolbox': { bg: '#FBEBD9', dark: false, bar: '#C96A2B', el: Postmark },
+  'lang/themes-sound-and-answers': { bg: '#E2F3E4', dark: false, bar: '#2E8B57', el: Songbird },
+  'lang/long-text-short-text': { bg: '#ECEAE4', dark: false, bar: '#55555F', el: Newsroom },
+  'lang/chatbots-before-llms': { bg: '#FDE6DC', dark: false, bar: '#D8433B', el: Hotline },
+  'lang/tags-and-trees': { bg: '#DDE8F7', dark: false, bar: '#2F6FE0', el: Wagons },
+  'lang/who-belongs-to-whom': { bg: '#F1E4F7', dark: false, bar: '#8E44AD', el: Puppeteer },
+  'lang/the-rules-of-language': { bg: '#E6E6F8', dark: false, bar: '#4B4A9E', el: Brickwords },
+  'lang/sound-and-speech': { bg: '#14233F', dark: true, bar: '#FFC93C', el: Chord },
+  'lang/talk-to-me': { bg: '#FBE3EB', dark: false, bar: '#D3305F', el: Accordion },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },

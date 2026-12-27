@@ -25,7 +25,7 @@ const T = async (p, ms) => p.waitForTimeout(ms);
     cur = id; n = 0; const t0 = Date.now();
     try {
       await p.evaluate(i => { const l = __computey.LESSONS.find(x => x.id.endsWith('/' + i)); __computey.nav.navigate('Player', { kind: 'lesson', id: l.id }); }, id);
-      await c.see('board'); await T(p, 900); await c.shot(); await { ...require('./gamebook.js'), ...require('./gamebook2.js'), ...require('./gamebook3.js'), ...require('./gamebook4.js'), ...require('./gamebook5.js'), ...require('./gamebook6.js'), ...require('./gamebook7.js'), ...require('./gamebook8.js'), ...require('./gamebook9.js'), ...require('./gamebook10.js'), ...require('./gamebook11.js'), ...require('./gamebook12.js'), ...require('./gamebook-more.js') }[id](c);
+      await c.see('board'); await T(p, 900); await c.shot(); await { ...require('./gamebook.js'), ...require('./gamebook2.js'), ...require('./gamebook3.js'), ...require('./gamebook4.js'), ...require('./gamebook5.js'), ...require('./gamebook6.js'), ...require('./gamebook7.js'), ...require('./gamebook8.js'), ...require('./gamebook9.js'), ...require('./gamebook10.js'), ...require('./gamebook11.js'), ...require('./gamebook12.js'), ...require('./gamebook13.js'), ...require('./gamebook-more.js') }[id](c);
       if (await p.waitForSelector('[data-testid="coder"],[data-testid="nblab"],[data-testid="termlab"],[data-testid="sqllab"]', { timeout: 900 }).then(() => true).catch(() => false)) await p.evaluate(() => __end()); // the real tools have their own players
       await p.waitForFunction(() => /New sticker|XP earned/.test(document.body.innerText), null, { timeout: 6000 }).catch(() => { throw new Error(id + ': no results screen'); });
       await T(p, 1300); await c.shot();

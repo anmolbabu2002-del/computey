@@ -1,0 +1,43 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Line, Path, Rect } from 'react-native-svg';
+import { At, Back, Burst, Emo, Go, Hand, Move, P, Pop, Say, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { Touch } from '../../labs/core';
+import { Ask, Lab, S, Stage } from '../w06/bits';
+import { COLS } from './bits';
+
+/* A leaky bucket carried along a sentence, a row of helpers that folds into one, and blame whispered back to the start. */
+const DK = '#17354F', RD = '#D8433B', GN = '#17905A', BL = '#2F6FE0', YL = '#FFC93C';
+export const Bucket = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L} />;
+const WS = ['The', 'dog', 'next', 'door', 'barks'], CO = ['#E4574C', '#F2B32E', '#3FAE6A', '#3E86E8', '#9B62D6'], mem = (k: number, i: number) => (i < k ? .5 ** (k - 1 - i) : 0);
+function Carry({ g, W, H, on, p }: S) {
+  const [k, setK] = useState(0), [x, setX] = useState(24), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, y = H * (sm ? .62 : .57), X = (i: number) => W * (.2 + i * .165), hb = sm ? 74 : 96, idle = useIdle(`${k}|${st}`, 2400), tot = WS.reduce((a, _, i) => a + mem(k, i), 0);
+  const at = (q: number) => { if (st) return; setX(Math.max(24, Math.min(W - 26, q))); if (k < 5 && q > X(k) - 8) { const n = k + 1; setK(n); sfx((['correct1', 'correct2', 'correct3', 'correct4', 'correct5'] as const)[k]); buzz('light'); p(n * .09); if (n === 5) { after(900, () => { g.pop('Where did “The” go?'); setSt(1); }); } } };
+  let acc = 0;
+  return <><Back W={W} H={H}><Rect x={0} y={y + hb / 2 + 10} width={W} height={8} fill="#C9B38C" />{WS.map((_, i) => mem(k, i)).map((v, i) => { const h = v / 2 * (hb - 10); acc += h; return <Rect key={i} x={x - 25} y={y + hb / 2 - acc} width={50} height={h} fill={CO[i]} />; })}<Path d={`M${x - 30} ${y - hb / 2}L${x - 26} ${y + hb / 2 + 4}H${x + 26}L${x + 30} ${y - hb / 2}`} fill="none" stroke="#7B8AA0" strokeWidth={6} strokeLinejoin="round" /><Path d={`M${x - 30} ${y - hb / 2}Q${x} ${y - hb / 2 - 34} ${x + 30} ${y - hb / 2}`} fill="none" stroke="#7B8AA0" strokeWidth={4} /></Back>
+    {WS.map((w, i) => <At key={w} x={X(i)} y={y - hb / 2 - (sm ? 44 : 62)} w={W * .17} h={40}><View style={{ backgroundColor: i < k ? '#ffffff77' : CO[i], borderRadius: 11, paddingHorizontal: 7, height: 34, justifyContent: 'center' }}><T w="h" s={W < 350 ? 13 : 16} c={i < k ? '#8FA0B4' : '#fff'}>{w}</T></View></At>)}{!st && <Touch onAt={at} />}
+    {k > 0 && <At x={W / 2} y={y + hb / 2 + 40} w={W} h={34}><Lab s={st ? `“The” is ${(mem(5, 0) / tot * 100).toFixed(0)}% of the memory` : `each step: half spills, new word in`} size={W < 350 ? 13.5 : 15.5} bg={st ? YL : '#fff'} /></At>}
+    <Say c={DK} hi={RD} s={st > 1 ? 'An **RNN** reads step by step and carries a memory along: the **hidden state**.' : st ? 'New memory = ½ × old + word. It starts empty. Words worth **4**, then **2**. What’s inside at the end?' : 'Read like a machine with one small memory: **carry the bucket** past every word!'} />{idle && !st && <Hand x={x} y={y} dx={X(Math.min(k, 4)) - x + 20} />}
+    {st === 1 && <Ask g={g} W={W} H={H} c="hidden-state" k="mem" o={['3', '4', '6']} y="4" ok="4, then ½ · 4 + 2 = 4." no="After the first word it holds 4. Halve that!" on={() => { p(1); sfx('gem'); after(700, () => setSt(2)); }} />}{st > 1 && <Go s="Who’s doing the work?" on={on} />}</>;
+}
+/** Push the row of helpers together: they were always the same one. */
+function Fold({ g, W, H, on, p }: S) {
+  const [f, setF] = useState(0), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, y = H * (sm ? .5 : .45), gap = W * .185 * (1 - f), x0 = W / 2 - 2 * gap, idle = useIdle(st, 2400);
+  const at = (x: number) => { if (st) return; const v = Math.max(f, Math.min(1, (W * .87 - x) / (W * .34))); setF(v); p(v * .5); if (v >= .98) { setF(1); sfx('win'); buzz('medium'); g.pop('It’s just one!'); after(1300, () => setSt(1)); } };
+  return <><Back W={W} H={H}>{f < 1 ? Array.from({ length: 4 }, (_, i) => <Line key={i} x1={x0 + i * gap + 20} y1={y} x2={x0 + (i + 1) * gap - 20} y2={y} stroke={BL} strokeWidth={gap > 44 ? 5 : 0} />) : <Path d={`M${W / 2 + 32} ${y - 14}q62 -30 44 26q-14 34 -46 14`} fill="none" stroke={BL} strokeWidth={6} strokeLinecap="round" />}</Back>
+    {[0, 1, 2, 3, 4].map(i => <React.Fragment key={i}><At x={x0 + i * gap} y={y} w={56} h={56} z={5 - i}><View style={{ width: W < 350 ? 46 : 56, height: 56, borderRadius: 16, backgroundColor: '#fff', borderWidth: 4, borderColor: BL, alignItems: 'center', justifyContent: 'center' }}><Emo e="🤹" s={27} /></View></At>{f < .7 && <At x={x0 + i * gap} y={y + 52} w={W * .18} h={30} style={{ opacity: 1 - f * 1.4 }}><T w="h" s={W < 350 ? 12.5 : 15} c={DK}>{WS[i]}</T></At>}</React.Fragment>)}{f === 1 && <At x={W / 2} y={y + 56} w={W} h={34}><Pop><T w="h" s={16} c={DK}>The → dog → next → door → barks</T></Pop></At>}{!st && <Touch onAt={at} />}
+    <At x={W / 2} y={H * (sm ? .72 : .66)} w={W} h={34}><Lab s={st ? '1 network, used 5 times' : 'five helpers, or …?'} size={16} /></At><Say c={DK} hi={RD} s={st > 1 ? 'A **recurrent neural network** is one small network, used again and again. Any length works!' : st ? 'So what is shared between all the steps?' : 'Five helpers pass the bucket along. Look closely … **Push the row together** from the right!'} />
+    {idle && !st && <Hand x={W * .87} y={y} dx={-W * .34} />}{st === 1 && <Ask g={g} W={W} H={H} c="recurrent-neural-network" k="sh" o={['The weights', 'The words', 'The memory']} size={W < 350 ? 11.5 : 13.5} y="The weights" ok="One set of weights for every step." no="That changes at every step!" on={() => { p(1); sfx('gem'); after(600, () => setSt(2)); }} />}{st > 1 && <Go s="Who’s to blame?" on={on} />}</>;
+}
+/** Blame travels back along the unrolled row and halves at each step. */
+function Blame({ g, W, H, p }: S) {
+  const [k, setK] = useState(5), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, y = H * (sm ? .52 : .47), X = (i: number) => W * (.12 + i * .19), v = (i: number) => .5 ** (4 - i), idle = useIdle(`${k}|${st}`, 2400);
+  const at = (x: number) => { if (st || k < 1) return; if (x < X(k - 1) + 16 && x > X(k - 1) - W * .19) { const n = k - 1; setK(n); sfx(n > 2 ? 'hit' : 'tick'); buzz(n > 2 ? 'heavy' : 'light'); p((5 - n) * .1); if (n === 0) after(1100, () => { g.pop('Huh? What was that?'); setSt(1); }); } };
+  return <><Back W={W} H={H}><Line x1={X(0)} y1={y} x2={X(4)} y2={y} stroke="#B9CBD8" strokeWidth={6} />{WS.map((_, i) => i >= k && i > 0 && <Path key={i} d={`M${X(i) - 24} ${y - 44}h${-W * .19 + 46}l9 -8m-9 8l9 8`} fill="none" stroke={RD} strokeWidth={1.5 + v(i) * 6} />)}</Back>
+    {WS.map((w, i) => <React.Fragment key={w}><At x={X(i)} y={y} w={52} h={52}><View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: i >= k ? '#FFE1DD' : '#fff', borderWidth: 4, borderColor: i >= k ? RD : '#B9CBD8', alignItems: 'center', justifyContent: 'center' }}><Emo e={i >= k ? (v(i) > .3 ? '😫' : v(i) > .1 ? '😕' : '🙂') : '😌'} s={22} /></View></At><At x={X(i)} y={y + 44} w={W * .19} h={26}><T w="h" s={W < 350 ? 12.5 : 15} c={DK}>{w}</T></At>{i >= k && <At x={X(i)} y={y + 78} w={W * .19} h={50}><Pop><T w="mb" s={10 + v(i) * 12} c={RD}>{(v(i) * 100).toFixed(0)}%</T></Pop></At>}</React.Fragment>)}
+    {!st && <Touch onAt={at} />}{k === 5 && <At x={W * .8} y={y - 62} w={W * .36} h={40}><Move kind="bob" amt={3}><Lab s="wrong word! 💥" size={13.5} bg={YL} /></Move></At>}
+    <Say c={DK} hi={RD} s={st > 2 ? 'Unroll the network and pass the blame back through every step: **backpropagation through time**.' : st > 1 ? 'Why does an RNN forget the **start** of a long text?' : st ? 'Halved 4 times. What **share** of the blame reached the first word?' : 'The last word went wrong! **Stroke the blame back** to the start, step by step.'} />{idle && !st && k > 0 && <Hand x={k > 4 ? W * .95 : X(k)} y={y} dx={-W * .2} />}
+    {st === 1 && <Ask key="a" g={g} W={W} H={H} c="backpropagation-through-time" k="six" o={['6.25%', '20%', '50%']} size={15} y="6.25%" ok="½ × ½ × ½ × ½." no="Halve, halve, halve, halve!" on={() => { p(.8); sfx('correct4'); after(600, () => setSt(2)); }} />}{st === 2 && <Ask key="b" g={g} W={W} H={H} c="backpropagation-through-time" k="van" o={['The slopes vanish', 'Words get deleted']} size={W < 350 ? 12.5 : 14.5} y="The slopes vanish" ok="The vanishing gradient, now through time." no="What happened to the blame?" on={() => { p(1); sfx('win'); after(600, () => setSt(3)); }} />}
+    <Burst x={W / 2} y={H / 2} k={st > 2 ? 1 : 0} c={[...COLS.slice(0, 3), YL]} r={150} n={22} />{st > 2 && <Go s="Finish" c={GN} on={() => g.end()} />}</>;
+}
+const L = [Carry, Fold, Blame];
