@@ -236,6 +236,23 @@ import { Tailor } from './w10/tailor';
 import { Bricks } from './w10/bricks';
 import { Pixel } from './w10/pixel';
 import { Dinner } from './w10/dinner';
+import { Sledge } from './w01/sledge';
+import { Backpack } from './w01/backpack';
+import { Candy } from './w02/candy';
+import { Pisa } from './w04/pisa';
+import { Tiles } from './w04/tiles';
+import { Pool } from './w05/pool';
+import { Broom } from './w06/broom';
+import { Hedgehog } from './w06/hedgehog';
+import { Buses } from './w06/buses';
+import { Cloakroom } from './w06/cloakroom';
+import { Shuffle } from './w06/shuffle';
+import { Guard } from './w06/guard';
+import { Lantern } from './w06/lantern';
+import { Circus } from './w06/circus';
+import { Gazette } from './w07/gazette';
+import { Fairy } from './w07/fairy';
+import { Hangar } from './w07/hangar';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -252,6 +269,8 @@ export const PLAY: Record<string, PlayDef> = {
   'boot/the-ml-workflow': { bg: '#FBE3B8', dark: false, bar: '#C2272D', el: Rails },
   'boot/when-ml-fails': { bg: '#141B3C', dark: true, bar: '#E8590C', el: Scratch },
   'boot/the-1-rule': { bg: '#FFC48A', dark: false, bar: '#12A862', el: Percent },
+  'boot/the-long-road': { bg: '#BFE0F7', dark: false, bar: '#D8433B', el: Sledge },
+  'boot/practice-and-exam': { bg: '#FBEBCB', dark: false, bar: '#17905A', el: Backpack },
   'nums/the-number-line': { bg: '#BFEBD0', dark: false, bar: '#C2410C', el: Frog },
   'nums/order-of-operations': { bg: '#FFD9E6', dark: false, bar: '#C2185B', el: Crunch },
   'nums/fractions-and-percent': { bg: '#FFE9DA', dark: false, bar: '#C2272D', el: Pizza },
@@ -270,6 +289,7 @@ export const PLAY: Record<string, PlayDef> = {
   'nums/sets-and-symbols': { bg: '#FFFAF0', dark: false, bar: '#C2272D', el: Venn },
   'nums/counting-choices': { bg: '#A31B2C', dark: true, bar: '#FFC21A', el: Booth },
   'nums/distance-and-biggest': { bg: '#AEE3FA', dark: false, bar: '#F2A51A', el: Bee },
+  'nums/the-fair-share': { bg: '#FFDCEB', dark: false, bar: '#D6336C', el: Candy },
   'code/hello-python': { bg: '#D6F28A', dark: false, bar: '#A3203A', el: Chatty },
   'code/variables': { bg: '#F0A06A', dark: false, bar: '#A33C04', el: Jars },
   'code/types-of-data': { bg: '#4A2470', dark: true, bar: '#FFC21A', el: Sorter },
@@ -328,6 +348,8 @@ export const PLAY: Record<string, PlayDef> = {
   'linalg/directions-of-data': { bg: '#D4F0E4', dark: false, bar: '#C2185B', el: Wings },
   'linalg/svd': { bg: '#FFEBD2', dark: false, bar: '#B8330F', el: Burger },
   'linalg/take-a-matrix-apart': { bg: '#D3DBE1', dark: false, bar: '#C2272D', el: Garage },
+  'linalg/stand-up-straight': { bg: '#DDE7FF', dark: false, bar: '#D8433B', el: Pisa },
+  'linalg/every-pair-at-once': { bg: '#D5E3FF', dark: false, bar: '#2F6FE0', el: Tiles },
   'calc/how-steep-is-it': { bg: '#CBE8F7', dark: false, bar: '#C8321F', el: Goat },
   'calc/closer-and-closer': { bg: '#FFDDE4', dark: false, bar: '#C2272D', el: Ant },
   'calc/slope-shortcuts': { bg: '#E9DDF5', dark: false, bar: '#C8203F', el: Barber },
@@ -348,6 +370,7 @@ export const PLAY: Record<string, PlayDef> = {
   'calc/smarter-ways-down': { bg: '#0F1A2B', dark: true, bar: '#5CF0C8', el: Spy },
   'calc/how-far-should-i-step': { bg: '#CFEFF7', dark: false, bar: '#C8321F', el: Golf },
   'calc/corners-limits-and-trade-offs': { bg: '#F3E3FA', dark: false, bar: '#D0246B', el: Fair },
+  'calc/slices-sheets-and-stretches': { bg: '#D3F0FB', dark: false, bar: '#1E8FD0', el: Pool },
   'prob/what-are-the-odds': { bg: '#4B2A7B', dark: true, bar: '#FFC93C', el: Odds },
   'prob/and-or': { bg: '#CFE6F5', dark: false, bar: '#2F6FD0', el: Rainy },
   'prob/given-that': { bg: '#1C2536', dark: true, bar: '#FFC93C', el: Clue },
@@ -378,6 +401,14 @@ export const PLAY: Record<string, PlayDef> = {
   'prob/clever-dice': { bg: '#24124F', dark: true, bar: '#FF5C8A', el: Laser },
   'prob/where-do-chains-settle': { bg: '#F7E1C4', dark: false, bar: '#D94F30', el: Wander },
   'prob/famous-guarantees': { bg: '#F2DFB6', dark: false, bar: '#C73528', el: Seal },
+  'prob/up-to-here': { bg: '#D4F0E6', dark: false, bar: '#D8433B', el: Broom },
+  'prob/lopsided-and-spiky': { bg: '#F6E3C3', dark: false, bar: '#A8743A', el: Hedgehog },
+  'prob/how-long-until-it-happens': { bg: '#D9E4F7', dark: false, bar: '#D8433B', el: Buses },
+  'prob/averages-that-add-up': { bg: '#E6DFFB', dark: false, bar: '#6E56CF', el: Cloakroom },
+  'prob/tests-without-a-bell': { bg: '#D9F2E0', dark: false, bar: '#17905A', el: Shuffle },
+  'prob/two-ways-to-be-wrong': { bg: '#1B2150', dark: true, bar: '#FFC93C', el: Guard },
+  'prob/believe-look-update': { bg: '#1A2147', dark: true, bar: '#FFD34D', el: Lantern },
+  'prob/more-ways-to-guess': { bg: '#FFF0EA', dark: false, bar: '#C8234A', el: Circus },
   'data/kinds-of-data': { bg: '#F9DCCB', dark: false, bar: '#E2513C', el: Adder },
   'data/explore-first': { bg: '#C4E2F2', dark: false, bar: '#2C7BC0', el: Misty },
   'data/missing-values': { bg: '#FFF0C4', dark: false, bar: '#D5432B', el: Cheese },
@@ -396,6 +427,9 @@ export const PLAY: Record<string, PlayDef> = {
   'data/pipelines': { bg: '#EBE0F7', dark: false, bar: '#3F78D8', el: Marble },
   'data/labels': { bg: '#DCE4F8', dark: false, bar: '#7D55C7', el: Jury },
   'data/data-augmentation': { bg: '#F6D3EA', dark: false, bar: '#DB3F6B', el: Kitty },
+  'data/the-right-picture': { bg: '#ECE6D6', dark: false, bar: '#D03A3A', el: Gazette },
+  'data/fill-gaps-like-a-pro': { bg: '#EAE3FF', dark: false, bar: '#D6336C', el: Fairy },
+  'data/the-missing-planes': { bg: '#D7E9F7', dark: false, bar: '#D8433B', el: Hangar },
   'classic/linear-regression': { bg: '#FFE3B0', dark: false, bar: '#E0523A', el: Skewer },
   'classic/how-wrong-are-we': { bg: '#DDF0FA', dark: false, bar: '#2D7FC1', el: Curling },
   'classic/many-clues-at-once': { bg: '#262B52', dark: true, bar: '#FFC94A', el: Lift },
