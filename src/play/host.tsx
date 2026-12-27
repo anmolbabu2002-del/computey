@@ -14,9 +14,9 @@ import { SqlLab } from '../sql/Lab';
 import type { Act } from './code';
 import { SayBox, type Game, type PlayDef } from './kit';
 
-/** Runs one hand-made lesson: gives it the whole screen, listens to every move, and reports what was learned. */
-export function Host({ def, code, lesson, onQuit, onEnd }: { def: PlayDef; code?: Act; lesson: string; onQuit: () => void; onEnd: (a: Answer[], best: number) => void }) {
-  const ins = useSafeAreaInsets(), [size, setSize] = useState<[number, number] | null>(null), [v, setV] = useState(0), [toast, setToast] = useState<{ s: string; k: number; good: boolean | null } | null>(null), [big, setBig] = useState<{ s: string; k: number } | null>(null), [hot, setHot] = useState(0), [low, setLow] = useState(62), [writing, setWriting] = useState(false), wrote = useRef(false);
+/** Runs one hand-made lesson: gives it the whole screen, listens to every move, and reports what was learned. `solo`: no game before, straight to the real tool. */
+export function Host({ def, code, solo, lesson, onQuit, onEnd }: { def: PlayDef; code?: Act; solo?: boolean; lesson: string; onQuit: () => void; onEnd: (a: Answer[], best: number) => void }) {
+  const ins = useSafeAreaInsets(), [size, setSize] = useState<[number, number] | null>(null), [v, setV] = useState(0), [toast, setToast] = useState<{ s: string; k: number; good: boolean | null } | null>(null), [big, setBig] = useState<{ s: string; k: number } | null>(null), [hot, setHot] = useState(0), [low, setLow] = useState(62), [writing, setWriting] = useState(!!solo), wrote = useRef(!!solo);
   const log = useRef<Answer[]>([]), seen = useRef(new Set<string>()), combo = useRef(0), best = useRef(0), t0 = useRef(Date.now()), over = useRef(false), tm = useRef<any>(null), ink = def.dark ? '#fff' : '#22323B';
   const say = (s: string, good: boolean | null) => { clearTimeout(tm.current); setToast({ s, k: Date.now(), good }); tm.current = setTimeout(() => setToast(null), good === null ? 3600 : good ? 1500 : 3200); };
   const note = (c: string | undefined, key: string, ok: boolean) => { if (seen.current.has(key)) return; seen.current.add(key); log.current.push({ c, ok, id: `~play~${lesson}~${key}`, lab: ok, ms: Math.min(20000, Date.now() - t0.current) }); t0.current = Date.now(); };
@@ -24,7 +24,7 @@ export function Host({ def, code, lesson, onQuit, onEnd }: { def: PlayDef; code?
   const g = useMemo<Game>(() => ({
     ok: (c, key, s) => { note(c, key, true); combo.current++; best.current = Math.max(best.current, combo.current); sfxCorrect(combo.current); buzz('ok'); setHot(combo.current); const five = combo.current % 5 === 0; if (five) setTimeout(() => sfx('combo'), 320); say((five ? `🔥 ${combo.current} in a row! ` : '') + (s ?? cheer('right')), true); },
     no: (c, key, s) => { note(c, key, false); combo.current = 0; setHot(0); sfx('wrong'); buzz('bad'); say(s ?? 'Not that one. Try again, it’s free!', false); },
-    tip: s => say(s, null), pop: boom, prog: p => setV(!code ? p : wrote.current ? .55 + p * .45 : p * .55),
+    tip: s => say(s, null), pop: boom, prog: p => setV(!code || solo ? p : wrote.current ? .55 + p * .45 : p * .55),
     end: () => { if (over.current) return; if (code && !wrote.current) { wrote.current = true; sfx('whoosh'); setToast(null); setV(.55); setWriting(true); return; } over.current = true; onEnd(log.current, best.current); },
     name: useStore.getState().name,
   }), []);

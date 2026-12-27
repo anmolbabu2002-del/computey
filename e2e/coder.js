@@ -9,7 +9,7 @@ const TASKS = JSON.parse(fs.readFileSync(__dirname + '/tasks.json', 'utf8')), q 
   for (const id of ids.split(',')) {
     const t = TASKS[id]; const t0 = Date.now();
     try {
-      await p.evaluate(i => __computey.nav.navigate('Player', { kind: 'lesson', id: i }), id); await p.waitForSelector(q('board')); await T(700); await p.evaluate(() => __end()); await p.waitForSelector(q('coder')); await T(900); const n = id.split('/')[1]; await shot(n, 0);
+      await p.evaluate(i => __computey.nav.navigate('Player', { kind: 'lesson', id: i }), id); const game = await p.waitForSelector(q('board'), { timeout: 1500 }).then(() => true).catch(() => false); await T(game ? 700 : 200); await p.evaluate(g => (g ? __end() : __now.to('make')), game); /* lessons without a game go from their questions to the editor */ await p.waitForSelector(q('coder')); await T(900); const n = id.split('/')[1]; await shot(n, 0);
       if (+kbh) await p.evaluate(k => { const v = window.visualViewport; Object.defineProperty(v, 'height', { get: () => window.innerHeight - (document.activeElement?.tagName === 'TEXTAREA' ? k : 0), configurable: true }); }, +kbh);
       await p.locator(q('run')).click(); await T(700); await shot(n, 1); if (await p.$(q('go'))) throw new Error('solved without typing');
       await p.locator(q('editor')).click({ force: true }); await T(200); if (+kbh) await p.evaluate(() => window.visualViewport.dispatchEvent(new Event('resize'))); await T(250); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await write(t.sol); await T(150); await shot(n, 2);

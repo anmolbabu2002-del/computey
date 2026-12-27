@@ -34,7 +34,7 @@ export function Player() {
   const world = worldOf(lesson?.world ?? unit?.world ?? (kind === 'exam' ? id : kind === 'concept' ? CONCEPT[id]?.world : useStore.getState().world));
   const color = kind === 'review' || kind === 'quiz' || kind === 'mistakes' ? th.violet : world.color;
   // hand-made lessons play their own game first, then a few old ideas come back
-  const game = kind === 'lesson' ? PLAY[id] : undefined;
+  const game = kind === 'lesson' ? PLAY[id] : undefined, make = kind === 'lesson' && !game ? ACT[id] : undefined, made = useRef(false); // lessons without a game end with the real tool
   const first = useMemo<Item[]>(() => {
     const s = useStore.getState();
     if (game) return flashbacks(lesson!, s, Date.now(), rngOf(Date.now()), 3);
@@ -52,7 +52,7 @@ export function Player() {
     }
   }, []);
   const total = first.length, need = PASS[kind], allowed = need ? Math.floor(total * (1 - need)) : Infinity;
-  const [queue, setQueue] = useState(first), [at, setAt] = useState(0), [rep, setRep] = useState<Report>({ ready: false, ok: false }), [phase, setPhase] = useState<'play' | 'intro' | 'ask' | 'told' | 'end'>(game ? 'play' : kind === 'boss' || kind === 'exam' || kind === 'quiz' || kind === 'sprint' || kind === 'jump' ? 'intro' : 'ask');
+  const [queue, setQueue] = useState(first), [at, setAt] = useState(0), [rep, setRep] = useState<Report>({ ready: false, ok: false }), [phase, setPhase] = useState<'play' | 'intro' | 'ask' | 'told' | 'make' | 'end'>(game ? 'play' : kind === 'boss' || kind === 'exam' || kind === 'quiz' || kind === 'sprint' || kind === 'jump' ? 'intro' : 'ask');
   const [combo, setCombo] = useState(0), [best, setBest] = useState(0), [line, setLine] = useState(''), [flash, setFlash] = useState<{ s: string; k: number } | null>(null), [quit, setQuit] = useState(false), [broke, setBroke] = useState(false), [hit, setHit] = useState(0), [left, setLeft] = useState(SPRINT_S), [reward, setReward] = useState<Reward | null>(null), [passed, setPassed] = useState(true);
   const answers = useRef<Answer[]>([]), t0 = useRef(Date.now()), start = useRef(Date.now()), solved = useRef(0), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null), ended = useRef(false), aided = useRef(false), fresh = useRef(kind === 'lesson' && !useStore.getState().done[id]), peak = useRef(0), tall = useRef(0), root = useRef<React.ComponentRef<typeof View>>(null), kb = useKeyboard(root);
   const hearts = useStore(s => s.hearts), heartsOn = useStore(s => s.settings.hearts), usesHearts = heartsOn && kind === 'lesson';
@@ -101,7 +101,7 @@ export function Player() {
     if (ended.current) return;
     if (need && wrong > allowed) return end(false);
     if (usesHearts && useStore.getState().hearts <= 0 && phase === 'told' && !rep.ok && costsHeart(it)) { setBroke(true); return; }
-    if (at + 1 >= queue.length) return end(true);
+    if (at + 1 >= queue.length) { if (!make || made.current) return end(true); made.current = true; sfx('whoosh'); setPhase('make'); return; }
     aided.current = false; setAt(at + 1); setRep({ ready: false, ok: false }); setPhase('ask'); t0.current = Date.now(); scroll.current?.scrollTo({ y: 0, animated: false });
   };
   // activities with a live goal can't be failed: you play until it works, and it moves on by itself
@@ -112,11 +112,12 @@ export function Player() {
 
   const leave = <Sheet open={quit} onClose={() => setQuit(false)}><View style={{ alignItems: 'center', gap: 12 }}><Mascot mood="sad" size={110} /><T w="h" s={23} a="center">Wait, don’t go!</T><T w="b" s={16} c={th.sub} a="center">You’ll lose the progress of this session. You’re doing great, I promise.</T><Btn label="Keep learning" onPress={() => setQuit(false)} style={{ alignSelf: 'stretch', marginTop: 6 }} /><Pressable testID="quit" accessibilityRole="button" onPress={() => { setQuit(false); nav.goBack(); }} style={{ minHeight: 44, justifyContent: 'center' }}><T w="h" s={16} c={th.bad}>End session</T></Pressable></View></Sheet>;
   if (phase === 'play' && game) return <><Host def={game} code={ACT[id]} lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = b; t0.current = Date.now(); if (total) { sfx('whoosh'); setPhase('ask'); } else end(true); }} />{leave}</>;
+  if (phase === 'make' && make) return <><Host def={{ bg: th.bg, dark: th.dark, bar: color, el: () => null }} code={make} solo lesson={id} onQuit={() => setQuit(true)} onEnd={(a, b) => { answers.current.push(...a); peak.current = Math.max(peak.current, b); end(true); }} />{leave}</>;
   if (!total && phase !== 'end') return <View style={{ flex: 1, backgroundColor: th.bg }} />;
   if (phase === 'end' && reward) return <Results kind={kind} id={id} reward={reward} passed={passed} seconds={Math.round((Date.now() - start.current) / 1000)} best={best} color={color} boss={unit ? world : undefined} right={right} missed={answers.current.filter(a => !a.ok).map(a => a.c)} fresh={fresh.current} />;
   if (phase === 'intro') return <Intro kind={kind} world={world} unitName={unit?.name} total={total} allowed={allowed} color={color} go={() => { sfx('whoosh'); setPhase('ask'); t0.current = start.current = Date.now(); }} back={() => nav.goBack()} />;
 
-  if (__DEV__) (globalThis as any).__now = { it, rep, phase, at, skip: skipBroken };
+  if (__DEV__) (globalThis as any).__now = { it, rep, phase, at, skip: skipBroken, to: setPhase };
   const prog = kind === 'sprint' ? left / SPRINT_S : (at +(phase === 'told' ? 1 : 0)) / queue.length, told = phase === 'told', ok = rep.ok, fight = kind === 'boss' || kind === 'exam';
   return (
     <View ref={root} collapsable={false} style={{ flex: 1, backgroundColor: th.bg, paddingTop: ins.top, paddingBottom: kb }}>
