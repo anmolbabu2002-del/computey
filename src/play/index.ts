@@ -336,6 +336,8 @@ import { Puppeteer } from './w12/puppeteer';
 import { Brickwords } from './w12/brickwords';
 import { Chord } from './w12/chord';
 import { Accordion } from './w12/accordion';
+import { Moderator } from './w12/moderator';
+import { Strobe } from './w12/strobe';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -645,6 +647,8 @@ export const PLAY: Record<string, PlayDef> = {
   'lang/the-rules-of-language': { bg: '#E6E6F8', dark: false, bar: '#4B4A9E', el: Brickwords },
   'lang/sound-and-speech': { bg: '#14233F', dark: true, bar: '#FFC93C', el: Chord },
   'lang/talk-to-me': { bg: '#FBE3EB', dark: false, bar: '#D3305F', el: Accordion },
+  'lang/who-said-that': { bg: '#DDF1EF', dark: false, bar: '#1F8A84', el: Moderator },
+  'lang/signals-filters-and-aliasing': { bg: '#EFE9F8', dark: false, bar: '#6B4FB3', el: Strobe },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },

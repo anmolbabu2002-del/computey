@@ -134,4 +134,64 @@ module.exports = {
     await c.shot(); await wr(c, 'cv-0-n', 'cv-0-y'); await taps(c, ['cv-1-y', 'cv-2-n'], 250); await c.shot(); await c.tap('cv-3-n'); await c.wait(1300); await wr(c, 'news-BLEU', 'news-ROUGE', 700); await go(c);
     await c.shot(); await c.tap('t-1'); await c.wait(150); await wr(c, 'u-3', 'u-1'); await c.tap('t-3'); await c.wait(150); await c.tap('u-3'); await c.wait(1700); await wr(c, 'low-All of it is right', 'low-Only half is right', 800); await c.shot(); await c.tap('jk-0'); await c.wait(1400); await wr(c, 'cmp-Marks are forbidden', 'cmp-People agree more often', 700); await go(c);
   },
+  'the-language-toolbox': async c => {
+    await c.tap('neg'); await c.wait(300); for (const k of ['pos', 'neg', 'neg', 'pos']) { await c.tap(k); await c.wait(700); await c.shot(); await c.wait(1200); } await go(c);
+    await c.tap('w-1'); await c.wait(300); await c.shot(); await c.tap('w-0'); await c.tap('st-1'); await c.tap('w-3'); await c.tap('st-2'); await c.tap('w-5'); await c.wait(1600);
+    await c.tap('st-0'); await wr(c, 'w-0', 'w-2'); await c.tap('st-3'); await c.tap('w-0'); await c.tap('st-1'); await c.tap('w-4'); await c.tap('st-2'); await c.tap('w-6'); await c.wait(1500); await wr(c, 'n4-7', 'n4-4', 900); await go(c);
+  },
+  'themes-sound-and-answers': async c => {
+    await steps(c, ['tw-0', 'tw-1'], 300); await c.shot(); await steps(c, ['tw-0', 'tw-3', 'tw-7', 'tw-1', 'tw-5', 'tw-6', 'tw-2', 'tw-4', 'tw-8'], 200); await c.wait(500); await c.shot(); await c.wait(1300); await wr(c, 'fit-What’s the capital of Peru?', 'fit-What do people complain about?', 900); await go(c);
+    await wr(c, 'bird-1', 'bird-0', 1300); await c.shot(); await c.tap('bird-2'); await c.wait(1300); await c.shot(); await c.tap('bird-1'); await c.wait(1300); await wr(c, 'sp-Who is speaking', 'sp-Which pitch sounds when', 900); await wr(c, 'im-It takes less electricity', 'im-Image tricks work on it', 900); await go(c);
+    const at = async w => { const b = await c.p.getByText(w, { exact: true }).last().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, ms = async (a, b) => { await c.path([await at(a), await at(b)], 12, 8); };
+    await c.wait(500); await ms('is', 'metres'); await c.wait(400); await c.shot(); await ms('41', 'metres'); await c.wait(500); await c.shot(); await c.wait(1300); await ms('two', 'brothers.'); await c.wait(1900); await wr(c, 'inv-Pick the wrong words', 'inv-Invent an answer', 900); await go(c);
+  },
+  'long-text-short-text': async c => {
+    await wr(c, 'rp-1', 'rp-0'); await c.tap('rp-2'); await c.wait(1700); await wr(c, 'no-Yes', 'no-No', 900); await go(c);
+    await wr(c, 'ab-0', 'ab-2', 700); await c.shot(); await c.wait(1300); await c.shot(); await c.tap('nx'); await c.wait(500); await wr(c, 'fl-0', 'fl-1', 1700); await c.shot(); await c.tap('nx2'); await wr(c, 'why-Words are too long', 'why-Order and meaning differ', 900); await go(c);
+    await wr(c, 'lt-1', 'lt-0', 800); await c.shot(); await c.wait(1100); for (const k of [1, 2, 1]) { await c.tap('lt-' + k); await c.wait(1900); } await go(c);
+  },
+  'chatbots-before-llms': async c => {
+    await wr(c, 'dp-1', 'dp-0', 1000); for (const k of [1, 2, 0]) { await c.tap('dp-' + k); await c.wait(1050); } await wr(c, 'vol-book_table', 'vol-volume_up', 900); await go(c);
+    const sm = await small(c), y = j => (sm ? .57 : .52) + j * (sm ? .09 : .085); await c.drag('pc-0', .6, y(0)); await c.wait(400); await c.shot(); await c.drag('pc-1', .6, y(0)); await c.wait(400); await c.drag('pc-2', .6, y(1)); await c.wait(1200); await wr(c, 'ask-Invents one', 'ask-Asks for it', 900); await go(c);
+    await wr(c, 'sl-1', 'sl-0', 600); await c.shot(); await c.wait(900); await c.tap('sl-1'); await c.wait(1300); await c.tap('sl-1'); await c.wait(1300); await wr(c, 'why-People talk too fast', 'why-People refer back', 900); await go(c);
+  },
+  'tags-and-trees': async c => {
+    await wr(c, 'hat-0', 'hat-1', 600); await c.shot(); await c.wait(1100); for (const k of [0, 1, 0]) { await c.tap('hat-' + k); await c.wait(1700); } await go(c);
+    await c.tap('depart'); await c.wait(300); await c.shot(); await taps(c, ['wg-1', 'wg-1']); await c.tap('depart'); await c.wait(400); await c.shot(); await taps(c, ['wg-0', 'wg-3']); await c.wait(200); await c.shot(); await c.tap('depart'); await c.wait(1900); await taps(c, ['wg-2', 'wg-3', 'wg-3']); await c.shot(); await c.tap('depart'); await c.wait(1900); await wr(c, 'b2-4', 'b2-2', 900); await go(c);
+    await wr(c, 'no', 'yes', 1000); for (const k of ['no', 'yes', 'no']) { await c.shot(); await c.tap(k); await c.wait(1000); } await go(c);
+  },
+  'who-belongs-to-whom': async c => {
+    const sm = await small(c), P = [[.13, .86], [.25, .5], [.5, .1], [.62, .86], [.77, .5]].map(([x, y]) => [x, (sm ? .36 : .33) + y * .42]), pull = async (a, b) => { await line(c, [P[a], P[b]], 10, 8); await c.wait(300); };
+    await poke(c, ...P[1]); await c.wait(300); await c.shot(); await poke(c, ...P[2]); await c.wait(400); await pull(0, 2); await c.shot(); await pull(1, 2); await pull(4, 2); await c.shot(); await pull(0, 1); await pull(3, 4); await c.wait(1400); await wr(c, 'four-5', 'four-4', 900); await go(c);
+    await wr(c, 'co-1', 'co-2'); await taps(c, ['co-5', 'co-16', 'pot-1', 'co-11']); await c.wait(500); await c.shot(); await c.wait(900); await wr(c, 'tro-🧳 The suitcase', 'tro-🏆 The trophy', 900); await go(c);
+  },
+  'the-rules-of-language': async c => {
+    await taps(c, ['wh-cat', 'vb-sleeps', 'vb-eats']); await c.shot(); await taps(c, ['wh-dog', 'vb-sleeps']); await c.wait(500); await c.shot(); await c.wait(1100); await go(c);
+    await c.drag('scope', .24, .52); await c.wait(500); await c.shot(); await c.drag('scope', .7, .52); await c.wait(500); await c.shot(); await c.wait(1500); await wr(c, 'two-It has too many nouns', 'two-It has two possible trees', 900); await go(c);
+    await wr(c, 'fc-Warsaw', 'fc-Curie'); await taps(c, ['fc-born in', 'fc-Warsaw']); await c.wait(500); await c.shot(); await c.wait(1300); await taps(c, ['fc-Warsaw', 'fc-capital of', 'fc-Poland']); await c.wait(500); await c.shot(); await c.wait(1300); await wr(c, 'bank-Its first letter', 'bank-The words around it', 900); await go(c);
+  },
+  'sound-and-speech': async c => {
+    const y = (await small(c)) ? .52 : .47; let n = 0; for (const x of [.5, .2, .8, .35, .65, .1, .9, .27, .43, .57, .73, .15, .85, .05, .95, .31, .39, .61, .69, .23, .77]) { if (await c.has('48-48,000')) break; await poke(c, x, y); await c.wait(120); if (++n % 5 === 2) await c.shot(); } await c.wait(1700); await wr(c, '48-16,003', '48-48,000', 900); await go(c);
+    await taps(c, ['fk-1', 'fk-2']); await c.shot(); await c.tap('fk-3'); await c.wait(300); await c.shot(); await taps(c, ['fk-2', 'fk-8']); await c.wait(400); await c.shot(); await c.wait(1300); await wr(c, 'pk-1', 'pk-3', 900); await go(c);
+    await wr(c, 'ear-1', 'ear-0', 600); await c.shot(); await c.wait(1300); await wr(c, 'st-Cuts off the low notes', 'st-Stretches the low notes', 900); await go(c);
+  },
+  'talk-to-me': async c => {
+    await c.tap('fr-4'); await c.wait(400); await c.shot(); await c.wait(1500); await taps(c, ['fr-0', 'fr-2', 'fr-5', 'fr-9']); await c.shot(); await taps(c, ['fr-4', 'fr-7']); await c.wait(400); await c.shot(); await c.wait(1200); await wr(c, 'caat-cat', 'caat-caat', 900); await go(c);
+    await wr(c, 'hy-0', 'hy-1'); await taps(c, ['hy-3', 'hy-6']); await c.wait(400); await c.shot(); await c.wait(1300); await wr(c, '10-2%', '10-10%', 900); await go(c);
+    await wr(c, 'vo-2', 'vo-0'); await c.tap('vo-1'); await c.wait(300); await c.shot(); await c.tap('vo-2'); await c.tap('vo-3'); await c.wait(1600); await go(c);
+  },
+  'who-said-that': async c => {
+    const b = await c.box('rec'), m = c.p.mouse, look = () => c.p.evaluate(() => document.querySelector('[data-testid="rec"]')?.getAttribute('aria-label')); await m.move(b.x, b.y); await m.down(); await c.wait(60); await m.up(); await c.wait(300);
+    let d = false, n = 0; for (;;) { const s = await look(); if (!s || s === 'start') break; if (s === 'speech' && !d) { await m.down(); d = true; if (n++ < 2) await c.shot(); } if (s === 'quiet' && d) { await m.up(); d = false; } await c.wait(25); } if (d) await m.up(); await c.wait(300); await c.shot(); await c.wait(1700); await wr(c, '15-45', '15-15', 900); await go(c);
+    const sm = await small(c), vy = sm ? .74 : .68; await c.drag('voice', .18, vy); await c.wait(400); await c.shot(); for (const k of [1, 0, 2]) { await c.drag('voice', .18 + k * .32, vy); await c.wait(1600); } await wr(c, 'how-What you say', 'how-How you sound', 900); await go(c);
+    const W = (await c.board()).w, M = [[.2, .25], [.75, .3], [.34, .5], [.45, .86], [.86, .56], [.62, .8], [.12, .6]].map(([x, y]) => [(20 + x * (W - 40)) / W, sm ? .35 + .34 * y : .33 + .35 * y]);
+    await c.drag('pc-2', ...M[3]); await c.wait(300); await c.shot(); for (const [i, j] of [[2, 0], [4, 1], [5, 3], [6, 0]]) { await c.drag('pc-' + i, ...M[j]); await c.wait(300); } await c.shot(); await c.wait(1500); await wr(c, 'cl-Regression', 'cl-Clustering', 900); await go(c);
+    await c.drag('op-0', .5, sm ? .46 : .42); await c.wait(300); await c.shot(); await c.drag('op-1', .5, sm ? .46 : .42); await c.wait(500); await c.shot(); await c.wait(1500); await wr(c, 'sm-They have few words', 'sm-They have few transcripts', 900); await go(c);
+  },
+  'signals-filters-and-aliasing': async c => {
+    const sm = await small(c); await c.drag('door', .5, sm ? .47 : .43); await c.wait(500); await c.shot(); await c.wait(1500); await wr(c, 'hi-More blur', 'hi-The edges', 700); await go(c);
+    for (let i = 0; i < 5; i++) { await c.shot(); await c.tap('post'); await c.wait(250); } await c.wait(1900); await wr(c, '8k-32,000', '8k-8,000', 900); await go(c);
+    for (let i = 0; i < 4; i++) { await c.tap('shot'); await c.wait(1300); } await wr(c, 'dir-↻ To the right', 'dir-↺ To the left', 1700); await wr(c, 'bl-Sharpen before shrinking', 'bl-Blur before shrinking', 700); await go(c);
+    await c.tap('slide'); await c.wait(2700); await wr(c, 'tu-1', 'tu-0'); await c.tap('tu-1'); await c.wait(250); await c.shot(); await c.tap('tu-2'); await c.wait(1600); await go(c);
+  },
 };
