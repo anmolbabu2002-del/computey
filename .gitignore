@@ -48,3 +48,4 @@ e2e/web/
 # written by e2e/bench.ts
 e2e/bench.json
 e2e/tasks.json
+e2e/systems.json

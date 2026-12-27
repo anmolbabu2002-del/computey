@@ -13,8 +13,9 @@ import { TERM, TerminalView, useTerm } from '../shell/Terminal';
 import type { Shell } from '../shell/shell';
 import { Folder } from '../studio/Folder';
 import { Sheet } from '../studio/Sheet';
-import { BACK, D, Pill, PlotWindow, Tap } from '../studio/look';
+import { BACK, D, Dots, Pill, PlotWindow, Tap } from '../studio/look';
 import { LEVEL, QUESTS, QUEST_XP, type Quest } from '../studio/quests';
+import { SYSTEMS, reached } from '../studio/systems';
 import { useStudio } from '../studio/useStudio';
 import { useStore } from '../store';
 import { MAXW, T } from '../ui/kit';
@@ -47,10 +48,12 @@ function Desk({ sh, w, h, full, save, tab0 }: { sh: Shell; w: number; h: number;
 export function nextQuest(done: Record<string, unknown>, chests: Record<string, true>): Quest | undefined {
   const reach = Math.max(2, ...WORLDS.map((x, i) => (x.units.some(u => u.lessons.some(l => done[l.id])) ? i : 0))), left = QUESTS.filter(q => !chests['quest:' + q.id]); return left.find(q => WORLDS.findIndex(x => x.id === q.w) <= reach) ?? left[0];
 }
-export const Dots = ({ n, c = D.sun }: { n: number; c?: string }) => <View accessibilityLabel={LEVEL[n]} style={{ flexDirection: 'row', gap: 3 }}>{[1, 2, 3, 4, 5].map(i => <View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: i <= n ? c : D.line }} />)}</View>;
 function Board({ w }: { w: number }) {
   const nav = useNav(), chests = useStore(s => s.chests), done = useStore(s => s.done), built = QUESTS.filter(q => chests['quest:' + q.id]).length, next = nextQuest(done, chests), go = (q: Quest) => { sfx('whoosh'); nav.navigate('Quest', { id: q.id }); }, ws = [...new Set(QUESTS.map(q => q.w))];
   return <ScrollView testID="board" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 40, gap: 9 }}>
+    <View style={{ gap: 3 }}><T w="h" s={20} c={D.ink}>Build a whole AI</T><T w="b" s={14.5} c={D.dim}>Part by part, until it comes alive as an app.</T></View>
+    <ScrollView horizontal testID="systems" showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -12 }} contentContainerStyle={{ paddingHorizontal: 12, gap: 10 }}>{SYSTEMS.map(x => { const n = reached(x, chests), all = x.stages.length; return <Tap key={x.id} id={'system-' + x.id} label={`${x.name}, ${n} of ${all} parts built`} on={() => { sfx('whoosh'); nav.navigate(n === all ? 'LiveApp' : 'System', { id: x.id }); }} style={{ width: 148, height: 172, borderRadius: 21, backgroundColor: x.color, padding: 13, justifyContent: 'space-between' }}><Emo e={x.e} s={52} /><View style={{ gap: 7 }}><T w="h" s={17} c="#fff" n={2}>{x.name}</T>{n === all ? <T w="h" s={14} c="#fff">Open the app</T> : <View style={{ flexDirection: 'row', gap: 4 }}>{x.stages.map((_, i) => <View key={i} style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: i < n ? '#fff' : 'rgba(0,0,0,.28)' }} />)}</View>}</View></Tap>; })}</ScrollView>
+    <T w="h" s={20} c={D.ink} style={{ paddingTop: 10 }}>Short builds</T>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1, height: 13, borderRadius: 7, backgroundColor: D.card, overflow: 'hidden' }}><View style={{ width: `${built / QUESTS.length * 100}%`, height: 13, borderRadius: 7, backgroundColor: D.sun }} /></View><T w="h" s={15} c={D.sun}>{built} / {QUESTS.length}</T></View>
     {next && <View style={{ backgroundColor: '#23407A', borderRadius: 20, padding: 15, gap: 9 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Emo e={next.e} s={46} /><View style={{ flex: 1, gap: 3 }}><T w="x" s={12.5} c="#A9C8FF">{built ? 'Next for you' : 'Start here'}</T><T w="h" s={22} c="#fff">{next.name}</T><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Dots n={next.lv} /><T w="x" s={13.5} c="#CFE0FF">{LEVEL[next.lv]}, {QUEST_XP[next.lv]} XP</T></View></View></View><Pill id="quest-next" s="Build it" on={() => go(next)} c={D.sun} ink="#3A2C00" /></View>}
     {ws.map(id => { const x = worldOf(id); return <View key={id} style={{ gap: 7, paddingTop: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: x.color }} /><T w="h" s={17} c={D.ink}>{x.name}</T></View>

@@ -1,0 +1,32 @@
+/** The handwriting reader: train your network on real handwriting, then draw. */
+import React, { useMemo, useRef, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
+import { sfx } from '../../audio';
+import { Touch } from '../../labs/core';
+import { Pop, T } from '../../ui/kit';
+import { D } from '../look';
+import { Box, Knob, type LiveProps, py, useBeat } from './kit';
+
+const N = 24, GOAL = 24;
+/** A drawing in 24 × 24 squares becomes the 8 × 8 numbers the network knows, moved to the middle. */
+export function shrink(ink: Record<number, number>): number[] {
+  const g = Array.from({ length: 64 }, (_, q) => { const r = q >> 3, c = q & 7; let s = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += ink[(r * 3 + i) * N + c * 3 + j] ?? 0; return Math.min(1, s / 5.5); }); let s = 0, r = 0, c = 0; g.forEach((v, i) => { s += v; r += v * (i >> 3); c += v * (i & 7); }); if (!s) return g;
+  const dr = Math.round(3.5 - r / s), dc = Math.round(3.5 - c / s), m = Math.max(...g); return g.map((_, i) => { const a = (i >> 3) - dr, z = (i & 7) - dc; return a < 0 || z < 0 || a > 7 || z > 7 ? 0 : +(g[a * 8 + z] / m).toFixed(3); });
+}
+export function Digits({ b, w, h, c }: LiveProps) {
+  const [curve, setCurve] = useState<number[]>([]), [acc, setAcc] = useState<number | null>(null), [on, setOn] = useState(false), [ink, setInk] = useState<Record<number, number>>({}), [mix, setMix] = useState<[number, number, number][]>([]), last = useRef<[number, number] | null>(null), S = Math.min(w * .56, h * .36, 260), [down, setDown] = useState(false), left = useRef(0), empty = !Object.keys(ink).length;
+  useBeat(on && b.ready, 40, () => { const r = b.get<[number[], number]>('(lambda l: [l, accuracy(_net, _A, _b)])(train(_net, _X, _y, 1, lr=' + (curve.length > 15 ? .003 : .01) + '))'); if (!r) return setOn(false); setCurve(l => [...l, ...r[0]].slice(-120)); setAcc(r[1]); left.current--; if (left.current % 3 === 0) sfx('tick'); if (left.current <= 0) { setOn(false); sfx('correct4'); setMix(b.get<[number, number, number][]>('sorted([[k[0], k[1], v] for k, v in mixups(_net, _A, _b).items()], key=lambda x: -x[2])[:3]') ?? []); } });
+  const small = useMemo(() => shrink(ink), [ink]), ch = useMemo(() => (empty || !b.ready || down ? null : b.get<number[]>(`read(_net, ${py(small)})`) ?? null), [small, down, b.ready, curve.length]), said = useMemo(() => (ch ? b.get<number | null>(`say(${py(ch)})`) : null), [ch]);
+  const dab = (px: number, qy: number, st: boolean) => { if (st) setDown(true); const a: [number, number] = [px / S * N, qy / S * N], p = st || !last.current ? a : last.current; last.current = a; setInk(o => { const n = { ...o }, L = Math.max(1, Math.ceil(Math.hypot(a[0] - p[0], a[1] - p[1]) * 1.5)); for (let k = 0; k <= L; k++) { const cx = p[0] + (a[0] - p[0]) * k / L, cy = p[1] + (a[1] - p[1]) * k / L; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const r = Math.floor(cy) + i, q = Math.floor(cx) + j; if (r < 0 || q < 0 || r >= N || q >= N) continue; const v = Math.max(0, 1.25 - Math.hypot(r + .5 - cy, q + .5 - cx) * .62); if (v > (n[r * N + q] ?? 0)) n[r * N + q] = Math.min(1, v); } } return n; }); };
+  const CW = w - 50, CH = 62, mx = Math.max(2.4, ...curve);
+  return <ScrollView scrollEnabled={!down} contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 40 }}>
+    <Box><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><T w="h" s={17} c={D.ink}>{on ? `Lesson ${curve.length + 1} …` : curve.length ? `Learned ${curve.length} times` : 'It has never seen a number'}</T><T w="b" s={14.5} c={D.dim}>{acc === null ? 'Show it 700 real handwritten digits.' : `Reads ${Math.round(acc * 100)}% of new handwriting right`}</T></View><Knob id="train" s={on ? 'Stop' : curve.length ? 'More' : 'Train!'} on={() => { left.current = curve.length ? 12 : GOAL; setOn(v => !v); }} dis={!b.ready} c={c} /></View>
+      {curve.length > 1 && <Svg width={CW} height={CH}><Path d={curve.map((v, i) => `${i ? 'L' : 'M'}${(i / (Math.max(GOAL, curve.length) - 1) * CW).toFixed(1)} ${(CH - 3 - v / mx * (CH - 8)).toFixed(1)}`).join('')} stroke="#B79BFF" strokeWidth={3.5} fill="none" strokeLinejoin="round" /></Svg>}</Box>
+    <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'center' }}><View testID="pad" style={{ width: S, height: S, borderRadius: 18, backgroundColor: '#fff', overflow: 'hidden' }}><Svg width={S} height={S}>{Object.entries(ink).map(([k, v]) => <Rect key={k} x={(+k % N) * S / N} y={Math.floor(+k / N) * S / N} width={S / N + .5} height={S / N + .5} fill="#2B1A66" opacity={v} />)}</Svg>{empty && <View style={{ position: 'absolute', left: 0, right: 0, top: S / 2 - 24, alignItems: 'center', paddingHorizontal: 14 }}><T w="h" s={16} c="#9A8FC4" a="center">Draw one big digit here</T></View>}<Touch onAt={dab} onEnd={() => { last.current = null; setDown(false); }} /></View>
+      <View style={{ flex: 1, justifyContent: 'space-between', maxWidth: 170, height: S }}>{Array.from({ length: 10 }, (_, d) => { const p = ch?.[d] ?? 0, top = said === d; return <View key={d} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: S / 10.6 }}><T w="h" s={14} c={top ? '#FFD84A' : D.dim} style={{ width: 12, lineHeight: 17 }}>{d}</T><View style={{ flex: 1, height: 9, borderRadius: 5, backgroundColor: D.card, overflow: 'hidden' }}><View style={{ width: `${p * 100}%`, height: 9, borderRadius: 5, backgroundColor: top ? '#FFD84A' : '#8F7BE8' }} /></View></View>; })}</View></View>
+    <View style={{ minHeight: 60, alignItems: 'center', justifyContent: 'center' }}>{!ch ? <T w="b" s={15} c={D.dim} a="center">{curve.length ? 'Draw it big and in one go, like on paper.' : 'Without training it can only guess. Try it, then train.'}</T> : <Pop key={String(said) + curve.length}><T w="h" s={said === null ? 19 : 30} c="#fff" a="center">{said === null || said === undefined ? 'Hmm. I’m not sure about this one.' : `That’s a ${said}!`}</T></Pop>}</View>
+    {!empty && <Knob id="wipe" s="Wipe the board" small on={() => setInk({})} />}
+    {mix.length > 0 && !on && <Box c="#2A2150"><T w="h" s={15.5} c="#D9CCFF">It still mixes up</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{mix.map(([t, p, k]) => <View key={`${t}${p}`} style={{ backgroundColor: '#3B2F6B', borderRadius: 11, paddingHorizontal: 11, paddingVertical: 6 }}><T w="h" s={15} c="#fff">{`${t} read as ${p}: ${k}×`}</T></View>)}</View></Box>}
+  </ScrollView>;
+}

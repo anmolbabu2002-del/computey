@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { LabId } from '../content/dsl';
 import type { IconName } from '../ui/Icon';
@@ -21,6 +21,7 @@ import { Slider, Stat } from '../labs/core';
 import { Lab } from '../labs';
 import { useNav } from '../nav';
 import { QUESTS } from '../studio/quests';
+import { SYSTEMS, reached } from '../studio/systems';
 
 type SB = { id: string; name: string; text: string; icon: IconName; color: string; lab: LabId; p: any };
 const maze = { w: 5, h: 4, start: 15, goal: 4, walls: [6, 7, 11, 13], pits: [9, 17] };
@@ -39,6 +40,7 @@ export function LabTab() {
   return (
     <Page title="The Lab">
       <View style={{ backgroundColor: '#1B2A52', borderRadius: 20, padding: 16, gap: 11 }}><Pressable testID="to-studio" accessibilityRole="button" accessibilityLabel="Studio" onPress={() => { sfx('tap'); nav.navigate('Studio'); }}><Row g={12}><View style={{ flex: 1, gap: 4 }}><T w="h" s={23} c="#fff">Studio</T><T w="b" s={15} c="#C3D2F2">Your own notebooks, programs and terminal. Real Python, right here.</T></View><Emo e="📓" s={58} /></Row></Pressable><Pressable testID="to-builds" accessibilityRole="button" accessibilityLabel="Builds" onPress={() => { sfx('tap'); nav.navigate('Studio', { tab: 'quests' }); }} style={{ backgroundColor: 'rgba(255,255,255,.12)', borderRadius: 14, paddingHorizontal: 13, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 9 }}><Icon n="code" s={21} c="#FFD84A" /><T w="h" s={15.5} c="#fff" style={{ flex: 1 }}>{`Builds: ${QUESTS.filter(q => s.chests['quest:' + q.id]).length} of ${QUESTS.length} done`}</T><Icon n="next" s={18} c="#fff" /></Pressable></View>
+      <View style={{ gap: 8 }}><T w="h" s={20}>Build a whole AI</T><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>{SYSTEMS.map(x => { const n = reached(x, s.chests), all = x.stages.length; return <Pressable key={x.id} testID={'lab-sys-' + x.id} accessibilityRole="button" accessibilityLabel={`${x.name}, ${n} of ${all} parts built`} onPress={() => { sfx('whoosh'); nav.navigate(n === all ? 'LiveApp' : 'System', { id: x.id }); }} style={{ width: 122, height: 132, borderRadius: 19, backgroundColor: x.color, padding: 11, justifyContent: 'space-between' }}><Emo e={x.e} s={42} /><T w="h" s={15.5} c="#fff" n={2}>{x.name}</T><T w="x" s={12.5} c="rgba(255,255,255,.85)">{n === all ? 'Open the app' : `${n} of ${all} parts`}</T></Pressable>; })}</ScrollView></View>
       <Card color="#14252F" label="Neural network playground" onPress={() => nav.navigate('NetLab')} style={{ gap: 10, overflow: 'hidden' }}><Row g={12}><View style={{ flex: 1, gap: 4 }}><Tag s="Flagship" c="#4A3300" bg="#FFC21A" icon="star" /><T w="h" s={23} c="#fff">Neural Net Playground</T><T w="b" s={15} c="#B8CCD5">Build a network, pick a puzzle, press train. It learns for real, on your phone.</T></View><View style={{ justifyContent: 'center' }}><Emo e="🕸️" s={62} /></View></Row></Card>
       <T w="h" s={20}>Playgrounds</T>
       <Row g={11} wrap style={{ alignItems: 'stretch' }}>{SANDBOX.map(b => <View key={b.id} style={{ width: '47%', flexGrow: 1 }}><Card label={b.name} onPress={() => nav.navigate('Sandbox', { id: b.id })} style={{ flex: 1, gap: 6, minHeight: 158 }}><View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: b.color, alignItems: 'center', justifyContent: 'center' }}><Icon n={b.icon} s={27} c="#fff" c2={b.color} /></View><T w="h" s={16.5}>{b.name}</T><T w="b" s={13} c={th.sub}>{b.text}</T></Card></View>)}</Row>
