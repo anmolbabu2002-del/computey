@@ -202,6 +202,25 @@ import { Drawers } from './w03/drawers';
 import { Matchmaker } from './w03/matchmaker';
 import { Mole } from './w03/tunnel';
 import { Kitchen } from './w03/kitchen';
+import { Sneeze } from './w10/sneeze';
+import { Castle } from './w10/castle';
+import { Straw } from './w10/straw';
+import { Faucet } from './w10/faucet';
+import { Stairs } from './w10/stairs';
+import { Merger } from './w10/merger';
+import { Tramline } from './w10/tramline';
+import { Postman } from './w10/postman';
+import { Chalk } from './w10/chalk';
+import { Rubber } from './w10/rubber';
+import { Crumbs } from './w10/crumbs';
+import { Ferry } from './w10/ferry';
+import { Whisper } from './w10/whisper';
+import { Soundcheck } from './w10/soundcheck';
+import { Ravine } from './w10/ravine';
+import { Keeper } from './w10/keeper';
+import { Pride } from './w10/pride';
+import { Shower } from './w10/shower';
+import { Motorway } from './w10/motorway';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -411,4 +430,23 @@ export const PLAY: Record<string, PlayDef> = {
   'forest/recommenders': { bg: '#5B1E34', dark: true, bar: '#FFCE4E', el: Cinema },
   'forest/ranking': { bg: '#D9CCF5', dark: false, bar: '#8757D6', el: Ribbon },
   'forest/learning-to-rank': { bg: '#B9E3B0', dark: false, bar: '#DA4E3E', el: Paddock },
+  'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
+  'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
+  'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
+  'neuron/more-ways-to-bend': { bg: '#A9DCEB', dark: false, bar: '#D8433B', el: Faucet },
+  'neuron/the-xor-puzzle': { bg: '#2A2350', dark: true, bar: '#FFD23F', el: Stairs },
+  'neuron/going-deep': { bg: '#F9DDA0', dark: false, bar: '#7A3FD1', el: Merger },
+  'neuron/the-forward-pass': { bg: '#BFDDF2', dark: false, bar: '#D8433B', el: Tramline },
+  'neuron/backpropagation': { bg: '#F6CFA8', dark: false, bar: '#CE3B2C', el: Postman },
+  'neuron/do-it-by-hand': { bg: '#17352A', dark: true, bar: '#FFE066', el: Chalk },
+  'neuron/a-slope-made-of-mistakes': { bg: '#E6D3F5', dark: false, bar: '#8A3FD1', el: Rubber },
+  'neuron/autograd': { bg: '#1F4A36', dark: true, bar: '#FFD257', el: Crumbs },
+  'neuron/batches-and-epochs': { bg: '#C3E6F5', dark: false, bar: '#E4572E', el: Ferry },
+  'neuron/vanishing-and-exploding': { bg: '#A8E0CF', dark: false, bar: '#E0503C', el: Whisper },
+  'neuron/the-right-start': { bg: '#2B0F3A', dark: true, bar: '#FF5FA2', el: Soundcheck },
+  'neuron/better-optimisers': { bg: '#F7E3CE', dark: false, bar: '#D2432B', el: Ravine },
+  'neuron/the-optimiser-zoo': { bg: '#D2ECC0', dark: false, bar: '#D9502F', el: Keeper },
+  'neuron/lion-and-muon': { bg: '#FBDFA8', dark: false, bar: '#CF4A22', el: Pride },
+  'neuron/big-batches-big-steps': { bg: '#BDE4F2', dark: false, bar: '#E0503C', el: Shower },
+  'neuron/learning-rate-schedules': { bg: '#CFE0EF', dark: false, bar: '#E5484D', el: Motorway },
 };

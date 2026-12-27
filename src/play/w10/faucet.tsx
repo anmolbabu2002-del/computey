@@ -1,0 +1,44 @@
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { At, Back, Burst, Emo, Go, Hand, P, Pop, Say, Shake, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { Touch } from '../../labs/core';
+import { Ask, Lab, S, Stage } from '../w06/bits';
+
+/* The cousins of ReLU live in a bathroom: a tap that drips, a valve that opens itself, and one that never quite closes. */
+const DK = '#123A4A', AQ = '#0E8FB0', RD = '#D8433B', GN = '#17905A', CH = '#9FB3BF';
+export const Faucet = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L}><Back W={W} H={H}>{Array.from({ length: 60 }, (_, i) => <Rect key={i} x={(i % 6) * W / 6 + 3} y={Math.floor(i / 6) * W / 6 + 3} width={W / 6 - 6} height={W / 6 - 6} rx={9} fill="#fff" opacity={.24} />)}</Back></Stage>;
+const Tap = ({ s, c }: { s: number; c: string }) => <Svg width={s} height={s * .8} viewBox="0 0 100 80"><Path d="M6 34h52q24 0 24 24v14H62V60q0-6-8-6H6z" fill={CH} /><Rect x={30} y={14} width={14} height={24} fill="#7C929F" /><Rect x={14} y={4} width={46} height={14} rx={7} fill={c} /></Svg>;
+const TV = [5, 2, -3, -5];
+/** Two taps, one handle. Turn it below zero and watch which one still drips. */
+function Drip({ g, W, H, on, p }: S) {
+  const [i, setI] = useState(0), [st, setSt] = useState(0), after = useAfter(), sm = H < 600, y = H * (sm ? .43 : .4), v = TV[i], m = (n: number) => String(n).replace('-', '−'), idle = useIdle(i + '|' + st, 4200);
+  const turn = () => { if (i > 2) return; sfx('tick'); buzz('light'); setI(i + 1); p((i + 1) * .12); if (i === 2) after(900, () => setSt(1)); };
+  const box = (x: number, s: string, o: number | null, c: string) => <React.Fragment key={s}><At x={x} y={y} w={W * .44} h={130}><Tap s={sm ? 92 : 118} c={c} /></At>{o !== null && <At x={x + (sm ? 21 : 27)} y={y + (sm ? 74 : 96)} w={50} h={84}>{o > 0 ? <View style={{ width: 6 + o * 4, height: sm ? 74 : 96, borderRadius: 8, backgroundColor: '#3FB8E8' }} /> : o < 0 ? <Pop key={i}><Emo e="💧" s={24} /></Pop> : null}</At>}<At x={x} y={y + (sm ? 134 : 172)} w={W * .46} h={56}><Lab s={`${s}: ${o === null ? '?' : m(o)}`} size={W < 350 ? 14 : 16} bg={c} c="#fff" /></At></React.Fragment>;
+  return <><Say c={DK} hi={RD} s={st > 1 ? '**Leaky ReLU** lets negative numbers leak through a little. So no neuron ever falls asleep for good.' : st ? 'The handle is at **−5** and the leak lets through **0.1** of it. What does the right tap give?' : i > 1 ? 'Below zero the left tap is **shut**. But listen … drip, drip!' : 'Two taps on one handle. **Turn it down**, slowly!'} />
+    {box(W * .25, 'ReLU', Math.max(0, v), AQ)}{box(W * .75, 'Leaky', st === 1 ? null : v > 0 ? v : v / 10, RD)}<At x={W / 2} y={y - (sm ? 62 : 84)} w={170} h={40}><Pop key={i}><Lab s={`handle ${m(v)}`} size={18} /></Pop></At>
+    {!st && <Go id="turn" s="Turn down" c={AQ} dis={i > 2} on={turn} />}{idle && !st && <Hand x={W / 2} y={H - 44} />}{st === 1 && <Ask g={g} W={W} H={H} c="leaky-relu" k="leak" o={['0', '−0.5', '−5']} y="−0.5" ok="0.1 × −5 = −0.5" no={{ '0': 'That’s the tap that shuts. This one drips!', '−5': 'Only a tenth of it gets through.' }} on={() => { setSt(2); p(1); sfx('gem'); }} />}<Burst x={W * .75} y={y} k={st > 1 ? 1 : 0} />{st > 1 && <Go s="A valve with a mind" on={on} />}</>;
+}
+const sg = (x: number) => 1 / (1 + Math.exp(-x)), si = (x: number) => x * sg(x);
+/** Draw the curve with your finger, then hunt for its lowest point. */
+function Valve({ g, W, H, on, p }: S) {
+  const [x, setX] = useState(4), [far, setFar] = useState(4), [st, setSt] = useState(0), [k, setK] = useState(0), sm = H < 600, x0 = 30, w = W - 60, y0 = H * (sm ? .36 : .3), h = H * (sm ? .42 : .44), X = (a: number) => x0 + (a + 6) / 10.5 * w, Y = (b: number) => y0 + h * .8 - b * h * .17, idle = useIdle(st + '|' + k + Math.round(x), 4500), after = useAfter(), m = (n: number, d = 1) => n.toFixed(d).replace('-', '−').replace(/^−0\.0+$/, '−0.0');
+  const at = (a: number) => { if (st > 1) return; const v = Math.max(-6, Math.min(4.4, (a - x0) / w * 10.5 - 6)); setX(v); if (!st) { setFar(f => Math.min(f, v)); p(Math.min(.4, (4 - v) / 25)); } };
+  const end = () => { if (!st) { if (far < -5) { setSt(1); g.ok('silu', 'draw', 'What a smooth curve!'); p(.45); } return; } if (st === 1) { if (Math.abs(x + 1.28) < .75) { setX(-1.28); setSt(2); g.ok('silu', 'dip', 'Found it: −0.28, the tiny dip!'); p(.7); sfx('match'); } else { setK(k + 1); g.no('silu', 'dip', x > -.4 ? 'Further left, below zero!' : 'A bit more to the right!'); } } };
+  const path = (a: number, b: number) => Array.from({ length: 60 }, (_, i) => { const q = a + (b - a) * i / 59; return `${i ? 'L' : 'M'}${X(q).toFixed(1)} ${Y(si(q)).toFixed(1)}`; }).join('');
+  return <><Say c={DK} hi={RD} s={st > 2 ? '**SiLU**: the input times its own sigmoid. Smooth everywhere, and a computer search found it.' : st === 2 ? 'At **−6** the gate is almost shut. What comes out?' : st ? 'This curve **dips below zero** once. Drag to the lowest point and let go!' : 'This valve opens **itself**: more input, wider gate. Drag to the **left** and draw what comes out!'} />
+    <Back W={W} H={H}><Rect x={x0 - 14} y={y0 - 12} width={w + 28} height={h + 24} rx={22} fill="#fff" opacity={.94} /><Path d={`M${x0} ${Y(0)}H${x0 + w}M${X(0)} ${y0}V${y0 + h}`} stroke="#D3E1E7" strokeWidth={3} /><Path d={path(st ? -6 : far, 4.4)} stroke={AQ} strokeWidth={8} fill="none" strokeLinecap="round" /><Circle cx={X(x)} cy={Y(si(x))} r={14} fill={RD} stroke="#fff" strokeWidth={4} /></Back>
+    <At x={W / 2} y={y0 + 26} w={W - 60} h={44}><View style={{ flexDirection: 'row', gap: 6 }}><Lab s={`in ${m(x)}`} size={W < 350 ? 13 : 15} bg="#E4F3F8" /><Lab s={`gate ${Math.round(sg(x) * 100)}%`} size={W < 350 ? 13 : 15} bg="#E4F3F8" /><Lab s={`out ${m(si(x), 2)}`} size={W < 350 ? 13 : 15} bg={RD} c="#fff" /></View></At>
+    {st < 2 && <Touch onAt={at} onEnd={end} />}{idle && st < 2 && <Hand x={X(x)} y={Y(si(x))} dx={X(st ? -1.28 : -6) - X(x) || .01} dy={Y(si(st ? -1.28 : -6)) - Y(si(x))} />}{st === 2 && <Ask g={g} W={W} H={H} c="silu" k="far" o={['almost 0', '−6', '6']} y="almost 0" size={18} ok="−6 × 0.002: nearly nothing." no="The gate lets only 0.2 % through!" on={() => { setSt(3); setX(-6); p(1); sfx('gem'); }} />}{st > 2 && <Go s="One that never closes" on={on} />}</>;
+}
+const OUT: [string, string, (x: number) => number, string][] = [['tanh', 'Tanh', x => Math.tanh(x), '#8E4FD0'], ['none', 'Nothing', x => x, '#7C929F'], ['plus', 'Softplus', x => Math.log(1 + Math.exp(x)), GN]], IN = [2, -3];
+/** Which tap may stand at the end when the answer must be positive? */
+function Plus({ g, W, H, p }: S) {
+  const [i, setI] = useState(0), [st, setSt] = useState(0), [k, setK] = useState(0), sm = H < 600, y = H * (sm ? .56 : .52), cw = (W - 28) / 3, v = IN[i], idle = useIdle(st + '|' + i + k, 4500), m = (n: number) => n.toFixed(2).replace('-', '−').replace(/\.00$/, '');
+  const tap = (id: string) => { if (st !== 1) return; if (id !== 'plus') { setK(k + 1); g.no('softplus', 'end', id === 'tanh' ? 'It just said a waiting time of −1 minutes!' : '−3 minutes of waiting? Impossible!'); return; } setSt(2); g.ok('softplus', 'end', 'Small, but always above zero.'); sfx('chest'); p(1); };
+  return <><Say c={DK} hi={RD} s={st > 1 ? '**Softplus** is a ReLU with a round corner, and always above zero. Made for waiting times and spreads.' : st ? 'Negative minutes? **Tap** the end piece that can never go below zero!' : 'Your network predicts **waiting time** in minutes. Three end pieces for the pipe. Send a −3 through!'} />
+    <At x={W / 2} y={H * (sm ? .37 : .33)} w={W} h={80}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Emo e="⏳" s={sm ? 34 : 46} /><Pop key={i}><Lab s={`raw answer: ${m(v)}`} size={18} /></Pop></View></At>
+    <Shake k={k} style={{ position: 'absolute', left: 14, top: y - (sm ? 62 : 90), width: W - 28, flexDirection: 'row' }}>{OUT.map(([id, s, f, c]) => { const o = f(v), bad = o <= 0; return <Pressable key={id} testID={'end-' + id} accessibilityRole="button" accessibilityLabel={`${s} gives ${m(o)}`} onPress={() => { sfx('tap'); tap(id); }} style={{ width: cw, padding: 4 }}><View style={{ height: sm ? 146 : 190, borderRadius: 20, backgroundColor: '#fff', borderWidth: 5, borderColor: st > 1 && id === 'plus' ? GN : '#fff', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Tap s={cw * .6} c={c} /><T w="h" s={W < 350 ? 15 : 17} c={DK}>{s}</T><Pop key={i}><Lab s={m(o)} size={18} bg={bad ? RD : '#E1F5E9'} c={bad ? '#fff' : DK} /></Pop></View></Pressable>; })}</Shake>
+    {!st && <Go id="send" s="Send −3 through" c={AQ} on={() => { sfx('whoosh'); setI(1); setSt(1); p(.4); }} />}{idle && st < 2 && <Hand x={st ? 14 + cw * 2.5 : W / 2} y={st ? y : H - 44} />}<Burst x={14 + cw * 2.5} y={y} k={st > 1 ? 1 : 0} />{st > 1 && <Go s="Finish" on={() => g.end()} />}</>;
+}
+const L = [Drip, Valve, Plus];

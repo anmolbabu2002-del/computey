@@ -1,0 +1,49 @@
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
+import { At, Back, Burst, Emo, Go, Hand, Move, P, Pop, Say, Shake, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { Ask, Lab, S, Stage } from '../w06/bits';
+
+/* A hundred straight straws glued together are still one long straight straw. One little bend changes everything. */
+const DK = '#1D3B2A', OR = '#E8622C', GN = '#1E9A5A', BL = '#2E7BD6';
+export const Straw = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L}><Back W={W} H={H}><Rect x={0} y={H * .8} width={W} height={H * .2} fill="#E9C48C" /></Back></Stage>;
+/** Reach the juice behind the wall. */
+function Wall({ g, W, H, on, p }: S) {
+  const [n, setN] = useState(1), [st, setSt] = useState(0), [k, setK] = useState(0), after = useAfter(), sm = H < 600, y1 = H * .8, wx = W * .56, wt = H * (sm ? .5 : .46), idle = useIdle(n + '|' + st, 4500), seg = W * .115, a = [W * .12, H * (sm ? .7 : .68)];
+  const add = () => { sfx('tick'); buzz('light'); if (n < 4) { setN(n + 1); p(n * .12); if (n === 3) { sfx('hit'); setK(k + 1); after(500, () => setSt(1)); } } };
+  const cols = ['#fff', OR, '#fff', OR, '#fff'];
+  return <><Say c={DK} hi={OR} s={st > 1 ? 'Got it! That bend is the **activation function**. Without one, a hundred layers are as clever as a single layer.' : st ? 'Bonk! Straight plus straight stays **straight**. What do you need?' : 'Slurp the juice behind the wall! **Glue on** another straight straw.'} />
+    <Back W={W} H={H}><Path d={`M${W * .72} ${y1 - 74}h64l-9 74h-46z`} fill="#FFFFFF" opacity={.9} /><Path d={`M${W * .72 + 5} ${y1 - (st > 1 ? 24 : 54)}h54l-${st > 1 ? 2 : 6} ${st > 1 ? 20 : 50}h-${st > 1 ? 50 : 42}z`} fill="#FF7A3D" />{Array.from({ length: 8 }, (_, i) => <Rect key={i} x={wx + (i % 2 ? 0 : 0)} y={wt + i * (y1 - wt) / 8} width={W * .07} height={(y1 - wt) / 8 - 3} rx={4} fill={i % 2 ? '#B5523B' : '#C9664B'} />)}
+      {st > 1 ? <><Path d={`M${a[0] + 26} ${a[1] - 6}L${wx - 14} ${wt - 34}L${W * .72 + 20} ${wt - 30}L${W * .72 + 32} ${y1 - 14}`} stroke="#fff" strokeWidth={15} fill="none" strokeLinejoin="round" strokeLinecap="round" /><Path d={`M${a[0] + 26} ${a[1] - 6}L${wx - 14} ${wt - 34}L${W * .72 + 20} ${wt - 30}L${W * .72 + 32} ${y1 - 14}`} stroke={OR} strokeWidth={7} strokeDasharray="12 10" fill="none" /></> : Array.from({ length: n }, (_, i) => <Path key={i} d={`M${a[0] + 26 + i * seg * .92} ${a[1] - 6 - i * 3}l${seg * .92} -3`} stroke={cols[i]} strokeWidth={14} strokeLinecap="round" />)}</Back>
+    <Shake k={k} style={{ position: 'absolute', left: a[0] - 40, top: a[1] - 40 }}><Move kind="bob" ms={st > 1 ? 400 : 1600} amt={4}><Emo e={st > 1 ? '😋' : '😗'} s={sm ? 48 : 58} /></Move></Shake>{st === 1 && <At x={wx - 6} y={a[1] - 30} w={60} h={60}><Pop><Emo e="💥" s={40} /></Pop></At>}
+    {!st && <Go id="add" s={`Add straw ${n + 1}`} c={OR} dis={n > 3} on={add} />}{idle && !st && <Hand x={W / 2} y={H - 44} />}{st === 1 && <Ask g={g} W={W} H={H} c="activation-function" k="need" size={17} o={['One more straight one', 'One with a bend']} y="One with a bend" ok="Over the wall and down!" no="Then you only bump into the wall harder." on={() => { setSt(2); p(1); sfx('gem'); }} />}<Burst x={W * .75} y={y1 - 50} k={st > 1 ? 1 : 0} />{st > 1 && <Go s="Choose your bend" on={on} />}</>;
+}
+const sg = (x: number) => 1 / (1 + Math.exp(-x)), GE = (x: number) => x * sg(1.7 * x);
+type Cu = { id: string; s: string; f: (x: number) => number; q: string; c: string; ok: string; no: string };
+const CU: Cu[] = [
+  { id: 'relu', s: 'ReLU', f: x => Math.max(0, x), q: 'Below zero: **nothing**. Above zero: everything passes, untouched. With a **sharp corner**.', c: 'activation-function', ok: 'ReLU, the favourite for ten years!', no: 'Look for one flat half and one sharp corner.' },
+  { id: 'tanh', s: 'Tanh', f: x => 2.4 * Math.tanh(x * .9), q: 'Always between **−1 and 1**, and right through the **middle**.', c: 'tanh', ok: 'Tanh: put in 0, get 0.', no: 'It must cross exactly at the centre of the cross.' },
+  { id: 'gelu', s: 'GELU', f: GE, q: 'Like ReLU, but with a **soft corner** and a tiny dip. It lives inside GPT.', c: 'gelu', ok: 'GELU: smooth all the way.', no: 'One half nearly flat, and a gentle curve instead of a corner.' },
+  { id: 'sigmoid', s: 'Sigmoid', f: x => 2.4 * sg(1.5 * x), q: 'Always between **0 and 1**: made for the last layer, for yes or no.', c: 'activation-function', ok: 'Sigmoid: you know it well.', no: 'It never goes below the horizontal line.' },
+];
+const ORD = [1, 0, 3, 2];
+/** Four bent straws on hooks. Four orders. */
+function Hooks({ g, W, H, on, p }: S) {
+  const [i, setI] = useState(0), [k, setK] = useState(0), after = useAfter(), [busy, setBusy] = useState(false), sm = H < 600, done = i > 3, cw = (W - 44) / 2, ch = H * (sm ? .235 : .245), y0 = H * (sm ? .37 : .31), idle = useIdle(i + '|' + k, 6000), u = cw / 7.2, path = (f: (x: number) => number) => Array.from({ length: 49 }, (_, j) => { const x = -3 + j / 8; return `${j ? 'L' : 'M'}${(cw / 2 + x * u).toFixed(1)} ${Math.max(4, ch * .56 - f(x) * ch * .15).toFixed(1)}`; }).join('');
+  const tap = (c: Cu) => { if (done || busy) return; if (c.id !== CU[i].id) { setK(k + 1); g.no(CU[i].c, 'cu' + i, CU[i].no); return; } setBusy(true); sfx('match'); g.ok(CU[i].c, 'cu' + i, CU[i].ok); p((i + 1) / 4); after(700, () => { setBusy(false); setI(i + 1); if (i === 3) sfx('gem'); }); };
+  return <><Say c={DK} hi={OR} s={done ? 'Hidden layers like **ReLU** or **GELU**. The last layer takes sigmoid for yes/no, and nothing at all for a price.' : CU[i].q} />
+    <Shake k={k} style={{ position: 'absolute', left: 16, top: y0, width: W - 32, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{ORD.map(j => { const c = CU[j], got = j < i || (busy && j === i); return <Pressable key={c.id} testID={'cu-' + c.id} accessibilityRole="button" accessibilityLabel={`curve ${ORD.indexOf(j) + 1}${got ? ', ' + c.s : ''}`} disabled={got} onPress={() => { sfx('tap'); tap(c); }} style={{ width: cw, height: ch, borderRadius: 22, backgroundColor: '#fff', borderWidth: 5, borderColor: got ? GN : '#fff', overflow: 'hidden' }}><Svg width={cw} height={ch} style={{ position: 'absolute', left: -5, top: -5 }}><Path d={`M14 ${ch * .56}H${cw - 14}M${cw / 2} 14V${ch - 14}`} stroke="#D5DED6" strokeWidth={3} /><Path d={path(c.f)} stroke={got ? GN : [OR, BL, '#8E4FD0', '#D63A6A'][j]} strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin={c.id === 'relu' ? 'miter' : 'round'} /></Svg>{got && <View style={{ position: 'absolute', left: 8, top: 6 }}><Pop><Lab s={c.s} size={16} bg={GN} c="#fff" /></Pop></View>}</Pressable>; })}</Shake>
+    {idle && !done && k > 0 && <Hand x={16 + (ORD.indexOf(i) % 2) * (cw + 12) + cw / 2} y={y0 + Math.floor(ORD.indexOf(i) / 2) * (ch + 12) + ch * .6} />}<Burst x={W / 2} y={y0 + ch} k={done ? 1 : 0} r={150} />{done && <Go s="Oh no, one fell asleep!" on={on} />}</>;
+}
+/** Four ReLU neurons see three photos. One never wakes. */
+const PH: [string, number[]][] = [['🐱', [2, 0, 0, 1]], ['🚗', [0, 3, 0, 2]], ['🌳', [1, 1, 0, 0]]], SUM = [[2, -1, -4, 1], [-2, 3, -6, 2], [1, 1, -5, -1]];
+function Dead({ g, W, H, p }: S) {
+  const [i, setI] = useState(0), [st, setSt] = useState(0), [k, setK] = useState(0), [ph, setPh] = useState(0), sm = H < 600, y = H * (sm ? .56 : .52), cw = (W - 24) / 4, idle = useIdle(i + '|' + st + k + ph, 5000), v = PH[i][1], m = (n: number) => String(n).replace('-', '−');
+  const next = () => { sfx('whoosh'); setI((i + 1) % 3); setPh(ph + 1); p(Math.min(.4, (ph + 1) * .2)); if (ph === 1) setSt(1); };
+  const tap = (j: number) => { if (st !== 1) return; if (j !== 2) { setK(k + 1); g.no('dead-relu', 'who', 'That one lights up for some photos. Keep flipping!'); return; } g.ok('dead-relu', 'who', 'Zero for every single photo.'); sfx('match'); setSt(2); p(.6); };
+  return <><Say c={DK} hi={OR} s={st > 2 ? 'Fixed! A little slope lets it learn its way back. A **dead ReLU** without that slope never wakes up again.' : st === 2 ? 'Always 0, and the slope is 0 too, so it **can’t learn**. How could you save it?' : st ? 'Flip through the photos and **tap** the neuron that never wakes up.' : 'Four ReLU neurons look at photos. **Flip** through them: who lights up?'} />
+    <At x={W / 2} y={H * (sm ? .385 : .33)} w={130} h={110}><Pop key={ph}><Emo e={PH[i][0]} s={sm ? 56 : 78} /></Pop></At>
+    <Shake k={k} style={{ position: 'absolute', left: 12, top: y - 20, width: W - 24, flexDirection: 'row' }}>{[0, 1, 2, 3].map(j => { const wake = st > 2 && j === 2, o = wake ? -SUM[i][j] * .1 : v[j], lit = o > 0; return <Pressable key={j} testID={'n-' + j} accessibilityRole="button" accessibilityLabel={`neuron ${j + 1}: sum ${SUM[i][j]}, output ${v[j]}`} onPress={() => tap(j)} style={{ width: cw, alignItems: 'center', gap: 5 }}><T w="h" s={15} c={DK}>{`sum ${m(SUM[i][j])}`}</T><T w="h" s={14} c={OR}>↓</T><View style={{ width: cw - 14, height: cw - 14, borderRadius: cw, backgroundColor: lit ? '#FFD84A' : '#C9D3CB', borderWidth: 5, borderColor: lit ? '#fff' : '#AEBBB1', alignItems: 'center', justifyContent: 'center' }}><Emo e={wake ? '🥱' : lit ? '😃' : '😴'} s={sm ? 27 : 34} /></View><Lab s={wake ? '−' + (Math.abs(SUM[i][j]) / 10).toFixed(1) : v[j]} size={17} /></Pressable>; })}</Shake>
+    {st < 2 && <Go id="flip" s="Next photo" c={BL} on={next} />}{idle && st < 2 && <Hand x={st && k ? 12 + cw * 2.5 : W / 2} y={st && k ? y + 50 : H - 44} />}{st === 2 && <Ask g={g} W={W} H={H} c="dead-relu" k="save" size={15} o={['Leak a little below zero', 'Remove its bias', 'Show it louder photos']} y="Leak a little below zero" ok="That’s called leaky ReLU!" no="It still gets a zero slope. Nothing changes!" on={() => { setSt(3); p(1); sfx('chest'); }} />}<Burst x={12 + cw * 2.5} y={y + 40} k={st > 2 ? 1 : 0} />{st > 2 && <Go s="Finish" on={() => g.end()} />}</>;
+}
+const L = [Wall, Hooks, Dead];
