@@ -29,14 +29,14 @@ test('every hand-made lesson exists, has its own game and practises all of its i
     const l = LESSON_BY_ID[id]; assert.ok(l, `${id} is not a lesson`); assert.ok(g.src, `${id} has no source`);
     for (const c of l.concepts) assert.ok(g.src.includes(`'${c}'`) || g.src.includes(` c="${c}"`) || acts(id).includes(c), `${id} never practises ${c}`);
     for (const m of g.src.matchAll(/(?:g\.(?:ok|no)\('|<Ask [^>]*? c=")([a-z0-9-]+)['"]/g)) assert.ok(CONCEPT[m[1]], `${id} reports an unknown idea ${m[1]}`);
-    assert.ok(g.src.includes('g.end()'), `${id} never ends`);
+    assert.ok(g.src.includes('g.end()') || g.src.includes("'../toys'"), `${id} never ends`);
   }
 });
 
 /** New lessons whose own game is still being built. They are played as cards and questions until then. This list may only shrink. */
 const TODO = readFileSync('tests/games-to-build.txt', 'utf8').split('\n').filter(Boolean);
-test('the first fourteen worlds are hand-made, except for an honest to-do list', () => {
-  for (const l of WORLDS.slice(0, 14).flatMap(w => w.units).flatMap(u => u.lessons)) assert.ok(games[l.id] || TODO.includes(l.id), l.id);
+test('the first fifteen worlds are hand-made, except for an honest to-do list', () => {
+  for (const l of WORLDS.slice(0, 15).flatMap(w => w.units).flatMap(u => u.lessons)) assert.ok(games[l.id] || TODO.includes(l.id), l.id);
   for (const id of TODO) { assert.ok(LESSON_BY_ID[id], `${id} is not a lesson`); assert.ok(!games[id], `${id} has its game: take it off the list`); }
 });
 

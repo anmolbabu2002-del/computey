@@ -398,6 +398,16 @@ import { Untangle } from './w14/untangle';
 import { Studio3 } from './w14/studio3';
 import { RealFake } from './w14/realfake';
 import { Critics } from './w14/critics';
+import { MarsRover } from './w15/marsrover';
+import { Penguins } from './w15/penguins';
+import { Cups } from './w15/cups';
+import { Icecream } from './w15/icecream';
+import { HeatMap } from './w15/heatmap';
+import { Ripple } from './w15/ripple';
+import { Thinker } from './w15/thinker';
+import { Ponds } from './w15/ponds';
+import { CuriousMinds, MindReaders, LetItEvolve, EveryStep, QCliff, DqnGame, Wobble, GarageUp } from './w15/more1';
+import { Slices, Theatre, FinePrint, Gloomy, ManyScreens, GoLegend, Cleverer, LuckRisk, RealWorld, Cheaters, CopyExpert, TeamPlay } from './w15/more2';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -769,6 +779,34 @@ export const PLAY: Record<string, PlayDef> = {
   'dream/sound-shape-and-film': { bg: '#F3E6FA', dark: false, bar: '#8B3FC4', el: Studio3 },
   'dream/real-or-fake': { bg: '#E3EAF6', dark: false, bar: '#2F7DE1', el: RealFake },
   'dream/grade-the-artist': { bg: '#FBE6DC', dark: false, bar: '#C8321F', el: Critics },
+  'reward/trial-and-error': { bg: '#F9DCC4', dark: false, bar: '#C8321F', el: MarsRover },
+  'reward/the-rules-of-the-game': { bg: '#E8F6FC', dark: false, bar: '#2F7DE1', el: Penguins },
+  'reward/who-decides-and-what-do-you-see': { bg: '#EEF5D8', dark: false, bar: '#0B8A5B', el: Cups },
+  'reward/now-or-later': { bg: '#FCE3EC', dark: false, bar: '#D0342C', el: Icecream },
+  'reward/how-good-is-it-here': { bg: '#D8EFEA', dark: false, bar: '#0B8A5B', el: HeatMap },
+  'reward/planning-ahead': { bg: '#17344F', dark: true, bar: '#FFD23F', el: Ripple },
+  'reward/search-before-you-move': { bg: '#F8ECD2', dark: false, bar: '#C8321F', el: Thinker },
+  'reward/explore-or-exploit': { bg: '#DDF0F7', dark: false, bar: '#2F7DE1', el: Ponds },
+  'reward/curious-minds': { bg: '#FBF3C4', dark: false, bar: '#B5540A', el: CuriousMinds },
+  'reward/bosses-and-mind-readers': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: MindReaders },
+  'reward/let-it-evolve': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: LetItEvolve },
+  'reward/learn-from-every-step': { bg: '#FDE3D2', dark: false, bar: '#C8321F', el: EveryStep },
+  'reward/q-learning': { bg: '#F9EBCF', dark: false, bar: '#C8321F', el: QCliff },
+  'reward/dqn': { bg: '#161D3F', dark: true, bar: '#FFD23F', el: DqnGame },
+  'reward/when-learning-wobbles': { bg: '#E3E9EC', dark: false, bar: '#C8321F', el: Wobble },
+  'reward/upgrades-for-a-champion': { bg: '#1E2429', dark: true, bar: '#7BE07B', el: GarageUp },
+  'reward/policy-gradients': { bg: '#FCE2E8', dark: false, bar: '#D0342C', el: Slices },
+  'reward/actor-and-critic': { bg: '#3A1526', dark: true, bar: '#FFC24A', el: Theatre },
+  'reward/the-fine-print-of-deep-rl': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: FinePrint },
+  'reward/gloomy-critics-wishful-text': { bg: '#2A1740', dark: true, bar: '#FFB03A', el: Gloomy },
+  'reward/many-players-at-once': { bg: '#0F2F3F', dark: true, bar: '#5BE0C0', el: ManyScreens },
+  'reward/alphago-and-world-models': { bg: '#12322A', dark: true, bar: '#FFD75E', el: GoLegend },
+  'reward/even-cleverer-agents': { bg: '#F9EBCF', dark: false, bar: '#C8321F', el: Cleverer },
+  'reward/luck-risk-and-limits': { bg: '#E2EBFB', dark: false, bar: '#D0342C', el: LuckRisk },
+  'reward/out-in-the-real-world': { bg: '#ECE4FA', dark: false, bar: '#8B3FC4', el: RealWorld },
+  'reward/when-agents-cheat-and-compete': { bg: '#FDE3D2', dark: false, bar: '#C8321F', el: Cheaters },
+  'reward/copy-the-expert': { bg: '#E9F3D3', dark: false, bar: '#C8321F', el: CopyExpert },
+  'reward/team-play': { bg: '#161D3F', dark: true, bar: '#FFD23F', el: TeamPlay },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
