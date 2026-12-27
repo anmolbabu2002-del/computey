@@ -281,6 +281,28 @@ import { Museum } from './w11/museum';
 import { Tuner } from './w11/tuner';
 import { Forager } from './w11/forager';
 import { Scissors } from './w11/scissors';
+import { Warden } from './w11/warden';
+import { Radar } from './w11/radar';
+import { Colouring } from './w11/colouring';
+import { Submarine } from './w11/submarine';
+import { Bees } from './w11/bees';
+import { Stamps } from './w11/stamps';
+import { Forger } from './w11/forger';
+import { Jigsaw } from './w11/jigsaw';
+import { Peekaboo } from './w11/peekaboo';
+import { Keyhole } from './w11/keyhole';
+import { Polaroid } from './w11/polaroid';
+import { Gist } from './w11/gist';
+import { Parrot } from './w11/parrot';
+import { Doorman } from './w11/doorman';
+import { Snowwolf } from './w11/snowwolf';
+import { Flipbook } from './w11/flipbook';
+import { Diorama } from './w11/diorama';
+import { Sweeper } from './w11/sweeper';
+import { Hoover } from './w11/hoover';
+import { Scanner } from './w11/scanner';
+import { Pirate } from './w11/pirate';
+import { Flood } from './w11/flood';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -535,6 +557,28 @@ export const PLAY: Record<string, PlayDef> = {
   'vision/smarter-blocks': { bg: '#E2E6F3', dark: false, bar: '#2F6FE0', el: Tuner },
   'vision/transfer-learning': { bg: '#EFE9CF', dark: false, bar: '#8A7A2E', el: Forager },
   'vision/trickier-practice-pictures': { bg: '#F2DFF6', dark: false, bar: '#A23FC4', el: Scissors },
+  'vision/object-detection': { bg: '#DFF0D2', dark: false, bar: '#17905A', el: Warden },
+  'vision/one-look-is-enough': { bg: '#EAE0F7', dark: false, bar: '#8E4CC4', el: Radar },
+  'vision/pixel-by-pixel': { bg: '#E3EDFB', dark: false, bar: '#2F6FE0', el: Colouring },
+  'vision/masks-with-sharp-edges': { bg: '#CFE6F7', dark: false, bar: '#1F78B4', el: Submarine },
+  'vision/boxes-at-every-size': { bg: '#FCEFC9', dark: false, bar: '#B8780A', el: Bees },
+  'vision/pixel-magic': { bg: '#FBE3EE', dark: false, bar: '#D8265E', el: Stamps },
+  'vision/sharper-and-in-another-style': { bg: '#F0E4D6', dark: false, bar: '#C8372D', el: Forger },
+  'vision/vision-transformers': { bg: '#DDE4FA', dark: false, bar: '#2F6FE0', el: Jigsaw },
+  'vision/learning-without-labels': { bg: '#CFE9E5', dark: false, bar: '#0F8A80', el: Peekaboo },
+  'vision/teach-yourself-to-see': { bg: '#E6DCF8', dark: false, bar: '#7A4CC4', el: Keyhole },
+  'vision/clip': { bg: '#FBE2D5', dark: false, bar: '#D8433B', el: Polaroid },
+  'vision/guess-the-missing-meaning': { bg: '#D9E8F5', dark: false, bar: '#2F6FE0', el: Gist },
+  'vision/pictures-that-talk': { bg: '#D5F0DF', dark: false, bar: '#17905A', el: Parrot },
+  'vision/faces-and-look-alikes': { bg: '#E8E0F6', dark: false, bar: '#7A4CC4', el: Doorman },
+  'vision/what-did-it-look-at': { bg: '#DCE6F4', dark: false, bar: '#2F6FE0', el: Snowwolf },
+  'vision/video-3d-and-beyond': { bg: '#F6E9D3', dark: false, bar: '#C4761B', el: Flipbook },
+  'vision/depth-worlds-and-words': { bg: '#D8EBF0', dark: false, bar: '#1F7F96', el: Diorama },
+  'vision/clouds-of-points': { bg: '#132238', dark: true, bar: '#FFD24A', el: Sweeper },
+  'vision/vision-in-the-wild': { bg: '#D9EFE7', dark: false, bar: '#17905A', el: Hoover },
+  'vision/eyes-before-deep-learning': { bg: '#F4ECCF', dark: false, bar: '#B8780A', el: Scanner },
+  'vision/two-eyes-and-a-chase': { bg: '#1B2445', dark: true, bar: '#FFD24A', el: Pirate },
+  'vision/old-school-eyes': { bg: '#D6E7EC', dark: false, bar: '#1F7F96', el: Flood },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },

@@ -45,3 +45,15 @@ export const Pix = memo(function Pix({ g, rgb, x, y, w, lo = 0, hi = 1, c0 = '#0
   return <SG opacity={o}>{paths.map(([k, d]) => <Path key={k} d={d} fill={k} />)}</SG>;
 });
 export const EDGE_V = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], EDGE_H = [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], BLUR = Array.from({ length: 3 }, () => Array(3).fill(1 / 9)) as Grid, SHARP = [[0, -1, 0], [-1, 5, -1], [0, -1, 0]];
+const BIRD_: Sh[] = [{ f: circ(.5, .55, .28, .2), c: [.2, .45, .85] }, { f: circ(.76, .4, .14), c: [.2, .45, .85] }, { f: tri([.88, .36], [.88, .46], [1, .42]), c: [1, .7, .1] }, { f: tri([.28, .5], [.0, .34], [.06, .62]), c: [.12, .3, .65] }, { f: circ(.79, .37, .03), c: K }, { f: circ(.48, .52, .15, .1), c: [.12, .3, .65] }];
+const CAR: Sh[] = [{ f: box(.03, .45, .94, .27), c: [.86, .2, .2] }, { f: (x, y) => y < .47 && circ(.5, .47, .3, .24)(x, y), c: [.86, .2, .2] }, { f: (x, y) => y < .45 && y > .29 && Math.abs(x - .5) < .22 && Math.abs(x - .5) > .02, c: [.75, .9, 1] }, { f: circ(.24, .73, .1), c: K }, { f: circ(.76, .73, .1), c: K }, { f: circ(.24, .73, .04), c: [.8, .8, .8] }, { f: circ(.76, .73, .04), c: [.8, .8, .8] }, { f: circ(.93, .53, .035), c: [1, .9, .4] }];
+export type Item = { a: Name | 'bird' | 'car'; x: number; y: number; s: number; flip?: boolean; c?: RGB };
+const SPR: Record<Item['a'], Sh[]> = { cat: CAT, dog: DOG, fish: FISH, bug: BUG, house: HOUSE.slice(1, -1), mush: MUSH.slice(1), bird: BIRD_, car: CAR };
+/** Several things in one picture (centre x, y and size s, all 0 to 1) and a mask: which thing owns which pixel, −1 = background. */
+export function scene(n: number, items: Item[], ground = .7, sky: RGB = [.66, .85, .97], land: RGB = [.55, .78, .45]): { rgb: [Grid, Grid, Grid]; mask: Grid } {
+  const q = 2, rgb = [0, 1, 2].map(() => Array.from({ length: n }, () => Array(n).fill(0))) as [Grid, Grid, Grid], mask: Grid = Array.from({ length: n }, () => Array(n).fill(-1));
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const own: Record<number, number> = {}; for (let i = 0; i < q * q; i++) { const x = (c + (i % q + .5) / q) / n, y = (r + (Math.floor(i / q) + .5) / q) / n; let k = y > ground ? land : sky, o = -1; items.forEach((t, j) => { let u = (x - t.x) / t.s + .5; const v = (y - t.y) / t.s + .5; if (u < 0 || v < 0 || u > 1 || v > 1) return; if (t.flip) u = 1 - u; SPR[t.a].forEach((s, m) => { if (s.f(u, v)) { k = m < 2 && t.c ? t.c : s.c; o = j; } }); }); own[o] = (own[o] ?? 0) + 1; for (let j = 0; j < 3; j++) rgb[j][r][c] += k[j] / (q * q); } mask[r][c] = Number(Object.entries(own).sort((a, b) => b[1] - a[1])[0][0]); }
+  return { rgb, mask };
+}
+/** Smallest box around one thing in a mask: x, y, width, height in pixels. */
+export const boxOf = (m: Grid, id: number) => { let a = 1e9, b = 1e9, c = -1, d = -1; m.forEach((w, r) => w.forEach((v, q) => { if (v === id) { a = Math.min(a, q); b = Math.min(b, r); c = Math.max(c, q); d = Math.max(d, r); } })); return [a, b, c - a + 1, d - b + 1]; };
