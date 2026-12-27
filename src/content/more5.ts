@@ -23,7 +23,7 @@ export const exam = L('Practice and exam', 'Never test with questions it has see
   learn('Training set', 'The examples a model learns from.', 'Like the exercises in your **school book**. You see the answers and you learn from them.', emo('📖', '✏️', '✅')),
   mc('You have 100 photos with answers. What’s the training set?', ['The ones you let the model learn from', 'The ones you hide', 'The photos without an answer'], 'Learn from these. The rest stays hidden for later.'),
   learn('Test set', 'Examples you hide, to check the model honestly at the end.', 'If the exam had the same questions as the book, you could just **learn them by heart**. So we keep some examples secret.', emo('🔒', '📝', '😅')),
-  mc('Why hide some examples from the model?', ['To see if it really understood', 'To save memory', 'Because they are wrong'], 'New questions show what it can really do.'),
+  mc('Why hide some examples from the model?', ['To see if it really understood', 'To save memory on the computer', 'Because those examples are wrong'], 'New questions show what it can really do.'),
   num('You have 100 examples and learn from 80. How many are left for the test?', 20, '100 − 80 = 20.'),
   mc('Model A: 100% on the book, 60% in the exam. Model B: 90% and 88%. Which one do you take?', ['Model B', 'Model A', 'Neither can be used'], 'Model A learned the book by heart. Out in the world, B is far better.'),
 ]);
@@ -60,7 +60,7 @@ export const nicer = L('Tidier Python', 'Four little tricks that pros use daily'
 export const floats = L('Numbers inside a chip', 'Why 0.1 + 0.2 isn’t quite 0.3', [
   learn('Floating-point number', 'How computers store decimals: a few digits, and where the point goes.', 'Memory is limited, so only about **16 digits** survive. Some numbers, like 0.1, never fit exactly.', py('print(0.1 + 0.2)', '0.30000000000000004')),
   mc('Why does Python say 0.1 + 0.2 is 0.30000000000000004?', ['0.1 can’t be stored exactly', 'Python can’t add', 'The screen is too small'], 'Inside the chip there are only zeros and ones. 0.1 is an endless number there.'),
-  mc('How should you compare two decimals in code?', ['Check that they are very close', 'Use `==`', 'You can’t'], '`abs(a - b) < 1e-9` or `np.isclose(a, b)`.'),
+  mc('How should you compare two decimals in code?', ['Check that they are very close', 'Use `==`, as with whole numbers', 'Turn both into text first'], '`abs(a - b) < 1e-9` or `np.isclose(a, b)`.'),
   learn('Number precision', 'How many digits a number type keeps.', '**float64** keeps about 16 digits, **float32** about 7, **float16** about 3. Fewer digits mean less memory and more speed.', bars([['float64', 16], ['float32', 7], ['float16', 3]])),
   num('One float32 needs 4 bytes. How many bytes do 1,000 of them need?', 4000, '1,000 × 4. With float16 it would be only 2,000.'),
   learn('Underflow', 'A number becomes so tiny that the computer turns it into 0.', 'Multiply many small chances: 0.01 × 0.01 × 0.01 … after a while the result is simply **0**. The cure: add up **logarithms** instead.', py('print(0.01 ** 200)', '0.0')),
@@ -83,7 +83,7 @@ export const route = L('The quickest way home', 'Smart ways through a maze of st
   learn('Dijkstra’s algorithm', 'Finds the shortest way by always going on from the nearest place.', 'Spread out like **water**: the closest crossing gets wet first. When home gets wet, you know the shortest way.', graph([['you', .1, .5], ['A', .45, .15], ['B', .45, .85], ['home', .9, .5]], [[0, 1, '2'], [0, 2, '5'], [1, 3, '6'], [2, 3, '1']])),
   num('In this map: how long is the shortest way home?', 6, 'Over B: 5 + 1 = 6. Over A it’s 2 + 6 = 8.', { v: graph([['you', .1, .5], ['A', .45, .15], ['B', .45, .85], ['home', .9, .5]], [[0, 1, '2'], [0, 2, '5'], [1, 3, '6'], [2, 3, '1']]) }),
   learn('A* search', 'Like Dijkstra, but with a guess of how far it still is.', '“Home is roughly **that way**.” The guess keeps the search from wandering off. Maps and games use it.', flow('way so far', '+ guess', 'try the best')),
-  mc('What does A* add to Dijkstra?', ['A guess of the distance left', 'A second map', 'Random steps'], 'It looks in the right direction first.'),
+  mc('What does A* add to Dijkstra?', ['A guess of the distance left', 'A second map of the city', 'A few steps at random'], 'It looks in the right direction first.'),
 ]);
 export const askdb = L('Ask a database', 'Talk to tables with SQL', [
   learn('Database', 'A program that stores many tables safely and finds things fast.', 'A shop keeps customers, orders and products in tables. A thousand people can use them **at the same time**.', table(['id', 'name', 'city'], [[1, 'Ana', 'Rome'], [2, 'Bo', 'Oslo'], [3, 'Cem', 'Rome']])),
@@ -96,12 +96,12 @@ export const askdb = L('Ask a database', 'Talk to tables with SQL', [
 ]);
 export const jointables = L('Tables hold hands', 'Joins, windows and speed', [
   learn('SQL join', 'Glues rows of two tables together where a key matches.', 'Orders know only a customer **number**. The join looks up the name that belongs to it.', table(['order', 'customer_id', 'name'], [[501, 1, 'Ana'], [502, 1, 'Ana'], [503, 2, 'Bo']])),
-  mc('Cem never ordered anything. Which join still shows him?', ['LEFT JOIN from customers', 'INNER JOIN', 'No join can'], 'LEFT keeps every row on the left, even without a partner.'),
+  mc('Cem never ordered anything. Which join still shows him?', ['LEFT JOIN from customers', 'INNER JOIN with customers', 'No join can ever show him'], 'LEFT keeps every row on the left, even without a partner.'),
   num('3 customers, 5 orders, every order has a customer. How many rows does the inner join have?', 5, 'One row per order.'),
   learn('Window function', 'Calculates over neighbouring rows but keeps every row.', '`GROUP BY` squashes a group into one row. A window **keeps them all** and adds a column: a rank, or a running total.', table(['day', 'sales', 'running'], [['Mo', 5, 5], ['Tu', 3, 8], ['We', 4, 12]])),
   num('Sales: 2, 6, 1. What’s the running total on day three?', 9, '2 + 6 + 1.'),
   learn('Database index', 'A sorted helper list that makes looking things up fast.', 'Like the **index at the end of a book**. Without it, the database reads every page.', cmp(['Without', ['Reads all rows']], ['With', ['Jumps to the row']])),
-  mc('What’s the price of an index?', ['Writing gets a little slower', 'Reading gets slower', 'Rows get lost'], 'Every new row must be added to the helper list too.'),
+  mc('What’s the price of an index?', ['Writing gets a little slower', 'Reading gets a little slower', 'Some rows may get lost'], 'Every new row must be added to the helper list too.'),
 ]);
 export const faraway = L('A computer far away', 'Work on a big machine from your sofa', [
   learn('SSH', 'A safe tunnel to the terminal of another computer.', '`ssh ana@gpu-box` and your keyboard types **over there**. Everything on the way is locked with a key.', flow('your laptop', '🔒 tunnel', 'GPU box')),
@@ -121,7 +121,7 @@ export const everypair = L('Every pair at once', 'Grids built from two arrows, a
   learn('Sparse matrix', 'A matrix of mostly zeros, stored by noting only the others.', 'A million users, a million films, each user saw 20. **Why write down the zeros?**', mats([[0, 0, 3], [0, 0, 0], [5, 0, 0]])),
   num('A 1,000 × 1,000 table has 50 numbers that aren’t zero. How many values must you store?', 50, 'Plus their addresses. Not a million!'),
   learn('Block matrix', 'A big matrix seen as a few smaller ones.', 'Split a giant multiplication into **tiles**, give each tile to another chip, put the results together. That’s how giants train.', mats([[1, 0, 2], [0, 1, 3], [0, 0, 1]])),
-  mc('Why cut matrices into blocks?', ['Several chips can share the work', 'The result gets smaller', 'It removes the zeros'], 'Same answer, many hands.'),
+  mc('Why cut matrices into blocks?', ['Several chips can share the work', 'The result has fewer numbers', 'All the zeros drop out by then'], 'Same answer, many hands.'),
 ]);
 export const straighten = L('Stand up straight', 'Make crooked arrows neat, and three famous rules', [
   learn('Gram–Schmidt', 'Turns crooked vectors into ones at right angles.', 'Take the second arrow and **remove its shadow** on the first. What’s left stands straight up.', fx('b_{new} = b − (b @dot a) a', 'when a has length 1')),
@@ -154,7 +154,7 @@ export const upto = L('Up to here', 'One curve that answers every “how many ar
   learn('Quantile function', 'Asks the other way round: below which value are 90%?', 'Read the CDF **backwards**: start at the side with 0.9, walk to the curve, drop down.', fx('q(0.9) = value@sp with@sp 90%@sp below')),
   mc('“95% of all pages load in under 2 seconds.” What are the 2 seconds?', ['The 0.95 quantile', 'The mean', 'The maximum'], 'Only 5% are slower.'),
   learn('Q–Q plot', 'Compares two shapes by plotting their quantiles against each other.', 'Same shape? The dots sit on a **straight line**. If the ends bend away, the tails are different.', plot({ f: [x => x], pts: [[-2, -3], [-1, -1.1], [0, 0], [1, 1.1], [2, 3]], x: [-3, 3], y: [-4, 4] })),
-  mc('In a Q–Q plot against the bell, the dots hug the line. What does that tell you?', ['The data looks bell-shaped', 'The data is wrong', 'The mean is zero'], 'Same quantiles, same shape.'),
+  mc('In a Q–Q plot against the bell, the dots hug the line. What does that tell you?', ['The data looks bell-shaped', 'The data has many errors', 'The mean must be zero'], 'Same quantiles, same shape.'),
 ]);
 export const lopsided = L('Lopsided and spiky', 'Describe a shape with a few numbers', [
   learn('Moment', 'The average of a power of the distance from the middle.', 'Power 2 tells the **width**, power 3 the **lean**, power 4 the **tails**. One recipe, three answers.', fx('m_{k} = mean@sp of@sp (x − @mu)^{k}')),
@@ -163,7 +163,7 @@ export const lopsided = L('Lopsided and spiky', 'Describe a shape with a few num
   mc('Most people pay 10 to 30, a few pay 500. How is the skewness?', ['Positive', 'Negative', 'Zero'], 'The long tail points to the big numbers.'),
   tf('A perfect bell has a skewness of 0.', true, 'Left and right are mirror images.'),
   learn('Kurtosis', 'Says how heavy the tails are.', 'High kurtosis: mostly quiet, but now and then a **monster value**. Stock prices are like that. A bell has 3.', cmp(['Bell', ['Kurtosis 3', 'Surprises are rare']], ['Stocks', ['Far above 3', 'Crashes happen']])),
-  mc('Two investments have the same spread, but B has a much higher kurtosis. What does that mean?', ['B has more extreme days', 'B is safer', 'B earns more'], 'The danger hides in the tails.'),
+  mc('Two investments have the same spread, but B has a much higher kurtosis. What does that mean?', ['B has more extreme days', 'B has more quiet days', 'B earns more per day'], 'The danger hides in the tails.'),
 ]);
 export const addup = L('Averages that add up', 'Three rules that save pages of maths', [
   learn('Linearity of expectation', 'The average of a sum is the sum of the averages. Always.', 'One die gives 3.5 on average. Ten dice? **35.** Even if they were glued together!', fx('@E[X + Y] = @E[X] + @E[Y]')),
@@ -206,7 +206,7 @@ export const believe = L('Believe, look, update', 'Statistics that keeps all its
   learn('Bayesian inference', 'Keeps a whole curve of beliefs and updates it with data.', 'Not one answer but **every possible answer with a weight**. Each new fact pushes the weights around.', flow('prior', '× data', 'posterior')),
   mc('You start with a belief and see data. What’s the new belief called?', ['Posterior', 'Prior', 'P-value'], 'Prior = before. Posterior = after.'),
   learn('Credible interval', 'The range where the value lies with, say, 95% probability.', 'This is what people **think** a confidence interval says. In Bayesian statistics, it’s really true.', plot({ f: [x => Math.exp(-x * x / 2)], x: [-4, 4], y: [0, 1.1], fillTo: [-1.96, 1.96] })),
-  mc('A 95% credible interval goes from 4 to 9. What may you say?', ['The value is in there with 95% probability', '95% of the data is in there', 'The value is 6.5'], 'A straight answer to a straight question.'),
+  mc('A 95% credible interval goes from 4 to 9. What may you say?', ['The value is in there with 95% probability', '95% of all the data points are in there', 'The true value is exactly in the middle'], 'A straight answer to a straight question.'),
   learn('Posterior predictive', 'Predicts new data by averaging over everything you still believe.', 'Not “the best coin” but **all coins you still think possible**, mixed by their weight. That includes your doubt.', flow('all beliefs', 'predict each', 'mix')),
   num('You think 50% that a coin gives heads 0.4 of the time, 50% that it’s 0.8. What’s your chance of heads?', .6, 'Half of 0.4 plus half of 0.8.', { tol: .001 }),
   learn('Hierarchical model', 'Groups learn from each other through a shared parent.', 'A new shop with 3 reviews? Pull its score **towards the average of all shops**. With 3,000 reviews, trust the shop itself.', graph([['all shops', .5, .15], ['shop A', .15, .85], ['shop B', .5, .85], ['shop C', .85, .85]], [[0, 1], [0, 2], [0, 3]], { dir: true })),
@@ -228,7 +228,7 @@ export const missingplanes = L('The missing planes', 'Who isn’t in your data?'
   learn('Survivorship bias', 'You only look at those who made it.', 'Planes came back from the war with holes in the wings. “Armour the wings!” No: planes hit in the **engine never came back**.', emo('✈️', '🕳️', '🔧')),
   mc('“All rich founders left school. So leaving school makes you rich.” What’s missing?', ['All the others who left school', 'The names of the founders', 'The year'], 'Nobody interviews the ones who failed.'),
   learn('Selection bias', 'How examples got into your data changes what they show.', 'You ask people **in the gym** how often people do sport. Surprise: often!', flow('everybody', '🚪 who gets in', 'your data')),
-  mc('A bank trains on people who got a loan. What’s the trouble?', ['It never sees those who were refused', 'It has too much data', 'Loans aren’t numbers'], 'The model must judge people it knows nothing about.'),
+  mc('A bank trains on people who got a loan. What’s the trouble?', ['It never sees those who were refused', 'It sees everybody, but only once', 'It has far too many examples of them'], 'The model must judge people it knows nothing about.'),
   learn('Web scraping', 'A program reads web pages and collects data from them.', 'Fast, but be polite: follow the site’s rules (`robots.txt`), go slowly, and leave **personal data** alone.', py('r = requests.get(url)\nsoup = BeautifulSoup(r.text)')),
   multi('What belongs to polite scraping?', ['Follow robots.txt', 'Wait between requests'], ['Collect private addresses', 'Send 1,000 requests a second'], 'You’re a guest on somebody else’s computer.'),
 ]);
@@ -236,7 +236,7 @@ export const rightpicture = L('The right picture', 'Charts that tell the truth',
   learn('Choosing a chart', 'The question decides the picture.', 'Over time: **line**. Compare things: **bars**. Two numbers per thing: **dots**. One number’s shape: **histogram**.', table(['question', 'chart'], [['over time', 'line'], ['which is bigger', 'bars'], ['do they go together', 'scatter'], ['what’s the shape', 'histogram']])),
   match([['Sales per month', 'Line chart'], ['Votes per party', 'Bar chart'], ['Height and weight', 'Scatter plot'], ['Spread of ages', 'Histogram']], 'Match question and chart'),
   learn('Misleading axis', 'A cut-off scale makes tiny differences look huge.', '98 and 99 look like a mountain and a molehill if the bars start at 97. **Bars must start at zero.**', cmp(['Starts at 97', ['B looks twice as big']], ['Starts at 0', ['Practically the same']])),
-  mc('A bar chart starts at 50 instead of 0. What’s the problem?', ['Differences look bigger than they are', 'The numbers are wrong', 'It uses too much ink'], 'Bars are compared by their length.'),
+  mc('A bar chart starts at 50 instead of 0. What’s the problem?', ['Differences look bigger than they are', 'Differences look smaller than they are', 'All the numbers in it are wrong'], 'Bars are compared by their length.'),
   learn('Pivot table', 'A summary with one thing in the rows and another in the columns.', 'Thousands of receipts become one small table: **city down, month across**, the sum inside.', table(['', 'Jan', 'Feb'], [['Rome', 120, 90], ['Oslo', 60, 75]])),
   num('In this pivot table: how much did Oslo sell in both months together?', 135, '60 + 75.', { v: table(['', 'Jan', 'Feb'], [['Rome', 120, 90], ['Oslo', 60, 75]]) }),
   learn('Dashboard', 'One page with the few numbers that matter, always up to date.', 'Like in a **car**: speed, fuel, warning light. Not every screw in the engine.', emo('🚗', '⛽', '🚨')),
@@ -249,21 +249,21 @@ export const crooked = L('Bend crooked numbers', 'Make ugly columns behave', [
   learn('Robust scaling', 'Scales with the median and the middle half, so outliers don’t disturb.', 'One billionaire ruins the mean. The **median shrugs**.', fx('@frac{x − median}{IQR}')),
   num('Median 20, IQR 10. What does 35 become?', 1.5, '(35 − 20) ÷ 10.', { tol: .001 }),
   learn('Quantile transform', 'Replaces each value by its place in the line.', 'Smallest → 0, middle → 0.5, biggest → 1. Any shape becomes **perfectly even**.', flow('3, 8, 9000', 'line up', '0, 0.5, 1')),
-  mc('What gets lost in a quantile transform?', ['How far apart the values were', 'Which one is biggest', 'The number of rows'], 'Only the order survives.'),
+  mc('What gets lost in a quantile transform?', ['How far apart the values were', 'Which value is the biggest one', 'How many rows the table has'], 'Only the order survives.'),
 ]);
 export const fillgaps = L('Fill gaps like a pro', 'Better guesses for missing cells', [
   learn('KNN imputation', 'Fills a gap with the average of the most similar rows.', 'You don’t know Bo’s shoe size? Ask the **three people most like Bo**.', table(['height', 'shoe'], [[180, 43], [182, 45], [181, '?']])),
   num('The three nearest rows have shoe sizes 42, 43 and 44. What gets filled in?', 43, 'Their average.'),
   learn('Iterative imputation', 'Predicts each gappy column from the others, round after round.', 'Guess age from income, then income from age, then **again**, until nothing changes much.', flow('guess', 'predict', 'improve', 'repeat')),
-  mc('What does iterative imputation use to fill a column?', ['A small model on the other columns', 'Random numbers', 'Always the mean'], 'Every column takes its turn as the label.'),
+  mc('What does iterative imputation use to fill a column?', ['A small model on the other columns', 'Random numbers from the same column', 'Always the mean of that column'], 'Every column takes its turn as the label.'),
   learn('Multiple imputation', 'Fills the gaps several times and compares the results.', 'One guess pretends to be sure. **Five different guesses** show how unsure you really are.', emo('📋', '📋', '📋')),
   mc('Five filled tables give almost the same result. What does that tell you?', ['The gaps hardly matter', 'All five are wrong', 'You need no data'], 'If they disagreed strongly, you’d have to be careful.'),
 ]);
 export const letpick = L('Let the computer choose', 'Automatic ways to drop columns', [
   learn('Variance threshold', 'Throws out columns that (almost) never change.', 'If everybody lives on **Earth**, the column “planet” helps nobody.', table(['age', 'planet'], [[31, 'Earth'], [54, 'Earth'], [18, 'Earth']])),
-  mc('Which column goes out first?', ['country: always “Spain”', 'age', 'income'], 'It has no variance at all.'),
+  mc('Which column goes out first?', ['country: always “Spain”', 'age: from 18 to 95 years', 'income: a few are missing'], 'It has no variance at all.'),
   learn('Mutual-information score', 'Measures how much a column tells about the label, bends included.', 'Correlation only sees **straight lines**. This score also notices a U-shape.', cmp(['Correlation', ['Straight lines only']], ['Mutual information', ['Any pattern']])),
-  mc('Being too hot or too cold makes people ill. Which score notices that?', ['Mutual information', 'Correlation', 'Neither'], 'It’s a U-shape. The correlation would be about 0.'),
+  mc('Being too hot or too cold makes people ill. Which score notices that?', ['Mutual information', 'Correlation, squared', 'Plain correlation'], 'It’s a U-shape. The correlation would be about 0.'),
   learn('Recursive feature elimination', 'Trains, drops the weakest column, trains again.', 'Like a **casting show**: each round, one has to go home. Stop when the score starts to fall.', flow('train', 'drop weakest', 'train again')),
   num('You start with 10 columns and drop one per round. How many are left after 6 rounds?', 4, '10 − 6.'),
   tf('Choose columns with the training data only, never with the test data.', true, 'Otherwise the exam leaks into your choice.'),

@@ -1,0 +1,243 @@
+# word | lesson that uses it early. Reviewed by hand; see tests/steps.test.ts
+API | code/a-computer-far-away
+API | code/git-save-points
+API | llm/agents-at-work
+API | llm/prompting-well
+Advantage | llm/averages-and-shortcuts
+Advantage | reward/policy-gradients
+Attention (first idea) | neuron/networks-with-odd-ideas
+Attention (first idea) | vision/teach-yourself-to-see
+Attention (first idea) | vision/vision-transformers
+Autoencoder | prob/famous-guarantees
+BERT | lang/the-family-tree
+Backpropagation | calc/the-chain-rule
+Base model | forest/what-does-the-forest-think
+Baseline (RL) | classic/start-simple
+Baseline (RL) | forest/the-curse-of-dimensions
+Baseline (RL) | lang/bags-of-words
+Baseline (RL) | lang/the-classic-search-engine
+Benchmark | llm/fit-it-on-your-laptop
+Bias (error) | classic/bending-the-line
+Bias (error) | classic/linear-regression
+Bias (error) | classic/logistic-regression
+Bias (error) | classic/many-clues-at-once
+Bias (error) | linalg/matrices-move-space
+Bias (error) | nums/straight-lines
+Bias (error) | prob/samples-and-populations
+Bias (neuron) | classic/bending-the-line
+Bias (neuron) | classic/bias-and-variance
+Bias (neuron) | classic/linear-regression
+Bias (neuron) | classic/logistic-regression
+Bias (neuron) | classic/many-clues-at-once
+Bias (neuron) | classic/start-simple
+Bias (neuron) | classic/tuning-the-knobs
+Bias (neuron) | forest/boosting
+Bias (neuron) | forest/taming-a-tree
+Bias (neuron) | forest/time-series
+Bias (neuron) | linalg/matrices-move-space
+Bias (neuron) | nums/straight-lines
+Bias (neuron) | prob/samples-and-populations
+Bootstrapping (RL) | reward/learn-from-every-step
+CLIP | data/fair-splits
+CLIP | neuron/when-training-goes-wrong
+CSV | code/pandas-tables
+Class | boot/number-or-category
+Coding agent | llm/agents
+Container | code/dictionaries
+Covariance | linalg/directions-of-data
+Covariance | linalg/take-a-matrix-apart
+Covariance | prob/more-useful-shapes
+Curriculum learning | neuron/learning-rate-schedules
+DDIM | dream/the-maths-of-diffusion
+DETR | vision/one-look-is-enough
+Deep network | calc/how-far-should-i-step
+Deep network | calc/more-slope-rules
+Deep network | linalg/jump-a-hundred-steps
+Degree | nums/circles-and-waves
+Diagonal matrix | linalg/eigenvectors
+Differential privacy | trust/private-by-design
+Discount factor | calc/closer-and-closer
+Double DQN | reward/dqn
+ELBO | prob/famous-guarantees
+Epoch | code/programs-with-settings
+Epoch | code/tidier-python
+Fallback | code/dictionaries
+Fine-tuning | neuron/save-load-reuse
+Flatten | forest/time-series
+Flatten | nums/curves
+Fraud detection | ship/the-world-moves-on
+GAN | dream/judge-or-artist
+GAN | prob/more-ways-to-compare
+GPT | lang/building-tokens
+GPT | lang/the-family-tree
+GPU | calc/stochastic-gradient-descent
+GPU | code/a-computer-far-away
+GPU | code/two-cooks-one-kitchen
+GPU | lang/attention
+GPU | llm/scaling-laws
+GPU | llm/serving-millions
+GPU | llm/under-newer-hoods
+GPU | neuron/batches-and-epochs
+GPU | neuron/pytorch-tensors
+GPU | neuron/save-load-reuse
+GPU | ship/cloud-and-craft
+GPU | ship/from-question-to-decision
+GPU | ship/serving-a-model
+GPU | ship/test-your-ml
+GPU | vision/old-school-eyes
+GPU | vision/one-look-is-enough
+GPU | vision/the-hall-of-fame
+Gate | neuron/logic-with-neurons
+Gate | neuron/more-ways-to-bend
+Generalised linear model | prob/how-much-can-data-tell-you
+Generative model | forest/gaussian-mixtures-and-em
+Generator | code/randomness-and-seeds
+Generator | code/think-like-an-algorithm
+Generator | dream/judge-or-artist
+Generator | lang/many-heads
+Generator | prob/shared-information
+Generator | prob/where-do-chains-settle
+Generator | vision/clip
+Gradient check | calc/slopes-of-whole-matrices
+Gradient | calc/the-chain-rule
+HDBSCAN | forest/dbscan
+He initialisation | neuron/vanishing-and-exploding
+ImageNet | boot/ai-ml-and-deep-learning
+ImageNet | neuron/residual-connections
+Incident | ship/models-that-shape-the-world
+Index | nums/subscripts-and-indexes
+Information | linalg/directions-of-data
+Information | prob/how-much-can-data-tell-you
+Kernel | forest/the-kernel-trick
+Kernel | forest/unroll-the-map
+Language model | forest/boosting
+Language model | lang/building-tokens
+Language model | linalg/numbers-that-turn
+Language model | neuron/learning-rate-schedules
+Language model | neuron/normalisation-layers
+Leaky ReLU | neuron/activation-functions
+Learning rate | calc/gradient-descent
+Learning rate | code/git-save-points
+Licence | neuron/the-framework-family
+Lift | classic/more-score-cards
+Lift | forest/the-kernel-trick
+Likelihood | prob/bayes-rule
+Limit | nums/circles-and-waves
+List | boot/exact-steps
+List | boot/rules-vs-examples
+LoRA | linalg/svd
+Long tail | prob/lopsided-and-spiky
+Margin | prob/tables-of-two
+Mean | boot/what-a-model-is
+Mean | nums/order-of-operations
+Missing value | code/pandas-tables
+Model card | neuron/the-framework-family
+Model | boot/exact-steps
+Moment | boot/ai-ml-and-deep-learning
+Moment | calc/how-steep-is-it
+Monte Carlo | calc/areas-and-integrals
+Mutual information | prob/more-ways-to-compare
+Naive Bayes | prob/tables-of-two
+One-stage detector | classic/scores-for-special-cases
+Outlier | boot/finding-hidden-groups
+Outlier | code/plots-that-talk
+Outlier | prob/middle-ground
+Outlier | prob/tests-without-a-bell
+Outlier | prob/which-kind-of-together
+Overfitting | boot/when-ml-fails
+Overfitting | linalg/how-long-is-an-arrow
+PCA | forest/lda-and-qda
+PCA | forest/the-curse-of-dimensions
+PCA | linalg/directions-of-data
+PCA | linalg/svd
+PageRank | linalg/eigenvectors
+Percent | boot/how-good-is-it
+Perceptron | boot/ai-ml-and-deep-learning
+Perplexity | forest/maps-of-data
+Phase | boot/training-and-predicting
+Pixel | code/arrays
+Pixel | data/data-augmentation
+Pixel | forest/pca-in-practice
+Pixel | forest/the-curse-of-dimensions
+Pixel | forest/unmixing-the-world
+Pixel | neuron/lion-and-muon
+Pixel | neuron/your-first-network
+Policy | reward/trial-and-error
+Print | boot/training-and-predicting
+Probability | calc/areas-and-integrals
+Probability | calc/slices-sheets-and-stretches
+Probability | nums/distance-and-biggest
+Prompt | lang/many-heads
+Prompt | llm/dpo-and-constitutions
+Prompt | llm/endless-pages
+Prompt | llm/fine-tune-on-a-budget
+Prompt | llm/learning-from-feedback
+Prompt | llm/steer-without-training
+Proof | boot/when-ml-fails
+Proof | forest/maps-of-data
+Proof | trust/stronger-shields
+Proof | trust/who-watches-the-machine
+Pruning (networks) | forest/taming-a-tree
+PyTorch | linalg/tensors
+PyTorch | neuron/autograd
+PyTorch | neuron/residual-connections
+Queue | nums/counting-choices
+RMSNorm | neuron/normalisation-layers
+Random forest | classic/bias-and-variance
+Range | nums/distance-and-biggest
+Ranking | classic/roc-and-auc
+Ranking | linalg/eigenvectors
+ReAct | vision/edges-blurs-sharpening
+Recall | boot/the-1-rule
+Regularisation | calc/staying-on-the-road
+Regularisation | classic/too-simple-too-wild
+Regularisation | linalg/take-a-matrix-apart
+Regularisation | prob/maximum-likelihood
+Return | calc/staying-on-the-road
+Return | code/clean-code-tests-debugging
+Return | code/functions
+Return | code/think-like-an-algorithm
+Return | dream/faster-and-beyond
+Return | llm/prompting-well
+Return | neuron/residual-connections
+Return | nums/distance-and-biggest
+Return | vision/clouds-of-points
+Ridge regression | linalg/least-squares
+RoPE | lang/where-am-i
+Sampling | lang/choosing-the-next-word
+Sampling | prob/clever-dice
+Script | code/the-notebook
+Set | boot/practice-and-exam
+Slice | boot/exact-steps
+Sparse autoencoder | trust/what-if
+Speculative decoding | llm/under-newer-hoods
+Speech recognition | forest/hidden-states
+Stacking | linalg/matrices-move-space
+Superposition | trust/what-if
+Survivorship bias | prob/samples-and-populations
+T5 | lang/the-family-tree
+TPU | neuron/save-load-reuse
+TPU | ship/inside-a-gpu
+Temperature | boot/number-or-category
+Temperature | classic/can-you-trust-90
+Temperature | classic/linear-regression
+Temperature | classic/more-than-two-classes
+Temperature | forest/forecasting-tools
+Temperature | forest/naive-bayes
+Temperature | prob/which-kind-of-together
+Time series | classic/cross-validation
+Time series | data/fair-splits
+Total cost | classic/f1-and-friends
+Training step | neuron/backpropagation
+Training | boot/what-a-model-is
+Type II error | prob/real-or-just-luck
+Vanishing gradient | calc/the-chain-rule
+Variance (error) | data/let-the-computer-choose
+Variance (error) | prob/averages-that-add-up
+Variance (error) | prob/how-much-can-data-tell-you
+Variance (error) | prob/lopsided-and-spiky
+Variance (error) | prob/more-ways-to-compare
+Variance (error) | prob/spread
+Variational autoencoder | prob/famous-guarantees
+Vocabulary | forest/naive-bayes
+Vocabulary | neuron/sets-pointers-and-mixtures

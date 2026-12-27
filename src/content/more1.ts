@@ -26,7 +26,7 @@ export const counting = L('Counting choices', 'How many ways are there?', [
 export const limits = L('Closer and closer', 'Limits and endless sums', [
   learn('Limit', 'The value something gets closer and closer to.', 'Walk half the way to the wall. Then half the rest. Then half again. You **approach the wall**, even if you never quite touch it.', plot({ f: [x => 1 - Math.pow(.5, x)], x: [0, 8], y: [0, 1.15] })),
   num('What does 1 ÷ n get close to as n becomes gigantic?', 0, '1/10, 1/1000, 1/1000000… nearly nothing.'),
-  mc('What did we do to get the slope at one single point?', ['Let the step shrink towards 0', 'Divide by 0', 'Guess'], 'That’s a limit! Never dividing by zero, only getting as close as you like.'),
+  mc('What did we do to get the slope at one single point?', ['Let the step shrink towards 0', 'Divide by exactly 0 and hope', 'Take one very large step instead'], 'That’s a limit! Never dividing by zero, only getting as close as you like.'),
   learn('Geometric series', 'A sum where each term is a fixed fraction of the one before.', '½ + ¼ + ⅛ + … Add for ever and you get **exactly 1**. An endless sum with a finite answer!', fx('1 + r + r^{2} + … = @frac{1}{1 − r}')),
   num('With r = 0.5, what does 1 + r + r² + … add up to?', 2, '1 ÷ (1 − 0.5) = 2.'),
   num('With r = 0.9, what does 1 + r + r² + … add up to?', 10, '1 ÷ 0.1 = 10. You’ll meet this again as a **discount factor** on Reward Ridge.', { tol: .001 }),
@@ -43,7 +43,7 @@ export const algos = L('Think like an algorithm', 'Search, recursion, clever mem
   learn('Dynamic programming', 'Solve small pieces once, save the answers, reuse them.', 'Why work out the same thing twice? **Write it down** and look it up. Turns years into milliseconds.', table(['n', 'fib(n)'], [[1, 1], [2, 1], [3, 2], [4, 3], [5, '3 + 2 = 5']])),
   num('Each number is the sum of the two before: 1, 1, 2, 3, 5, … What’s next?', 8, '3 + 5 = 8. With the notes, just one addition each.'),
   learn('Generator function', 'A function that hands out values one at a time with yield.', 'A 50 GB file doesn’t fit in memory. A generator hands you **one piece at a time**. That’s how data loaders work.', py('def lines(path):\n    for l in open(path):\n        yield l.strip()')),
-  on('Generator function', mc('Why use a generator for a giant dataset?', ['It keeps only one piece in memory', 'It sorts the data', 'It’s more colourful'], 'Lazy in the best sense.')),
+  on('Generator function', mc('Why use a generator for a giant dataset?', ['It keeps only one piece in memory', 'It sorts the data while reading', 'It loads everything twice as fast'], 'Lazy in the best sense.')),
 ]);
 export const files = L('Files, JSON and the web', 'Get data from anywhere', [
   learn('Reading a file', 'Opening a file and loading its content into a program.', 'Use `with`. It **closes the file for you**, even if something goes wrong.', py('with open("notes.txt") as f:\n    text = f.read()\nprint(len(text))')),
@@ -122,7 +122,7 @@ export const bounds = L('Famous guarantees', 'Jensen, Chebyshev, Hoeffding', [
   learn('Chebyshev’s inequality', 'At most 1/k² of any data lies more than k standard deviations away.', 'No bell curve? Doesn’t matter! For **any** distribution, at most ¼ lies beyond 2σ.', bars([['beyond 2σ', 25], ['beyond 3σ', 11.1], ['beyond 5σ', 4]], { unit: '% at most' })),
   num('For any distribution, at most what percent lies more than 10σ away?', 1, '1/10² = 1/100.', { unit: '%' }),
   learn('Hoeffding’s inequality', 'The chance of a badly wrong average shrinks exponentially with more samples.', 'Ask 10 people: could be way off. Ask 1,000: almost certainly close. This is why a **test set** can be trusted.', plot({ f: [x => Math.exp(-x)], x: [0, 6], y: [0, 1.1], xl: 'samples', yl: 'chance of a big error' })),
-  mc('What does Hoeffding tell you about your test accuracy?', ['More test examples make it more reliable', 'It’s always exact', 'It’s always too high'], 'With 100 examples, about ±10 points. With 10,000, about ±1.'),
+  mc('What does Hoeffding tell you about your test accuracy?', ['More test examples make it more reliable', 'It’s exact, however few examples', 'It’s always too high by the same amount'], 'With 100 examples, about ±10 points. With 10,000, about ±1.'),
   learn('Union bound', 'The chance that any of several things happens is at most the sum.', 'Ten risks of 1% each? Together **at most 10%**. Crude but always true.', fx('P(A@sp or@sp B) @le P(A) + P(B)')),
   num('20 models each have a 2% chance of a lucky score. At most how likely is it that at least one is lucky, in percent?', 40, '20 × 2 = 40. Trying many models needs a bigger test set!', { unit: '%' }),
 ]);
@@ -167,7 +167,7 @@ export const regfamily = L('The regression family', 'Huber, quantiles, counts an
   learn('Huber loss', 'Squared for small misses, straight for large ones.', 'The best of both: **gentle near zero** like MSE, calm about outliers like MAE.', plot({ f: [x => (Math.abs(x) < 1 ? .5 * x * x : Math.abs(x) - .5), x => .5 * x * x], x: [-4, 4], y: [0, 5], names: ['Huber', 'squared'] })),
   mc('Your data has a few crazy outliers, but you want smooth slopes. Which loss?', ['Huber', 'Squared error', 'Accuracy'], 'It gives outliers only a limited say.'),
   learn('Quantile regression', 'Predicts a percentile instead of the average.', '“Delivery takes **at most 5 days in 9 of 10 cases**” helps more than “3.2 on average”.', plot({ f: [x => .5 * x + 1, x => .8 * x + 1.4, x => .22 * x + .7], x: [0, 6], y: [0, 6.5], names: ['median', '90%', '10%'] })),
-  mc('You plan how much bread to bake and rarely want to run out. What do you predict?', ['The 90th percentile', 'The average', 'The minimum'], 'With the average you’d run out about every second day.'),
+  mc('You plan how much bread to bake and rarely want to run out. What do you predict?', ['The 90th percentile', 'The plain average', 'The smallest value'], 'With the average you’d run out about every second day.'),
   learn('Generalised linear model', 'A linear model with a link function that suits the kind of target.', 'Yes/no? Logistic. **Counts?** Poisson. Same weighted sum, different last step.', table(['Target', 'Model'], [['any number', 'linear'], ['yes / no', 'logistic'], ['counts 0, 1, 2…', 'Poisson']])),
   mc('You predict the number of bike accidents per day. Which model?', ['Poisson regression', 'A straight line', 'Always the average'], 'A line can go below zero. Counts can’t, and Poisson knows that.'),
   learn('Generalised additive model', 'Adds up one smooth curve per feature.', 'Not only straight lines, but a **bent curve for each feature**. Still easy to explain: just look at the curves!', fx('@hat{y} = f_{1}(x_{1}) + f_{2}(x_{2}) + b')),

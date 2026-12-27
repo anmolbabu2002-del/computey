@@ -4,7 +4,7 @@ import { on, lesson as L, learn, mc, multi, tf, fill, num, match, order, flow, p
 // ---------- World 8
 export const healthy = L('Is the line healthy?', 'A check-up for your straight line', [
   learn('Residual plot', 'Shows the leftover error of every point.', 'A healthy model leaves **boring dust**: no shape, no pattern. See a smile or a wave? The line missed something.', plot({ pts: [[1, .3], [2, -.4], [3, .2], [4, -.1], [5, .4], [6, -.3], [7, .1]], x: [0, 8], y: [-1.2, 1.2], xl: 'prediction', yl: 'error' })),
-  mc('Your residuals form a clear U. What does that mean?', ['The truth is curved, your line isn’t', 'Everything is fine', 'You have too much data'], 'A pattern in the leftovers is something you could still learn.'),
+  mc('Your residuals form a clear U. What does that mean?', ['The truth is curved, your line isn’t', 'The line is a perfect fit already', 'There’s far too much data for one line'], 'A pattern in the leftovers is something you could still learn.'),
   learn('Heteroscedasticity', 'The errors grow (or shrink) along the line.', 'Cheap houses: off by 5,000. Villas: off by **500,000**. The dots look like a trumpet. Predicting the log often helps.', plot({ pts: [[1, .1], [2, -.2], [3, .3], [4, -.5], [5, .7], [6, -.9], [7, 1.1]], x: [0, 8], y: [-1.4, 1.4], xl: 'price', yl: 'error' })),
   mc('What shape does the residual plot have then?', ['A trumpet', 'A flat band', 'A circle'], 'Narrow on one side, wide on the other.'),
   learn('Leverage', 'How strongly a single point can pull the line.', 'A point **far out on the side** has a long lever, like a child at the end of a seesaw.', plot({ f: [x => .2 + .45 * x], pts: [[1, 1], [1.5, .8], [2, 1.2], [2.4, .9], [9, 4.4]], x: [0, 10], y: [0, 5] })),
@@ -22,7 +22,7 @@ export const liars = L('Many lines, one truth', 'Fit a line when some points lie
 ]);
 export const bendy = L('Bendy rulers', 'Smooth curves without wild swings', [
   learn('Spline', 'Short curves joined smoothly at a few points.', 'Shipbuilders bent a thin **strip of wood** around nails. A spline does the same with maths.', plot({ f: [x => 2 + Math.sin(x * 1.1)], x: [0, 8], y: [0, 4], marks: [{ x: 2, y: 2.8, s: 'knot' }, { x: 5.5, y: 1.8, s: 'knot' }] })),
-  mc('Why not one polynomial of degree 20 instead?', ['It swings wildly at the edges', 'It’s too straight', 'It needs no data'], 'Many gentle pieces beat one wild curve.'),
+  mc('Why not one polynomial of degree 20 instead?', ['It swings wildly at the edges', 'It’s as straight as a ruler', 'It can’t reach most points'], 'Many gentle pieces beat one wild curve.'),
   learn('Local regression', 'Fits a little line at every spot, using only the neighbours.', 'Slide a **window** along. Inside, near points count more. Join the little lines and you get a smooth curve (LOESS).', flow('window', 'little line', 'slide on')),
   mc('You make the window wider. What happens to the curve?', ['It gets smoother', 'It gets wilder', 'Nothing'], 'More neighbours, more averaging.'),
   learn('Kernel density estimation', 'Puts a small hill on every point and adds them up.', 'A histogram without corners. Where many points stand together, the **hills pile up**.', plot({ f: [x => .7 * Math.exp(-((x - 2) ** 2)) + .7 * Math.exp(-((x - 2.8) ** 2)) + .7 * Math.exp(-((x - 6) ** 2))], pts: [[2, 0], [2.8, 0], [6, 0]], x: [0, 8], y: [0, 1.6] })),
@@ -55,7 +55,7 @@ export const slips = L('Learn from your slips', 'Weak helpers, strong team', [
   learn('AdaBoost', 'Makes the missed examples heavier, so the next helper looks at them.', 'Like a **teacher** who practises exactly the words you got wrong. In the end, better helpers get a louder vote.', flow('train', 'mistakes get heavier', 'train the next')),
   mc('An example was classified wrongly. What does AdaBoost do with it?', ['Makes it heavier', 'Deletes it', 'Changes its label'], 'The next helper must take care of it.'),
   learn('Extra trees', 'A forest that also picks its cuts at random.', 'A normal forest searches for the best cut. Extra trees **throw darts** and take the best of them. Faster, and even more different from each other.', cmp(['Random forest', ['Best cut']], ['Extra trees', ['Random cuts']])),
-  mc('Why are random cuts not a disaster?', ['Many trees average the noise away', 'They’re always right', 'The trees are deeper'], 'Each tree is sloppier, the crowd is more diverse.'),
+  mc('Why are random cuts not a disaster?', ['Many trees average the noise away', 'Random cuts are always the best', 'Each tree is checked by a person'], 'Each tree is sloppier, the crowd is more diverse.'),
 ]);
 export const racers = L('Race of the boosters', 'The tools that win competitions', [
   learn('Histogram boosting', 'Sorts values into about 256 bins and only tries cuts between bins.', 'A million different incomes? Put them into **256 boxes**. Hardly any loss, enormously faster.', bars([['0–10k', 3], ['10–20k', 8], ['20–30k', 6], ['30k+', 2]])),
@@ -77,7 +77,7 @@ export const gradegroups = L('Grade the groups', 'Are these clusters any good?',
 ]);
 export const moregroups = L('More ways to group', 'Climb hills, sort letters, draw maps', [
   learn('Mean shift', 'Each point climbs to where the crowd is thickest.', 'Like hikers who always walk **towards the most people**. All who meet on one hill form a group. No k needed!', flow('look around', 'step to the crowd', 'repeat')),
-  mc('Who decides how many groups mean shift finds?', ['The number of hills in the data', 'You, with k', 'Always 3'], 'You only choose how far each point looks.'),
+  mc('Who decides how many groups mean shift finds?', ['The number of hills in the data', 'You do, by choosing k at the start', 'It always finds exactly three'], 'You only choose how far each point looks.'),
   learn('HDBSCAN', 'DBSCAN for groups of different density.', 'A village and a big city on one map? DBSCAN needs one distance for both. HDBSCAN **tries them all** and keeps the groups that last longest.', cmp(['DBSCAN', ['One distance for all']], ['HDBSCAN', ['Every density']])),
   mc('Your groups are dense in one place and thin in another. What do you use?', ['HDBSCAN', 'k-means', 'DBSCAN with one distance'], 'It’s made for exactly that.'),
   learn('BIRCH', 'Squeezes the data into small summaries first, then groups those.', 'Millions of letters: first into **pigeonholes**, then sort the pigeonholes. One look at the data is enough.', flow('data', 'summaries', 'groups')),
@@ -93,7 +93,7 @@ export const unroll = L('Unroll the map', 'Flatten curved data', [
   learn('Locally linear embedding', 'Keeps each point as the same mix of its neighbours.', '“I’m halfway between Ana and Bo.” In the flat map, that sentence **must still be true**.', flow('mix of neighbours', 'flatten', 'same mix')),
   num('A point is exactly halfway between A at 2 and B at 6. Where is it?', 4, 'And in the new map it’s halfway again.'),
   learn('Kernel PCA', 'PCA after lifting the data with a kernel.', 'A ring inside a ring: no straight direction helps. **Lift it first**, then the main directions separate them.', flow('lift', 'PCA', 'unrolled')),
-  mc('Which data needs kernel PCA instead of plain PCA?', ['Two rings, one inside the other', 'A long, straight cloud', 'One single number'], 'Plain PCA only knows straight lines.'),
+  mc('Which data needs kernel PCA instead of plain PCA?', ['Two rings, one inside the other', 'One long and straight cloud', 'A single column of numbers'], 'Plain PCA only knows straight lines.'),
 ]);
 export const onecause = L('One cause, many answers', 'Find what hides behind the columns', [
   learn('Factor analysis', 'Explains many columns by a few hidden causes plus noise.', 'Good at reading, spelling and stories? One hidden cause: **language skill**. You never see it, only its traces.', graph([['language', .5, .12], ['reading', .12, .85], ['spelling', .5, .85], ['stories', .88, .85]], [[0, 1], [0, 2], [0, 3]], { dir: true })),
@@ -109,7 +109,7 @@ export const oddneighbour = L('Odd among neighbours', 'Oddballs that only stand 
   learn('Local outlier factor', 'Compares how crowded it is around you with how crowded it is around your neighbours.', 'A house 50 m from the next one: normal in the country, **strange in the city**.', emo('🏘️', '🏘️', '🏚️')),
   mc('Your neighbours live tightly packed, you stand alone. How’s your score?', ['High: an oddball', 'About 1: normal', 'Zero'], 'About 1 means “as crowded as my neighbours”.'),
   learn('Robust covariance', 'Draws an ellipse around the healthy core and flags what’s outside.', 'First find the tidiest **half of the data**, then measure from there. Outliers can’t stretch the ellipse.', plot({ pts: [[2, 2], [2.4, 2.3], [2.8, 2.5], [2.2, 1.8], [3, 2.9], [6, .8]], x: [0, 7], y: [0, 4] })),
-  mc('Why use only the tidy core?', ['Outliers would blow up the ellipse', 'To save paper', 'The rest is always wrong'], 'Otherwise the oddballs make themselves look normal.'),
+  mc('Why use only the tidy core?', ['Outliers would blow up the ellipse', 'Outliers would shrink the ellipse', 'The other points are always wrong'], 'Otherwise the oddballs make themselves look normal.'),
   learn('Change-point detection', 'Finds the moment when a series starts to behave differently.', 'The machine hummed at 50, then **suddenly at 58**. Not one odd value, but a new normal.', plot({ f: [x => (x < 5 ? 2 : 3.6)], x: [0, 10], y: [0, 5] })),
   num('Readings: 5, 5, 6, 5, 9, 9, 10. At which place does the new normal start?', 5, 'The fifth reading is the first high one.'),
 ]);
@@ -118,7 +118,7 @@ export const tube = L('A tube around the points', 'The support vector idea, for 
   num('The tube is ±2 wide. A point is off by 5. How much of that counts?', 3, '5 − 2. Only the part outside.'),
   mc('What are the support vectors here?', ['Points on or outside the tube', 'Points inside the tube', 'All points'], 'The ones inside could vanish without changing anything.'),
   learn('Kernel ridge regression', 'Ridge regression lifted by a kernel, so it can bend.', 'Take tame ridge, add the kernel trick, and **curves** come out. One formula, no iterations, but every point must be kept.', flow('ridge', '+ kernel', 'smooth curve')),
-  mc('What’s the drawback with a million points?', ['It needs a million × million table', 'It can’t bend', 'It needs labels'], 'Every pair of points is compared.'),
+  mc('What’s the drawback with a million points?', ['It needs a million × million table', 'It can only draw straight borders', 'It needs a label for each point'], 'Every pair of points is compared.'),
 ]);
 export const apart = L('Take time apart', 'Trend, season, storms and causes', [
   learn('STL decomposition', 'Splits a series into trend, season and rest.', 'Ice cream sales = growing town **+ summer + luck**. Look at each part alone.', flow('sales', 'trend', 'season', 'rest')),
@@ -126,7 +126,7 @@ export const apart = L('Take time apart', 'Trend, season, storms and causes', [
   learn('SARIMA', 'ARIMA that also remembers the same time last season.', 'December looks like November, but even more like **last December**.', fx('today @approx yesterday + last@sp year')),
   mc('Monthly data with a yearly rhythm. Which month also helps to predict next March?', ['Last March', 'Last July', 'None'], 'The season is 12 steps long.'),
   learn('GARCH', 'Predicts how wild it will be, not where it goes.', 'On the stock market, **storms follow storms**. After a wild day comes another wild day, up or down.', bars([['Mo', 1], ['Tu', 1], ['We', 6], ['Th', 5], ['Fr', 4]])),
-  mc('What does GARCH forecast?', ['The size of the swings', 'The price', 'The date'], 'Banks use it to measure risk.'),
+  mc('What does GARCH forecast?', ['The size of the swings', 'The exact price tomorrow', 'The date of the next crash'], 'Banks use it to measure risk.'),
   learn('Granger causality', 'Checks if the past of A helps to predict B.', 'If yesterday’s **clouds** help to predict today’s rain, clouds “Granger-cause” rain. It’s about predicting, not about real causes.', flow('A yesterday', 'B today')),
   tf('Granger causality proves that A really causes B.', false, 'The rooster’s cry predicts the sunrise too.'),
 ]);
@@ -134,9 +134,9 @@ export const hearts = L('A click is not a heart', 'Recommend when nobody gives s
   learn('Implicit feedback', 'Clicks, watching and buying instead of ratings.', 'Hardly anyone gives stars, but everybody clicks. Careful: **no click isn’t “I hate it”**. Maybe you never saw it.', emo('🖱️', '👀', '🛒')),
   mc('You never clicked on a film. What does the app know?', ['Nearly nothing', 'That you hate it', 'That you love it'], 'Perhaps you just never saw it.'),
   learn('Alternating least squares', 'Fix the films and solve for the users, then swap, again and again.', 'Both unknown at once: hard. One at a time: **easy**! And every user can be solved on another computer.', flow('fix films', 'solve users', 'fix users', 'solve films')),
-  mc('Why solve only one side at a time?', ['Then it’s plain least squares', 'To save electricity', 'Users don’t matter'], 'Each half is a problem with an exact answer.'),
+  mc('Why solve only one side at a time?', ['Then it’s plain least squares', 'Then no data is needed any more', 'Then both sides are always equal'], 'Each half is a problem with an exact answer.'),
   learn('Bayesian personalised ranking', 'Learns that what you clicked should stand above what you didn’t.', 'Never mind the exact score. **Clicked film above unclicked film**, for millions of pairs.', flow('clicked', 'above', 'not clicked')),
-  mc('What does one training example look like here?', ['A pair: clicked and not clicked', 'A star rating', 'A film title'], 'The order counts, not the number.'),
+  mc('What does one training example look like here?', ['A pair: clicked and not clicked', 'One film with its star rating', 'A list of all film titles'], 'The order counts, not the number.'),
   learn('Mean reciprocal rank', 'Averages 1 ÷ the place of the first good hit.', 'First place: 1. Second: **½**. Tenth: only 0.1. Good for search: people look at the top.', bars([['1st', 1], ['2nd', .5], ['3rd', .33], ['4th', .25]])),
   num('Search one: first hit on place 1. Search two: on place 2. What’s the mean reciprocal rank?', .75, '(1 + 0.5) ÷ 2.', { tol: .001 }),
 ]);
@@ -162,7 +162,7 @@ export const neatslope = L('A slope made of mistakes', 'The prettiest formula in
   learn('Softmax gradient', 'For softmax with cross-entropy: the slope is simply prediction minus truth.', 'Said 0.7 cat, and it **was** a cat? Slope −0.3: push it up. Said 0.2 dog: slope +0.2, push it down.', fx('@frac{@d L}{@d z} = p − y')),
   num('The network says 0.6 for the right class. What’s the slope there?', -.4, '0.6 − 1.', { tol: .001 }),
   num('It says 0.3 for a wrong class. What’s the slope there?', .3, '0.3 − 0.', { tol: .001 }),
-  mc('The network is perfectly right with p = 1. How big is the slope?', ['0: nothing to learn', '1', 'Endless'], 'No mistake, no push.'),
+  mc('The network is perfectly right with p = 1. How big is the slope?', ['0: nothing to learn', '1: the biggest slope', 'Endless: it explodes'], 'No mistake, no push.'),
   learn('Stable loss', 'Softmax and log are calculated together so nothing overflows.', 'e to the 1,000 is **too big for any chip**. So libraries take the raw scores and mix both formulas into one.', py('# raw scores in, never softmax first\nloss = F.cross_entropy(logits, y)')),
   mc('What do you hand to `F.cross_entropy`?', ['Raw scores', 'Chances after softmax', 'The largest score'], 'It does the softmax itself, safely.'),
 ]);
@@ -170,7 +170,7 @@ export const bigsteps = L('Big batches, big steps', 'Optimisers for a thousand c
   learn('Linear scaling rule', 'Double the batch, double the learning rate.', 'A bigger batch gives a more **reliable direction**. So you may take a bigger step. Warm up first!', table(['batch', 'rate'], [[256, .1], [512, .2], [1024, .4]])),
   num('Batch 256 uses rate 0.1. What rate for batch 2,048?', .8, '8 times the batch, 8 times the rate.', { tol: .001 }),
   learn('LARS and LAMB', 'Give each layer its own step size, fitting the size of its weights.', 'A step of 1 is tiny for an elephant and **gigantic for a mouse**. So measure the step by the layer.', emo('🐘', '👣', '🐁')),
-  mc('What does LAMB look at for every layer?', ['Size of the weights against size of the step', 'The name of the layer', 'The colour of the data'], 'That’s how people trained with batches of tens of thousands.'),
+  mc('What does LAMB look at for every layer?', ['Size of the weights against size of the step', 'Number of weights against number of layers', 'Age of the weights against age of the data'], 'That’s how people trained with batches of tens of thousands.'),
   learn('Natural gradient', 'Steps by how much the predictions change, not the weights.', 'Some knobs change everything, others nothing. **Measure the effect**, not the turn.', fx('step = F^{−1} @grad L', 'F: Fisher information')),
   mc('A knob hardly changes any prediction. How far may natural gradient turn it?', ['Far', 'Not at all', 'Only backwards'], 'Little effect, so a big turn is safe.'),
   learn('Shampoo', 'Keeps one small table per side of a weight matrix to straighten the valley.', 'The full second-order table would be gigantic. **Two small ones**, for rows and columns, do nearly the job. K-FAC has a similar idea.', mats([[1, 2], [3, 4]], '→', [[1, 0], [0, 1]])),
@@ -184,6 +184,6 @@ export const setspointers = L('Sets, pointers and mixtures', 'Special shapes for
   learn('Mixture density network', 'Predicts several hills instead of one number.', 'At the fork, the car goes left **or** right. The average (straight on) hits the tree!', plot({ f: [x => .8 * Math.exp(-((x + 2) ** 2) * 2) + .8 * Math.exp(-((x - 2) ** 2) * 2)], x: [-4, 4], y: [0, 1.1], xl: 'steering' })),
   mc('When is one single prediction dangerous?', ['When two very different answers fit', 'When the data is perfectly clean', 'Always'], 'The middle of two good answers can be a terrible one.'),
   learn('Memory network', 'A network with a notebook it can write to and read from.', 'Ask it: “Where’s the ball?” It looks for the **fitting line** in its notes. Attention grew out of this idea.', flow('question', 'look in notes', 'answer')),
-  mc('How does it find the right note?', ['By comparing the question with each note', 'It reads the last one', 'At random'], 'Similar notes get more weight.'),
+  mc('How does it find the right note?', ['By comparing the question with each note', 'By always reading the last note first', 'By picking one of the notes at random'], 'Similar notes get more weight.'),
 ]);
 void [multi, fill, match, order, net];

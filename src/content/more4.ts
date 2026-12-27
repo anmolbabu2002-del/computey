@@ -11,7 +11,7 @@ export const diagonal = L('Jump a hundred steps', 'Diagonalisation and matrix po
   lab('dial', 'A signal passes through **50 layers**, each multiplying it by λ. Keep it alive!', { label: 'λ', min: .8, max: 1.2, step: .02, init: .8, f: (l: number) => l ** 50, out: 'Signal after 50 layers', goal: [.9, 1.1], goalText: 'Finish with about 1', fmtY: (y: number) => y < .01 ? y.toFixed(5) : y > 100 ? Math.round(y).toLocaleString('en') : y.toFixed(2) }, 'Only λ = 1 survives. A hair below fades, a hair above explodes. Deep networks fight exactly this.'),
   on('Matrix power', sort('What happens to each direction after many rounds?', { 'Fades away': ['λ = 0.9', 'λ = −0.5'], 'Explodes': ['λ = 1.1', 'λ = −2'] }, 'Only the size counts. The minus sign just makes it flip each time.')),
   learn('Spectral theorem', 'Symmetric matrices always have real eigenvalues and right-angled eigenvectors.', 'Mirror-image across the diagonal? Then the eigenvectors stand **perfectly square** to each other. Guaranteed.', mats([[2, 1], [1, 2]])),
-  on('Spectral theorem', mc('A table says how much each pair of friends chats. Ana with Bo equals Bo with Ana. Can we find right-angled special directions?', ['Yes, the table is symmetric', 'No, never', 'Only with 2 friends'], 'Mirror tables always have them. Soon you’ll use this to shrink data.')),
+  on('Spectral theorem', mc('A table says how much each pair of friends chats. Ana with Bo equals Bo with Ana. Can we find right-angled special directions?', ['Yes, the table is symmetric', 'No, tables have no directions', 'Only if there are just 2 friends'], 'Mirror tables always have them. Soon you’ll use this to shrink data.')),
   on('Diagonalisation', code('Take A apart and rebuild it', 'lam, V = np.linalg.[[eig]](A)\nD = np.[[diag]](lam)\nA2 = V @ D @ np.linalg.[[inv]](V)', ['sum', 'mean', 'log'], 'A2 equals A again, up to tiny rounding errors.')),
 ]);
 
@@ -38,7 +38,7 @@ export const stepsize = L('How far should I step?', 'Line search and trust regio
   learn('Armijo condition', 'The loss must drop by a fair share of what the slope promised.', 'A giant step for a crumb of progress? **Not good enough.** The slope promised more.', bars([['promised drop', 10], ['minimum to accept', 1], ['real drop', 3]], { hot: 2 })),
   on('Armijo condition', mc('The slope promises a drop of 10. You demand at least a tenth. The loss drops by 3. Accept the step?', ['Yes, 3 is more than 1', 'No, 3 is less than 10', 'No, never accept a first try'], 'A tenth of 10 is 1. You got 3.')),
   learn('Trust-region method', 'Believe your simple map only close by, and adjust how close.', 'A map of your street won’t help two towns away. Map was right? **Widen the circle.** Wrong? Shrink it.', scene('bowl', { opt: ['gd'], b: 2 })),
-  on('Trust-region method', mc('Your map predicted a drop of 10. In reality it’s 9.7. What now?', ['Make the trusted circle bigger', 'Make it smaller', 'Throw the map away'], 'The map is reliable here, so dare to go further.')),
+  on('Trust-region method', mc('Your map predicted a drop of 10. In reality it’s 9.7. What now?', ['Make the trusted circle bigger', 'Make the trusted circle smaller', 'Throw the map away at once'], 'The map is reliable here, so dare to go further.')),
   on('Line search', mc('Why do deep networks rarely use line search?', ['Every try means running over data again', 'Networks have no slope at all', 'It only works for one single weight'], 'With millions of steps, a good plan for the step size is cheaper than careful measuring.')),
 ]);
 
@@ -65,7 +65,7 @@ export const points = L('Clouds of points', 'LiDAR, voxels and PointNet', [
   learn('PointNet', 'Looks at each point alone, then keeps the maximum over all points.', 'A list of points has **no right order**. So the network needs a step that doesn’t care about order: the maximum!', flow('Each point', 'Small network', 'Maximum', '“Chair!”')),
   out('a = [3, 9, 4]\nb = [9, 4, 3]\nprint(max(a) == max(b))', ['True', 'False', '9'], 'Shuffle as you like, the maximum stays. That’s PointNet’s whole trick.'),
   on('PointNet', sort('Does the order matter?', { 'Doesn’t matter': ['Maximum', 'Sum', 'Average'], 'Matters': ['First point in the list', 'Reading like a sentence'] }, 'For a cloud of points, only the first group is safe.')),
-  on('Point cloud', mc('A delivery robot must not bump into glass boxes. Why does it need 3D and not only a photo?', ['It has to know how far away things are', 'Photos are too colourful', '3D files are smaller'], 'Distance is what keeps it from crashing. And glass is hard even for lasers, so robots combine sensors.')),
+  on('Point cloud', mc('A delivery robot must not bump into glass boxes. Why does it need 3D and not only a photo?', ['It has to know how far away things are', 'It has to know which colour things are', 'It has to store many more photos'], 'Distance is what keeps it from crashing. And glass is hard even for lasers, so robots combine sensors.')),
 ]);
 
 export const tables = L('Deep learning on tables', 'Embeddings, TabPFN and honest odds', [
@@ -107,14 +107,14 @@ export const tunesmall = L('Tune small, train big', 'µP: settings that scale', 
 
 export const whose = L('Whose data is it?', 'Copyright, memory and consent', [
   learn('Copyright', 'Creators decide who may copy and sell their work.', 'A song, a photo, a novel, even code: it belongs to somebody. **Found online doesn’t mean free to use.**', emo('🎨', '📷', '🎵', '✍️')),
-  on('Copyright', mc('May you train a model on any picture from the internet?', ['It depends on the country, use and licence', 'Yes, always', 'Yes, if you don’t tell anyone'], 'Courts are still deciding many cases. When in doubt, ask someone who knows the law.')),
+  on('Copyright', mc('May you train a model on any picture from the internet?', ['It depends on the country, use and licence', 'Yes, everything online may be used by all', 'Yes, as long as nobody notices it'], 'Courts are still deciding many cases. When in doubt, ask someone who knows the law.')),
   learn('Regurgitation', 'A model repeats its training text word for word.', 'Read something once and you forget it. **Read it a thousand times** and you can recite it. Models are the same.', bars([['seen once', 1], ['seen 10 times', 8], ['seen 1,000 times', 60]], { hot: 2 })),
   on('Regurgitation', multi('What makes it less likely?', ['Remove duplicates', 'Block answers that copy long passages', 'Differential privacy'], ['Train longer on the same text'], 'Deduplication alone already helps a lot.')),
   on('Regurgitation', mc('Your chatbot suddenly recites a stranger’s address. Where could it come from?', ['The training data', 'The learning rate', 'The random seed'], 'Private data in, private data out. That’s why it’s filtered before training.')),
   learn('Data provenance', 'A record of where each piece of data came from and under what terms.', 'Every egg has a stamp. **Give your data one too**: source, date, licence.', table(['file', 'source', 'licence'], [['a.jpg', 'own photo', 'ours'], ['b.jpg', 'archive', 'CC BY'], ['c.jpg', '?', '?']])),
   on('Data provenance', code('Keep only what you may use', 'ok = [d for d in data\n  if d["[[licence]]"] in [[allowed]]]', ['colour', 'banned', 'size'], 'Only possible if somebody wrote the licence down.')),
   learn('Opt-out', 'A way for people to say: don’t train on my work.', 'Websites can leave a note at the door, in a file called `robots.txt`. **Fair crawlers read it.**', py('User-agent: SomeAIBot\nDisallow: /')),
-  on('Opt-out', mc('What does this note say?', ['This bot may not visit any page', 'Everyone is welcome', 'The website is offline'], '`/` means the whole site.', py('User-agent: SomeAIBot\nDisallow: /'))),
+  on('Opt-out', mc('What does this note say?', ['This bot may not visit any page', 'Every bot may visit every page', 'This website has been switched off'], '`/` means the whole site.', py('User-agent: SomeAIBot\nDisallow: /'))),
   on('Opt-out', tf('`robots.txt` is a request. It can’t technically stop a rude bot.', true, 'It relies on good manners, so be one of the good ones.')),
 ]);
 

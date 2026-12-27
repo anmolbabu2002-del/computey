@@ -276,15 +276,18 @@ vanishing-and-exploding 🎇 Steady signal
 the-right-start 🏃 Right start
 better-optimisers 🛼 Smooth roller
 the-optimiser-zoo 🐒 Zoo tamer
+lion-and-muon 🦁 Lion tamer
 big-batches-big-steps 🦖 Big stepper
 learning-rate-schedules 🌡️ Warm start
 normalisation-layers ⚖️ Balanced
 dropout-and-friends 🎭 Drop out
 residual-connections 🌉 Bridge builder
 a-norm-for-every-taste 👃 Taste tester
+share-and-skip 🤸 Floor skipper
 when-training-goes-wrong 🚑 Model medic
 same-or-different 👯 Twins
 the-curious-cousins 🦜 Cousin
+networks-with-odd-ideas 👾 Strange visitor
 sets-pointers-and-mixtures 🎁 Special mix
 pytorch-tensors 🔥 Torch bearer
 one-line-for-any-product 🧵 One-liner
@@ -307,8 +310,10 @@ trickier-practice-pictures 🙃 Upside down
 object-detection 📦 Box drawer
 one-look-is-enough 👁️ One look
 pixel-by-pixel 🎨 Colour inside
+masks-with-sharp-edges ✂️ Sharp cutter
 boxes-at-every-size 🚍 Bee and bus
 pixel-magic 🔬 Super zoom
+sharper-and-in-another-style 🎨 Style thief
 vision-transformers 🧩 Patch worker
 learning-without-labels 🙈 No peeking
 teach-yourself-to-see 🪞 Self teacher
@@ -318,9 +323,11 @@ pictures-that-talk 🗯️ Talking photo
 faces-and-look-alikes 👯 Look-alikes
 what-did-it-look-at 🔥 Heat seeker
 video-3d-and-beyond 🎬 Film buff
+depth-worlds-and-words 🗿 World builder
 clouds-of-points ☁️ Point cloud
 vision-in-the-wild 🦓 Wild vision
 eyes-before-deep-learning 👓 Old school
+two-eyes-and-a-chase 👀 Two-eyed tracker
 old-school-eyes 📽️ Old-school eyes
 `,
   lang: `
@@ -330,6 +337,7 @@ more-ways-to-chop 🔪 Syllable chef
 bags-of-words 👜 Word bag
 predict-the-next-word 🔮 Next word
 tidy-up-text 🧹 Tidy up
+the-classic-search-engine 🔍 Search veteran
 word-embeddings 👑 King and queen
 the-other-word-vectors 🧤 Glove
 meaning-of-sentences 💌 Meaning mail
@@ -348,11 +356,14 @@ search-by-meaning 🔎 Meaning finder
 choosing-the-next-word 🎲 Word roller
 is-this-text-any-good 📝 Text judge
 the-language-toolbox 🧰 Word tools
+themes-sound-and-answers 🧰 Tool carrier
 long-text-short-text 📃 Short and sweet
 chatbots-before-llms ☎️ Phone robot
 tags-and-trees 🏷️ Tag tree
+who-belongs-to-whom 🌿 Sentence gardener
 the-rules-of-language 🌲 Grammar tree
 sound-and-speech 🎤 Loud and clear
+talk-to-me 🎤 Voice maker
 who-said-that 🎙️ Voice spotter
 signals-filters-and-aliasing 🎧 Clean signal
 `,
@@ -362,9 +373,12 @@ the-data-recipe 🥘 Data chef
 scaling-laws 📈 Scale up
 inside-a-modern-llm 🏎️ Engine peek
 the-memory-trick 🐘 Never forgets
+shorter-looks-longer-texts 🐍 Snake charmer
 under-newer-hoods 🔧 Under the hood
+endless-pages 📚 Endless reader
 instruction-tuning 👂 Good listener
 learning-from-feedback 👍 Thumbs up
+when-the-critic-gets-fooled 🍯 Flattery filter
 dpo-and-constitutions 📜 Rule book
 reward-every-step 👣 Step rewarder
 fine-tune-on-a-budget 🩹 Tiny patch
@@ -373,6 +387,7 @@ smaller-and-faster 🗜️ Squeezed
 fit-it-on-your-laptop 💻 Laptop fitter
 models-that-think 🤔 Deep thought
 fresh-from-the-lab 🥖 Fresh bread
+averages-and-shortcuts 🥤 Model mixer
 strange-new-models 🦑 Strange creature
 prompting-well 🗣️ Smooth talker
 prompts-like-a-pro ✍️ Prompt pro
@@ -383,11 +398,13 @@ shrink-the-search 🧭 Search saver
 look-it-up-better 📚 Better librarian
 agents 🕴️ Secret agent
 plug-it-in 🔌 Plugged in
+many-thoughts-many-helpers 👥 Team captain
 the-harness 🐎 Harness maker
 agents-at-work 👷 Agent foreman
 how-good-is-it-really 🏅 Fair judge
 tricks-and-attacks 🛡️ Shield up
 eyes-and-ears 👀 Eyes and ears
+eyes-that-make-things-up ☕ Kettle hunter
 serving-millions 🍔 Millions served
 a-model-in-pieces 🧇 Model waffle
 `,
@@ -401,9 +418,11 @@ from-horse-to-zebra 🦓 Horse to zebra
 one-piece-at-a-time 🧶 Piece by piece
 a-book-of-tiny-tiles 🟦 Tile artist
 hills-and-valleys ⛰️ Hill dreamer
+follow-the-arrows 🏹 Arrow follower
 diffusion 🌫️ Fog lifter
 the-maths-of-diffusion 🧮 Noise maths
 say-what-you-want 💬 Wish maker
+not-this-but-like-that 🩰 Pose master
 edit-and-remix 🖌️ Remixer
 teach-it-your-style 🧑‍🎨 Style teacher
 faster-and-beyond 💨 Fast dream
@@ -415,12 +434,14 @@ grade-the-artist 🥇 Art judge
   reward: `
 trial-and-error 🐭 Maze mouse
 the-rules-of-the-game 📋 Rule reader
+who-decides-and-what-do-you-see 🃏 Poker face
 now-or-later 🍭 Patient one
 how-good-is-it-here 🏡 Good spot
 planning-ahead 🗓️ Planner
 search-before-you-move 🌿 Branch looker
 explore-or-exploit 🎰 Bandit
 curious-minds 🐈 Curious cat
+bosses-and-mind-readers 🔮 Wish guesser
 let-it-evolve 🦕 Evolver
 learn-from-every-step 👣 Step learner
 q-learning 🍬 Q collector
@@ -430,10 +451,13 @@ upgrades-for-a-champion 🥊 Champion kit
 policy-gradients 🧭 Policy maker
 actor-and-critic 🎬 Critic’s pick
 the-fine-print-of-deep-rl 🔍 Fine print
+gloomy-critics-wishful-text 🌧️ Healthy pessimist
 many-players-at-once 🕹️ Many players
 alphago-and-world-models ⚫ Go master
 even-cleverer-agents 🦊 Clever fox
+luck-risk-and-limits 🦺 Safety first
 out-in-the-real-world 🤖 Out and about
+when-agents-cheat-and-compete 🏴‍☠️ Loophole finder
 copy-the-expert 🦜 Expert copycat
 team-play ⚽ Team player
 `,
@@ -445,24 +469,30 @@ follow-the-data 🐾 Trail follower
 test-your-ml 🧪 Test pilot
 serving-a-model 🍽️ Waiter
 thousands-at-once 🚇 Rush hour
+letters-calls-and-limits 📮 Letter sorter
 it-works-on-my-machine 📦 It just works
 cloud-and-craft ☁️ Cloud captain
+keys-and-conductors 🎼 Conductor
 faster-please 🐆 Fast cat
 ai-on-tiny-things ⌚ Tiny thinker
 release-without-fear 🐤 Canary
 break-it-before-they-do 🔨 Break tester
 the-world-moves-on 🌍 World watcher
 watch-it-closely 📟 On call
+models-that-shape-the-world 🔁 Loop breaker
 feature-stores 🏪 Feature shop
 llms-in-production 💬 Chat keeper
+remember-and-fall-back 🅱️ Plan B
 promises-to-your-users 🤞 Promise keeper
 inside-a-gpu 🏭 GPU tour
 numbers-for-chips 🍟 Chip number
 feed-the-beast 🦁 Beast feeder
 share-the-work 🐜 Teamwork
+cut-the-giant 🏭 Line manager
 memory-tricks 🧠 Memory saver
 split-it-even-further 🍰 Cake splitter
 squeeze-out-the-last-drop 🍋 Lemon squeeze
+train-for-tight-shoes 👠 Tight shoes
 tune-small-train-big 🐁 Tiny tuner
 design-a-whole-system 🏙️ City planner
 `,
@@ -481,19 +511,25 @@ noise-as-a-shield 🌧️ Noise cloak
 learn-without-looking 🙈 Blind learner
 count-without-seeing 🙈 Blind counter
 fooled-by-a-sticker 🥸 Sticker spy
+poison-in-the-data ☠️ Poison taster
 stronger-shields 🏯 Fortress
 take-it-back ↩️ Take back
 guard-your-ai-app 🐕 Guard dog
 think-like-an-attacker 🥷 Friendly ninja
 i-m-not-sure 🤷 Not sure
+ask-a-human 🙋 Hand raiser
 the-alignment-problem 🧭 True aim
+who-watches-the-machine 🔌 Off switch
 watch-clever-models-closely 🦅 Watchful eye
+locks-and-rights 🔐 Lock keeper
 rules-and-records 📜 Rule keeper
+someone-must-answer 🌍 Bill payer
 whose-data-is-it 🖊️ Credit given
 `,
   frontier: `
 networks-on-networks 🕸️ Web walker
 more-from-networks 🔗 Link maker
+who-fits-together 🔗 Link finder
 a-zoo-of-graph-networks 🦒 Graph zoo
 friends-films-and-molecules 🧬 Molecule friend
 draw-all-possible-curves 🎨 Curve painter
@@ -502,8 +538,10 @@ doubting-networks 🎱 Doubter
 networks-of-chance 🕸️ Chance web
 roll-through-the-possible 🎱 Possible roller
 cause-and-effect 🎯 Cause finder
+how-much-did-it-do ⚖️ Effect weigher
 arrows-of-cause 🎯 Cause archer
 compare-without-an-experiment ⚖️ Fair compare
+just-above-just-below 🎟️ Voucher sender
 cause-meets-machine-learning 🧯 Effect finder
 games-and-regret ♟️ Game thinker
 markets-and-fair-deals 🛍️ Fair dealer
@@ -511,25 +549,31 @@ deep-learning-on-tables 📊 Table deep
 recommend-with-networks 🎧 Taste twin
 forecast-with-networks 🌤️ Far seer
 just-a-few-examples 🌱 Few-shot sprout
+learning-to-learn 🏕️ Base camp
 make-labels-go-further 🧪 Label stretcher
 learn-without-forgetting 🐘 Total recall
+machines-that-design-machines 🏗️ Machine builder
 when-the-world-shifts 🌋 Shift survivor
 is-it-always-true 🧑‍⚖️ Proof checker
 the-laws-of-learning 📖 Law reader
 can-it-be-learned-at-all 📐 Learnable
 four-beautiful-theorems 🌹 Theorem lover
 deep-learning-puzzles 🧩 Puzzle lover
+infinite-width-lucky-tickets 🎫 Golden ticket
 deep-ideas-in-one-line 💎 Deep gem
 two-clouds-one-number ☁️ Cloud mover
 few-numbers-same-signal 🔇 Quiet signal
 physics-and-more 🍎 Newton’s apple
+faster-than-the-simulation 🌦️ Forecast flyer
 shapes-with-symmetry ❄️ Snow symmetry
 layers-that-melt 🍦 Melting layer
 machines-of-tomorrow ⚛️ Quantum hop
+ai-gets-a-body 🦾 First body
 old-ideas-new-life 🏺 Old treasure
 where-it-changes-the-world 🌍 World changer
 read-a-paper 📰 Paper reader
 do-research 🔭 Researcher
+tell-the-world 📣 Clear voice
 show-what-you-can-do 🏆 Show off
 which-job-is-yours 💼 Dream job
 your-path-from-here 🌅 Horizon

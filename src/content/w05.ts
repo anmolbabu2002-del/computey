@@ -90,7 +90,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
     L('Areas and integrals', 'Adding up infinitely many slivers', [
       learn('Integral', 'The area under a curve: a sum of infinitely thin slices.', 'How far did you travel if your speed kept changing? **Add up tiny slices** of time.\n\nThat’s an integral.', scene('slices', { f: (x: number) => 1.2 + Math.sin(x) + .25 * x, x: [0, 6], y: [0, 4], a: .5, b: 5.5, fx: '@int_{a}^{b} f(x) dx' })),
       lab('area', 'Use enough rectangles to get within **3%** of the true area.', { f: (x: number) => .3 * x * x + .5, x: [0, 4], y: [0, 6], a: 0, b: 4, err: 3 }, 'More slices, better answer. An integral is what you get with infinitely many.'),
-      mc('What happens as the rectangles get thinner?', ['The total gets closer to the true area', 'The total grows for ever', 'Nothing'], 'The gaps shrink to nothing.'),
+      mc('What happens as the rectangles get thinner?', ['The total gets closer to the true area', 'The total grows and grows for ever', 'The total slowly shrinks down to zero'], 'The gaps shrink to nothing.'),
       num('A car goes a steady 50 km/h for 3 hours. What is the area under its speed graph?', 150, 'A rectangle: 50 × 3 = 150 km. Area is distance!'),
       learn('Undoing slopes', 'Integrals and derivatives are opposites.', 'Derivative: position → speed. Integral: speed → position. **They undo each other.**', flow('x²', 'derivative', '2x', 'integral', 'x²')),
       match([['2x', 'x²'], ['1', 'x'], ['3x²', 'x³'], ['eˣ', 'eˣ']], 'Match each function to its integral'),
@@ -113,7 +113,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
   unit('Rolling downhill', 'The engine that trains every neural net.', [
     L('Valleys, peaks and saddles', 'Learn to read a landscape', [
       learn('Loss landscape', 'The surface you get by plotting loss against the weights.', 'Every setting of the knobs has a loss. Plot them all and you get **hills and valleys**.\n\nLearning means finding a low place.', plot({ f: [x => .06 * x * x + .6 * Math.sin(1.7 * x) + 1.2], x: [-5, 5], y: [0, 4], xl: 'weight', yl: 'loss' })),
-      mc('On a loss landscape, what does a low place mean?', ['Weights that make few mistakes', 'Weights close to zero', 'A small dataset'], 'Height is the loss. Low ground means good knob settings.'),
+      mc('On a loss landscape, what does a low place mean?', ['Weights that make few mistakes', 'Weights that are close to zero', 'A dataset with few examples'], 'Height is the loss. Low ground means good knob settings.'),
       learn('Global minimum', 'The lowest point of all.', 'The deepest valley anywhere is the **global** minimum. Other dips are only **local** minima.', plot({ f: [x => .06 * x * x + .6 * Math.sin(1.7 * x) + 1.2], x: [-5, 5], y: [0, 4], marks: [{ x: -.9, y: .65, s: 'global' }, { x: 2.6, y: 1.05, s: 'local' }] })),
       mc('You stand in a dip, but there’s a deeper valley beyond the hill. Where are you?', ['In a local minimum', 'In the global minimum', 'On a peak'], 'Lowest around here, but not lowest overall.'),
       learn('Saddle point', 'Flat, but up in one direction and down in another.', 'Like a horse’s saddle or a mountain pass. The slope is zero, but it’s **not** the bottom.', emo('🐎', '⛰️')),
@@ -159,7 +159,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
   unit('Roll like a pro', 'Momentum, limits and smarter routes.', [
     L('Momentum', 'Let the ball keep its speed', [
       learn('Zigzag problem', 'In a narrow valley, plain steps bounce between the walls.', 'Steep walls, gentle floor. The slope mostly points at the **other wall**, so you zigzag instead of moving forwards.', scene('bowl', { opt: ['gd'], lr: .2 })),
-      mc('Why does plain gradient descent zigzag in a narrow valley?', ['The steepest way points at the wall', 'The step count is odd', 'The valley is too flat'], 'Steepest downhill isn’t the same as “towards the minimum”.'),
+      mc('Why does plain gradient descent zigzag in a narrow valley?', ['The steepest way points at the wall', 'The number of steps was odd', 'The valley is much too flat'], 'Steepest downhill isn’t the same as “towards the minimum”.'),
       learn('Momentum', 'Keep part of the last step’s speed, so you roll smoothly.', 'A heavy ball doesn’t change direction for every bump. It **remembers** where it was going.', scene('bowl', { opt: ['gd', 'momentum'], names: ['plain', 'with momentum'], fx: 'v → @betav + g ,  w → w − @etav' })),
       num('β = 0.9, old speed 10, new gradient 1. What is the new speed?', 10, '0.9 × 10 + 1 = 10.'),
       lab('race', 'Three optimisers, one narrow valley. Watch the race, then pick who ended **closest to the middle**.', { ans: 'Momentum' }, 'The zigzags cancel out, and the forward pushes add up.'),
@@ -171,7 +171,7 @@ export default world({ id: 'calc', name: 'Slope Summit', tag: 'Calculus and opti
       learn('Constraint', 'A rule the answer must obey while you optimise.', 'Build the biggest garden… with only 20 m of fence. Best, **subject to a rule**.', fx('@min f(x)  so@sp that  g(x) = 0')),
       num('A rectangle has 20 m of fence around it. What’s the largest area, in m²?', 25, 'A 5 × 5 square: 25 m².'),
       learn('Lagrange multiplier', 'A price for breaking a rule, which turns it into part of the goal.', 'Instead of forbidding, **charge a fine**. λ is the price. At the right price, nobody wants to break the rule.', fx('L = f(x) + @lambda g(x)')),
-      mc('“Loss + λ × size of weights” uses the same idea. What does λ control?', ['How much we punish large weights', 'The number of weights', 'The learning rate'], 'You just met **regularisation**. It returns in Classic Kingdom.'),
+      mc('“Loss + λ × size of weights” uses the same idea. What does λ control?', ['How much we punish large weights', 'How many weights the model has', 'How big each learning step is'], 'You just met **regularisation**. It returns in Classic Kingdom.'),
       learn('Overflow', 'When a number is too large for the computer to store.', 'e¹⁰⁰⁰ is bigger than any computer number. You get **inf**, then **NaN**, then tears.', py('np.exp(1000.0)', 'inf')),
       out('a = 0.1 + 0.2\nprint(a == 0.3)', ['False', 'True', 'An error'], 'Computers store decimals in binary, slightly rounded. Compare with `np.isclose`.'),
       learn('Log-sum-exp trick', 'Subtract the largest number first, so exponentials never overflow.', 'Before computing softmax, **subtract the maximum** from every score. The answer is the same and nothing explodes.', fx('e^{1000}, e^{999} @to e^{0}, e^{−1}')),

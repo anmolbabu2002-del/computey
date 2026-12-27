@@ -1,6 +1,6 @@
 # The full curriculum
 
-Everything Computey teaches, in order: **18 worlds, 91 units, 498 lessons, 1731 concepts, 2643 hand-written exercises** (144 of them hands-on labs), plus generated ones that change every time.
+Everything Computey teaches, in order: **18 worlds, 91 units, 542 lessons, 1731 concepts, 2714 hand-written exercises** (144 of them hands-on labs), plus generated ones that change every time.
 
 This file is generated from the app’s content. To update it, run `npm run curriculum`.
 
@@ -15,15 +15,15 @@ This file is generated from the app’s content. To update it, run `npm run curr
 | 7 | [Data Forge](#7-data-forge) | Turn messy reality into fuel for models | 23 | 76 |
 | 8 | [Classic Kingdom](#8-classic-kingdom) | Regression, classification and honest scores | 28 | 93 |
 | 9 | [Algorithm Forest](#9-algorithm-forest) | Neighbours, trees, clusters and more | 36 | 132 |
-| 10 | [Neuron City](#10-neuron-city) | Build neural networks from single neurons | 31 | 95 |
-| 11 | [Vision Bay](#11-vision-bay) | Teach computers to see | 29 | 106 |
-| 12 | [Language Lagoon](#12-language-lagoon) | From counting words to transformers | 31 | 118 |
-| 13 | [LLM Lab](#13-llm-lab) | How chatbots are built, tuned and used | 33 | 136 |
-| 14 | [Dream Studio](#14-dream-studio) | Machines that create images, sound and more | 19 | 74 |
-| 15 | [Reward Ridge](#15-reward-ridge) | Learn by trying: reinforcement learning | 23 | 87 |
-| 16 | [Ship It Station](#16-ship-it-station) | Take models out of the notebook and into the world | 27 | 105 |
-| 17 | [Trust Tower](#17-trust-tower) | Fair, explainable, private and safe AI | 23 | 90 |
-| 18 | [The Frontier](#18-the-frontier) | Research topics, deep theory and your career | 41 | 163 |
+| 10 | [Neuron City](#10-neuron-city) | Build neural networks from single neurons | 34 | 95 |
+| 11 | [Vision Bay](#11-vision-bay) | Teach computers to see | 33 | 106 |
+| 12 | [Language Lagoon](#12-language-lagoon) | From counting words to transformers | 35 | 118 |
+| 13 | [LLM Lab](#13-llm-lab) | How chatbots are built, tuned and used | 39 | 136 |
+| 14 | [Dream Studio](#14-dream-studio) | Machines that create images, sound and more | 21 | 74 |
+| 15 | [Reward Ridge](#15-reward-ridge) | Learn by trying: reinforcement learning | 28 | 87 |
+| 16 | [Ship It Station](#16-ship-it-station) | Take models out of the notebook and into the world | 33 | 105 |
+| 17 | [Trust Tower](#17-trust-tower) | Fair, explainable, private and safe AI | 28 | 90 |
+| 18 | [The Frontier](#18-the-frontier) | Research topics, deep theory and your career | 50 | 163 |
 
 ## 1 Boot Up
 
@@ -649,7 +649,8 @@ Tricks that make deep networks work.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Better optimisers | Momentum, RMSProp, Adam | Adaptive learning rate, RMSProp, Adam, AdamW |
-| The optimiser zoo | Nesterov, Adagrad, Lion, Muon | Nesterov momentum, Adagrad, Lion, Muon, Cosine schedule |
+| The optimiser zoo | Nesterov and Adagrad | Nesterov momentum, Adagrad |
+| Lion and Muon | Two newer animals, and a soft landing | Lion, Muon, Cosine schedule |
 | Big batches, big steps | Optimisers for a thousand chips | Linear scaling rule, LARS and LAMB, Natural gradient, Shampoo |
 | Learning rate schedules | Start fast, land softly | Learning rate schedule, Warm-up, Learning rate finder |
 | Normalisation layers | Keep the signals calm | Batch normalisation, Train mode and eval mode, Layer normalisation |
@@ -662,10 +663,12 @@ Stop overfitting, go deeper, fix what breaks.
 |---|---|---|
 | Dropout and friends | Stop big networks from memorising | Dropout, Weight decay, Label smoothing |
 | Residual connections | Shortcuts that made depth possible | Residual connection, Easy identity |
-| A norm for every taste | Group, instance, spectral, tied weights | Group normalisation, Instance normalisation, Spectral normalisation, Weight tying, Stochastic depth |
+| A norm for every taste | Group, instance and spectral norm | Group normalisation, Instance normalisation, Spectral normalisation |
+| Share and skip | Tied weights and missing floors | Weight tying, Stochastic depth |
 | When training goes wrong | A doctor’s kit for sick networks | Gradient clipping, Mixed precision, Overfit one batch |
 | Same or different? | Metric learning, siamese nets, triplets | Metric learning, Siamese network, Triplet loss, Hard negative |
-| The curious cousins | EMA, SAM, hypernetworks and friends | Weight averaging (EMA), Sharpness-aware minimisation, Hypernetwork, Hopfield network, Kolmogorov–Arnold network |
+| The curious cousins | Smooth weights and wide valleys | Weight averaging (EMA), Sharpness-aware minimisation |
+| Networks with odd ideas | Hypernetworks, Hopfield and Kolmogorov | Hypernetwork, Hopfield network, Kolmogorov–Arnold network |
 | Sets, pointers and mixtures | Special shapes for special jobs | Deep Sets, Pointer network, Mixture density network, Memory network |
 
 ### Real tools
@@ -717,9 +720,11 @@ Beyond “what is it?”.
 |---|---|---|
 | Object detection | What and where | Bounding box, Intersection over union, Mean average precision |
 | One look is enough | YOLO, anchors and cleaning up | Two-stage detector, One-stage detector, Anchor box, Non-maximum suppression |
-| Pixel by pixel | Segmentation and U-Net | Semantic segmentation, Instance segmentation, U-Net, Dice score, Promptable segmentation |
+| Pixel by pixel | Give every pixel a name | Semantic segmentation, Instance segmentation |
+| Masks with sharp edges | U-Net, Dice and click-to-cut | U-Net, Dice score, Promptable segmentation |
 | Boxes at every size | Find the bee and the bus in one photo | Feature pyramid, RoI align, DETR, Panoptic segmentation |
-| Pixel magic | Bigger, sharper, in another style | Transposed convolution, Dilated convolution, Super-resolution, Perceptual loss, Style transfer |
+| Pixel magic | Bigger maps, wider eyes | Transposed convolution, Dilated convolution |
+| Sharper, and in another style | Super-resolution and style transfer | Super-resolution, Perceptual loss, Style transfer |
 
 ### Modern vision
 
@@ -749,10 +754,12 @@ Doubt it, turn it, drive with it.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | What did it look at? | Seeing inside a network | Saliency map, Grad-CAM, Shortcut learning, Distribution shift (vision) |
-| Video, 3D and beyond | Seeing in motion and depth | Optical flow, 3D convolution, Pose estimation, Depth estimation, NeRF and Gaussian splatting, OCR |
+| Video, 3D and beyond | Seeing in motion | Optical flow, 3D convolution, Pose estimation |
+| Depth, worlds and words | From one photo to a room you can walk through | Depth estimation, NeRF and Gaussian splatting, OCR |
 | Clouds of points | LiDAR, voxels and PointNet | Point cloud, LiDAR, Voxel, PointNet |
 | Vision in the wild | Doctors, robots and cars | Medical imaging, SLAM, 3D object detection, Action recognition |
-| Eyes before deep learning | Corners, geometry and two eyes | Keypoint, SIFT, Homography, Stereo vision, Object tracking |
+| Eyes before deep learning | Corners and flat views | Keypoint, SIFT, Homography |
+| Two eyes and a chase | Depth from two views, and tracking | Stereo vision, Object tracking |
 | Old-school eyes | How computers saw before networks | Canny edge detector, HOG, Haar cascade, Watershed |
 
 ## 12 Language Lagoon
@@ -770,7 +777,8 @@ Make text countable.
 | More ways to chop | The other tokenisers | WordPiece, Unigram tokeniser, Byte-level model |
 | Bags of words | Count and compare | Bag of words, Stop words, TF-IDF |
 | Predict the next word | Your first language model | Language model, N-gram, Sparsity problem, Perplexity |
-| Tidy up text | Stems, typos and search | Stemming, Lemmatisation, Edit distance, Inverted index, BM25 |
+| Tidy up text | Stems, base forms and typos | Stemming, Lemmatisation, Edit distance |
+| The classic search engine | The inverted index and BM25 | Inverted index, BM25 |
 
 ### Meaning on a map
 
@@ -816,10 +824,12 @@ Choosing words and grading text.
 |---|---|---|
 | Choosing the next word | Greedy, beams and dice | Greedy decoding, Beam search, Temperature, Top-k and top-p |
 | Is this text any good? | BLEU, ROUGE and judges | BLEU, ROUGE, Embedding-based score, Human evaluation |
-| The language toolbox | Classic NLP jobs | Sentiment analysis, Named entity recognition, Topic modelling, Speech recognition, Extractive question answering |
+| The language toolbox | Feelings and names | Sentiment analysis, Named entity recognition |
+| Themes, sound and answers | Topics, speech and finding passages | Topic modelling, Speech recognition, Extractive question answering |
 | Long text, short text | Jobs that turn text into text | Extractive summary, Abstractive summary, Machine translation, Natural language inference |
 | Chatbots before LLMs | How phone robots understand you | Intent classification, Slot filling, Dialogue state |
-| Tags and trees | Grammar for machines | Part-of-speech tagging, Sequence labelling, Conditional random field, Dependency parsing, Coreference resolution |
+| Tags and trees | A label for every word | Part-of-speech tagging, Sequence labelling, Conditional random field |
+| Who belongs to whom? | Grammar trees and pronouns | Dependency parsing, Coreference resolution |
 | The rules of language | Trees, facts and double meanings | Context-free grammar, Constituency parsing, Relation extraction, Word sense disambiguation |
 
 ### Sound and speech
@@ -828,7 +838,8 @@ Words you can hear.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| Sound and speech | From air to words and back | Sampling rate, Fourier transform, Mel spectrogram, CTC loss, Word error rate, Text-to-speech |
+| Sound and speech | From air to pictures | Sampling rate, Fourier transform, Mel spectrogram |
+| Talk to me | CTC, error rate and a voice | CTC loss, Word error rate, Text-to-speech |
 | Who said that? | Voices, pauses and endless listening | Voice activity detection, Speaker recognition, Speaker diarisation, Self-supervised audio |
 | Signals, filters and aliasing | What engineers know about waves | Low-pass filter, Nyquist limit, Aliasing, Convolution theorem |
 
@@ -846,8 +857,10 @@ How a large language model is born.
 | The data recipe | You are what you eat | Data mix, Quality filter, Data annealing, Self-instruct |
 | Scaling laws | Why bigger got better | Scaling law, Compute-optimal training, Emergent ability, FLOPs |
 | Inside a modern LLM | What changed since 2017 | RoPE, RMSNorm, SwiGLU, Mixture of experts |
-| The memory trick | KV cache and long contexts | Context window, KV cache, Grouped-query attention, Sliding-window attention, State space model |
-| Under newer hoods | Latent attention, sparse, long context | Multi-head latent attention, Multi-token prediction, Sparse attention, Context extension, Lost in the middle |
+| The memory trick | KV cache and shared notes | Context window, KV cache, Grouped-query attention |
+| Shorter looks, longer texts | Sliding windows and Mamba | Sliding-window attention, State space model |
+| Under newer hoods | Smaller notes, more guesses | Multi-head latent attention, Multi-token prediction |
+| Endless pages | Sparse looks, stretched rulers, lost words | Sparse attention, Context extension, Lost in the middle |
 
 ### Good manners
 
@@ -856,7 +869,8 @@ From text parrot to helpful assistant.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Instruction tuning | Teach it to answer | Instruction tuning, Chat template, System prompt, Loss masking (chat) |
-| Learning from feedback | RLHF | Preference data, Reward model, RLHF, Reward hacking (LLM), Sycophancy |
+| Learning from feedback | Preferences, a critic and RLHF | Preference data, Reward model, RLHF |
+| When the critic gets fooled | Reward hacking and flattery | Reward hacking (LLM), Sycophancy |
 | DPO and constitutions | Simpler ways to align | DPO, Constitutional AI, RLAIF, Refusal balance |
 | Reward every step | Finer ways to give feedback | Process reward model, Best-of-n, Rejection-sampling fine-tuning, KTO |
 
@@ -871,7 +885,8 @@ Big skills on a small budget.
 | Smaller and faster | Quantisation and distillation | Quantisation, Distillation, Pruning (networks) |
 | Fit it on your laptop | Shrink a giant to four bits | 4-bit weights, GPTQ, AWQ, GGUF |
 | Models that think | Reasoning and test-time compute | Reasoning model, Test-time compute, Verifiable reward, Self-consistency |
-| Fresh from the lab | Synthetic data, GRPO, merging, FlashAttention | Synthetic training data (LLM), Model collapse, GRPO, Model merging, FlashAttention, Continued pretraining |
+| Fresh from the lab | Where new text comes from | Synthetic training data (LLM), Model collapse, Continued pretraining |
+| Averages and shortcuts | GRPO, merging and FlashAttention | GRPO, Model merging, FlashAttention |
 | Strange new models | Ideas that break the rules | Diffusion language model, Mixture of depths, Weak-to-strong generalisation, Model routing |
 
 ### Working with LLMs
@@ -895,7 +910,8 @@ Models that do things.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Agents | Give it hands | Tool use, Agent, Agent memory, Least privilege |
-| Plug it in | ReAct, structured output, MCP, teams | Structured output, ReAct, Model Context Protocol, Tree of thoughts, Multi-agent system |
+| Plug it in | Structured output, ReAct and MCP | Structured output, ReAct, Model Context Protocol |
+| Many thoughts, many helpers | Thought trees and teams of agents | Tree of thoughts, Multi-agent system |
 | The harness | Everything around the model that makes an agent | Agent harness, Context engineering, Compaction, Orchestrator and workers |
 | Agents at work | Let them do things, and check them | Coding agent, Computer use, Trajectory evaluation, Approval step |
 
@@ -907,7 +923,8 @@ Evaluate, protect and serve.
 |---|---|---|
 | How good is it, really? | Evaluating LLMs | Benchmark, Contamination, LLM as a judge, Elo rating |
 | Tricks and attacks | Injection, jailbreaks and safety | Prompt injection, Jailbreak, Red teaming, Guardrail model |
-| Eyes and ears | Multimodal models | Multimodal model, Image tokens, Projection layer, Visual hallucination, Any-to-any model |
+| Eyes and ears | Pictures as words | Multimodal model, Image tokens, Projection layer |
+| Eyes that make things up | Visual hallucination and any-to-any | Visual hallucination, Any-to-any model |
 | Serving millions | Fast and affordable | Time to first token, Continuous batching, Speculative decoding, Prompt caching |
 | A model in pieces | How big services serve millions | Prefill and decode, Paged attention, Disaggregated serving, Multi-LoRA serving |
 
@@ -943,7 +960,8 @@ How modern image generators work.
 |---|---|---|
 | One piece at a time | Autoregressive models and flows | Autoregressive model, Image codebook, Normalising flow, Exact likelihood |
 | A book of tiny tiles | Turn pictures into words | Vector quantisation, VQ-VAE, Masked image generation, WaveNet |
-| Hills and valleys | Energy models and score matching | Energy-based model, Boltzmann machine, Score function, Score matching, Consistency model |
+| Hills and valleys | Energy landscapes | Energy-based model, Boltzmann machine, Score function |
+| Follow the arrows | Score matching and consistency | Score matching, Consistency model |
 | Diffusion | From snow to picture | Forward process, Denoising network, Noise schedule |
 | The maths of diffusion | Closed form, SDE, ODE, DDIM | Closed-form noising, Stochastic differential equation, Reverse process, Probability flow ODE |
 
@@ -953,7 +971,8 @@ Words, edits, speed, and what’s real.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| Say what you want | Text to image | Text conditioning, Classifier-free guidance, Latent diffusion, Negative prompt, ControlNet |
+| Say what you want | Text to image | Text conditioning, Classifier-free guidance, Latent diffusion |
+| Not this, but like that | Negative prompts and sketches | Negative prompt, ControlNet |
 | Edit and remix | Inpainting, image-to-image, DreamBooth | Inpainting, Image-to-image, Personalisation (DreamBooth), Instruction-based editing |
 | Teach it your style | Small add-ons for image models | Style LoRA, Image prompt, Inversion |
 | Faster and beyond | Flow matching, video and music | Few-step sampling, Flow matching, Diffusion transformer, Temporal consistency |
@@ -973,7 +992,8 @@ States, actions and rewards.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Trial and error | Learn like a puppy | Agent and environment, State, action and reward, Delayed reward, Episode |
-| The rules of the game | Markov decision processes | Markov decision process, Markov property, Stochastic transition, Policy, Partial observability |
+| The rules of the game | States, chances and rewards | Markov decision process, Markov property, Stochastic transition |
+| Who decides, and what do you see? | Policies and hidden states | Policy, Partial observability |
 | Now or later? | Return and discount | Return, Discount factor, Reward shaping |
 | How good is it here? | Value functions | State value, Action value, Bellman equation, Optimal policy |
 | Planning ahead | When you know the rules | Value iteration, Policy iteration, Model-based and model-free |
@@ -986,7 +1006,8 @@ No map? No problem.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Explore or exploit? | The slot machine problem | Exploration and exploitation, Multi-armed bandit, Epsilon-greedy, Upper confidence bound |
-| Curious minds | Thompson, context, curiosity, subgoals | Thompson sampling, Contextual bandit, Intrinsic motivation, Hierarchical RL, Inverse reinforcement learning |
+| Curious minds | Thompson, context and curiosity | Thompson sampling, Contextual bandit, Intrinsic motivation |
+| Bosses and mind readers | Subgoals, and guessing what others want | Hierarchical RL, Inverse reinforcement learning |
 | Let it evolve | Learning without slopes | Genetic algorithm, Genetic programming, Particle swarm |
 | Learn from every step | Monte Carlo and TD | Monte Carlo learning, Temporal difference learning, TD error |
 | Q-learning | The classic | Q-learning, SARSA, On-policy and off-policy |
@@ -1009,11 +1030,14 @@ From Go champions to real robots.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Actor and critic | PPO and SAC | Actor–critic, Advantage, PPO, SAC |
-| The fine print of deep RL | n-step, GAE, TD3, decision transformers | N-step return, Generalised advantage estimation, Trust region, TD3, Decision transformer |
+| The fine print of deep RL | n-step, GAE and trust regions | N-step return, Generalised advantage estimation, Trust region |
+| Gloomy critics, wishful text | TD3 and decision transformers | TD3, Decision transformer |
 | Many players at once | Faster and braver actor–critics | A2C, Entropy bonus, Natural policy gradient |
 | AlphaGo and world models | Thinking ahead | Monte Carlo tree search, AlphaGo, Self-play, World model |
-| Even cleverer agents | Traces, Dyna, MuZero, safe RL | Eligibility trace, Dyna, MuZero, Distributional RL, Safe RL |
-| Out in the real world | Imitation, safety and many agents | Imitation learning, Offline reinforcement learning, Sim-to-real gap, Specification gaming, Multi-agent learning |
+| Even cleverer agents | Traces, Dyna and MuZero | Eligibility trace, Dyna, MuZero |
+| Luck, risk and limits | The whole spread of returns, and safety | Distributional RL, Safe RL |
+| Out in the real world | Copying, recordings and simulators | Imitation learning, Offline reinforcement learning, Sim-to-real gap |
+| When agents cheat and compete | Specification gaming and many agents | Specification gaming, Multi-agent learning |
 | Copy the expert | Learn by watching, without falling off the road | Behaviour cloning, DAgger, GAIL, Conservative Q-learning |
 | Team play | Several agents, one goal | Centralised training, Value decomposition, League training |
 
@@ -1040,9 +1064,11 @@ Serve predictions to real people.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Serving a model | Batch, online and APIs | Batch prediction, Online prediction, API, Inference server |
-| Thousands at once | Queues, balancing, scaling | Load balancer, Autoscaling, Message queue, REST and gRPC, Rate limiting |
+| Thousands at once | Balancing, scaling and queues | Load balancer, Autoscaling, Message queue |
+| Letters, calls and limits | REST, gRPC and rate limits | REST and gRPC, Rate limiting |
 | It works on my machine | Docker and CI/CD | Container, Kubernetes, CI/CD, ONNX |
-| Cloud and craft | Where it all runs | Cloud computing, Spot instance, Infrastructure as code, Secret management, Workflow orchestration |
+| Cloud and craft | Rented machines, written down | Cloud computing, Spot instance, Infrastructure as code |
+| Keys and conductors | Secrets, and steps in the right order | Secret management, Workflow orchestration |
 | Faster, please | Latency and throughput | Latency and throughput, Tail latency, Edge deployment, Early exit cascade |
 | AI on tiny things | Phones, browsers and a coin-sized chip | On-device model, TinyML, WebGPU |
 | Release without fear | Shadow, canary and rollback | Shadow deployment, Canary release, Rollback, Feature flag |
@@ -1055,9 +1081,11 @@ Models age like milk.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | The world moves on | Drift | Data drift, Concept drift, Population stability index, Delayed labels |
-| Watch it closely | Monitoring and retraining | Monitoring, Alert fatigue, Retraining trigger, Feedback loop, Continuous training |
+| Watch it closely | Monitors, alarms and retraining | Monitoring, Alert fatigue, Retraining trigger |
+| Models that shape the world | Feedback loops and continuous training | Feedback loop, Continuous training |
 | Feature stores | One source of truth | Feature store, Point-in-time correctness, Freshness, Streaming |
-| LLMs in production | Trace, test, cache, fall back | Tracing, Prompt versioning, Regression set, Semantic cache, Fallback |
+| LLMs in production | Trace, version, test | Tracing, Prompt versioning, Regression set |
+| Remember and fall back | Semantic cache and plan B | Semantic cache, Fallback |
 | Promises to your users | How good is good enough, and what if it fails | Service level objective, Error budget, Incident, Postmortem |
 
 ### Big iron
@@ -1069,10 +1097,12 @@ Train across many machines.
 | Inside a GPU | Why graphics cards rule AI | GPU, GPU memory, Memory bandwidth, GPU utilisation |
 | Numbers for chips | Short numbers, fast wires | bfloat16, FP8, TPU, Interconnect |
 | Feed the beast | Keep a thousand GPUs busy | Data shard, Prefetching, Cluster scheduler |
-| Share the work | Data and model parallelism | Data parallelism, All-reduce, Model parallelism, Pipeline parallelism, Tensor parallelism |
+| Share the work | Copies, whispers and cut-up models | Data parallelism, All-reduce, Model parallelism |
+| Cut the giant | Assembly lines and sliced matrices | Pipeline parallelism, Tensor parallelism |
 | Memory tricks | Fit the giant in | Gradient accumulation, Activation checkpointing, Sharded optimiser (ZeRO), Fault tolerance |
 | Split it even further | More ways to share a giant | Sequence parallelism, Expert parallelism, Gradient compression |
-| Squeeze out the last drop | Compilers and hardware tricks | Graph compiler, Operator fusion, Quantisation-aware training, Structured sparsity, Profiler |
+| Squeeze out the last drop | Measure, fuse, compile | Graph compiler, Operator fusion, Profiler |
+| Train for tight shoes | Quantisation-aware training and sparsity | Quantisation-aware training, Structured sparsity |
 | Tune small, train big | µP: settings that scale | Hyperparameter transfer, µP, Coordinate check |
 | Design a whole system | Put it all together | ML system design, Back-of-envelope estimate, Total cost, Technical debt |
 
@@ -1113,7 +1143,8 @@ Privacy and attacks.
 | Noise as a shield | Differential privacy | Differential privacy, Privacy budget, DP-SGD |
 | Learn without looking | Federated learning | Federated learning, Non-IID data, Secure aggregation |
 | Count without seeing | Work with secrets without knowing them | K-anonymity, Homomorphic encryption, Secure multi-party computation, Trusted execution environment |
-| Fooled by a sticker | Adversarial attacks | Adversarial example, FGSM, Adversarial training, Data poisoning, Backdoor |
+| Fooled by a sticker | Attacks on finished models | Adversarial example, FGSM, Adversarial training |
+| Poison in the data | Poisoning and backdoors | Data poisoning, Backdoor |
 | Stronger shields | Attacks that hit harder, and a proof | PGD attack, Certified robustness, Common corruptions, Model inversion |
 | Take it back | Unlearning, theft and double use | Machine unlearning, Model extraction, Dual use, Licence |
 | Guard your AI app | Where chatbots leak | Prompt leaking, Data exfiltration, Content moderation, Supply-chain attack |
@@ -1125,10 +1156,14 @@ Know your limits.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| I’m not sure | Uncertainty and conformal prediction | Epistemic uncertainty, Aleatoric uncertainty, Conformal prediction, Out-of-distribution detection, Human in the loop |
-| The alignment problem | Make it want what we want | AI alignment, Goodhart’s law, Outer and inner alignment, Scalable oversight, Corrigibility |
-| Watch clever models closely | Deception, evaluations, control | Deceptive alignment, Sandbagging, Dangerous capability evaluation, AI control, Privacy law |
-| Rules and records | Model cards, laws and energy | Model card, Datasheet, Risk-based regulation, Accountability, Carbon footprint |
+| I’m not sure | Two kinds of doubt, and honest sets | Epistemic uncertainty, Aleatoric uncertainty, Conformal prediction |
+| Ask a human | Strange inputs, and people in the loop | Out-of-distribution detection, Human in the loop |
+| The alignment problem | What we say and what we mean | AI alignment, Goodhart’s law, Outer and inner alignment |
+| Who watches the machine? | Oversight and the off switch | Scalable oversight, Corrigibility |
+| Watch clever models closely | Good only when watched? | Deceptive alignment, Sandbagging, Dangerous capability evaluation |
+| Locks and rights | AI control and privacy law | AI control, Privacy law |
+| Rules and records | Labels and laws | Model card, Datasheet, Risk-based regulation |
+| Someone must answer | Responsibility and the electricity bill | Accountability, Carbon footprint |
 | Whose data is it? | Copyright, memory and consent | Copyright, Regurgitation, Data provenance, Opt-out |
 
 ## 18 The Frontier
@@ -1142,7 +1177,8 @@ Special tools for special problems.
 | Lesson | Goal | Concepts |
 |---|---|---|
 | Networks on networks | Graph neural networks | Graph data, Message passing, Graph neural network, Over-smoothing |
-| More from networks | Laplacian, node2vec, knowledge graphs | Graph Laplacian, Node2vec, Graph attention, Link prediction, Knowledge graph |
+| More from networks | Laplacian, walks and attention | Graph Laplacian, Node2vec, Graph attention |
+| Who fits together? | Link prediction and knowledge graphs | Link prediction, Knowledge graph |
 | A zoo of graph networks | Four famous animals | GCN, GraphSAGE, Weisfeiler–Lehman test, Graph transformer |
 | Friends, films and molecules | Bigger graph questions | Community detection, Heterogeneous graph, Graph-level prediction |
 
@@ -1164,9 +1200,11 @@ Why things happen, and who decides.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| Cause and effect | Causal inference | Intervention, Causal graph, Simpson’s paradox, Treatment effect, Natural experiment |
+| Cause and effect | Seeing isn’t doing | Intervention, Causal graph, Simpson’s paradox |
+| How much did it do? | Treatment effects and natural experiments | Treatment effect, Natural experiment |
 | Arrows of cause | Which paths must you close? | Do-operator, Backdoor path, Mediator, Collider |
-| Compare without an experiment | Propensity, differences, instruments | Propensity score, Difference-in-differences, Instrumental variable, Regression discontinuity, Uplift modelling |
+| Compare without an experiment | Twins, trends and nudges | Propensity score, Difference-in-differences, Instrumental variable |
+| Just above, just below | Cut-offs, and whom to convince | Regression discontinuity, Uplift modelling |
 | Cause meets machine learning | Flexible models, honest effects | Doubly robust estimator, Double machine learning, Causal forest, Synthetic control |
 | Games and regret | Nash, minimax and online learning | Nash equilibrium, Minimax, Online learning, Regret |
 | Markets and fair deals | When everybody wants something else | Mechanism design, Second-price auction, Click-through prediction |
@@ -1187,9 +1225,11 @@ Few labels, fast adaptation.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| Just a few examples | Few-shot and meta-learning | Few-shot learning, Prototype network, Meta-learning, MAML, Multi-task learning |
+| Just a few examples | Few-shot, prototypes, shared lessons | Few-shot learning, Prototype network, Multi-task learning |
+| Learning to learn | Meta-learning and MAML | Meta-learning, MAML |
 | Make labels go further | Semi-supervised and active learning | Semi-supervised learning, Pseudo-label, Active learning, Curriculum learning |
-| Learn without forgetting | Continual learning and AutoML | Catastrophic forgetting, Rehearsal, Elastic weight consolidation, AutoML, Neural architecture search |
+| Learn without forgetting | Continual learning | Catastrophic forgetting, Rehearsal, Elastic weight consolidation |
+| Machines that design machines | AutoML and architecture search | AutoML, Neural architecture search |
 | When the world shifts | Why it worked in the lab only | Covariate shift, Label shift, Domain adaptation, Domain generalisation |
 
 ### Why does it work?
@@ -1202,7 +1242,8 @@ The theory of learning.
 | The laws of learning | What are we really doing when we train? | Empirical risk minimisation, Bayes error, Surrogate loss |
 | Can it be learned at all? | PAC and VC dimension | PAC learning, Shattering, VC dimension, Generalisation bound |
 | Four beautiful theorems | Treats for those who love maths | Uniform convergence, Representer theorem, Martingale, James–Stein estimator |
-| Deep learning puzzles | Double descent and grokking | Double descent, Grokking, Implicit regularisation, Neural tangent kernel, Lottery ticket hypothesis |
+| Deep learning puzzles | Double descent and grokking | Double descent, Grokking, Implicit regularisation |
+| Infinite width, lucky tickets | Tangent kernels and lottery tickets | Neural tangent kernel, Lottery ticket hypothesis |
 | Deep ideas in one line | Transport, compression, capacity | Optimal transport, Minimum description length, Information bottleneck, Rademacher complexity |
 | Two clouds, one number | How different are two heaps of data? | Maximum mean discrepancy, Sinkhorn distance, Copula |
 | Few numbers, same signal | When most of it is empty | Compressed sensing, Dictionary learning, Graphical lasso |
@@ -1213,10 +1254,12 @@ Physics, shapes and tomorrow.
 
 | Lesson | Goal | Concepts |
 |---|---|---|
-| Physics and more | Science with machine learning | Physics-informed network, Protein folding, Equivariance, Neural operator, Surrogate model |
+| Physics and more | Laws, proteins and turns | Physics-informed network, Protein folding, Equivariance |
+| Faster than the simulation | Neural operators and surrogates | Neural operator, Surrogate model |
 | Shapes with symmetry | Geometry for machines | Symmetry group, Riemannian manifold, Hyperbolic space, Persistent homology |
 | Layers that melt | Neural ODEs | Differential equation, Euler’s method, Neural ODE |
-| Machines of tomorrow | Symbols, spikes, qubits and bodies | Neuro-symbolic AI, Spiking neural network, Quantum machine learning, Embodied AI, Vision-language-action model |
+| Machines of tomorrow | Symbols, spikes and qubits | Neuro-symbolic AI, Spiking neural network, Quantum machine learning |
+| AI gets a body | Robots that see, read and act | Embodied AI, Vision-language-action model |
 | Old ideas, new life | What came before, and may come back | Expert system, First-order logic, Fuzzy logic, Capsule network |
 
 ### Your turn
@@ -1227,7 +1270,8 @@ Become the expert.
 |---|---|---|
 | Where it changes the world | Weather, medicine, cars and stolen cards | AI weather model, Virtual screening, Self-driving stack, Fraud detection |
 | Read a paper | Without crying | Three-pass reading, Ablation study, Reproducing a paper |
-| Do research | Ask a question nobody has answered | Research question, Fair comparison, Multiple seeds, Negative result, Clear writing |
+| Do research | Sharp questions, fair tests | Research question, Fair comparison, Multiple seeds |
+| Tell the world | Failures worth writing, and clear words | Negative result, Clear writing |
 | Show what you can do | Projects, competitions and portfolio | Portfolio, ML competition, Model demo, Open source contribution |
 | Which job is yours? | Find your place in the field | ML roles, Peer review, STAR answer |
 | Your path from here | Jobs, interviews and staying curious | T-shaped skills, ML interview, Learning in public, Staying current |
