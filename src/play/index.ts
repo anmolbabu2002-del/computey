@@ -221,6 +221,21 @@ import { Keeper } from './w10/keeper';
 import { Pride } from './w10/pride';
 import { Shower } from './w10/shower';
 import { Motorway } from './w10/motorway';
+import { Choir } from './w10/choir';
+import { Cakes } from './w10/cakes';
+import { Football } from './w10/football';
+import { Copier } from './w10/copier';
+import { Floors } from './w10/floors';
+import { Recall } from './w10/recall';
+import { Fork } from './w10/fork';
+import { Clinic } from './w10/clinic';
+import { Selfie } from './w10/selfie';
+import { Tent } from './w10/tent';
+import { Islands } from './w10/islands';
+import { Tailor } from './w10/tailor';
+import { Bricks } from './w10/bricks';
+import { Pixel } from './w10/pixel';
+import { Dinner } from './w10/dinner';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -449,4 +464,19 @@ export const PLAY: Record<string, PlayDef> = {
   'neuron/lion-and-muon': { bg: '#FBDFA8', dark: false, bar: '#CF4A22', el: Pride },
   'neuron/big-batches-big-steps': { bg: '#BDE4F2', dark: false, bar: '#E0503C', el: Shower },
   'neuron/learning-rate-schedules': { bg: '#CFE0EF', dark: false, bar: '#E5484D', el: Motorway },
+  'neuron/normalisation-layers': { bg: '#DCE4FF', dark: false, bar: '#3E7BE0', el: Choir },
+  'neuron/a-norm-for-every-taste': { bg: '#FFE9F1', dark: false, bar: '#E0457B', el: Cakes },
+  'neuron/dropout-and-friends': { bg: '#C9EBC0', dark: false, bar: '#E5484D', el: Football },
+  'neuron/residual-connections': { bg: '#DDE9F7', dark: false, bar: '#2F7FE0', el: Copier },
+  'neuron/share-and-skip': { bg: '#F1E2FC', dark: false, bar: '#8A3FD1', el: Floors },
+  'neuron/networks-with-odd-ideas': { bg: '#D9F1EF', dark: false, bar: '#0E8C8C', el: Recall },
+  'neuron/sets-pointers-and-mixtures': { bg: '#F6E7C6', dark: false, bar: '#DB4B35', el: Fork },
+  'neuron/when-training-goes-wrong': { bg: '#CFEAF0', dark: false, bar: '#2C7BD0', el: Clinic },
+  'neuron/same-or-different': { bg: '#251B45', dark: true, bar: '#FF6FA8', el: Selfie },
+  'neuron/the-curious-cousins': { bg: '#1B2A4A', dark: true, bar: '#FFD257', el: Tent },
+  'neuron/pytorch-tensors': { bg: '#FCE8C8', dark: false, bar: '#E8632B', el: Islands },
+  'neuron/one-line-for-any-product': { bg: '#FBE6EE', dark: false, bar: '#D63E78', el: Tailor },
+  'neuron/your-first-network': { bg: '#E3E9FA', dark: false, bar: '#E5484D', el: Bricks },
+  'neuron/save-load-reuse': { bg: '#BFE3FF', dark: false, bar: '#7D3FC4', el: Pixel },
+  'neuron/the-framework-family': { bg: '#FCEBCF', dark: false, bar: '#D9432F', el: Dinner },
 };

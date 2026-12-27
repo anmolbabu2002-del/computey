@@ -35,8 +35,8 @@ test('every hand-made lesson exists, has its own game and practises all of its i
 
 /** New lessons whose own game is still being built. They are played as cards and questions until then. This list may only shrink. */
 const TODO = readFileSync('tests/games-to-build.txt', 'utf8').split('\n').filter(Boolean);
-test('the first nine worlds are hand-made, except for an honest to-do list', () => {
-  for (const l of WORLDS.slice(0, 9).flatMap(w => w.units).flatMap(u => u.lessons)) assert.ok(games[l.id] || TODO.includes(l.id), l.id);
+test('the first ten worlds are hand-made, except for an honest to-do list', () => {
+  for (const l of WORLDS.slice(0, 10).flatMap(w => w.units).flatMap(u => u.lessons)) assert.ok(games[l.id] || TODO.includes(l.id), l.id);
   for (const id of TODO) { assert.ok(LESSON_BY_ID[id], `${id} is not a lesson`); assert.ok(!games[id], `${id} has its game: take it off the list`); }
 });
 

@@ -111,4 +111,91 @@ module.exports = {
     await taps(c, ['brake', 'brake', 'brake'], 200); await c.wait(600); await wr(c, 'third-0.02', 'third-0.0125'); await c.wait(1100); await wr(c, 'stuck-Raise it tenfold', 'stuck-Lower the rate'); await go(c);
     for (let i = 0; i < 6; i++) { await c.tap('more'); if (i === 2) await c.shot(); } await c.wait(1300); await wr(c, 'rate-4', 'rate-3'); await c.tap('next'); await wr(c, 'nan-Too low', 'nan-Far too high'); await go(c);
   },
+  'normalisation-layers': async c => {
+    await c.wait(600); await c.shot(); await c.tap('calm'); await c.wait(400); await wr(c, 'mid-4', 'mid-0'); await c.wait(900); await c.tap('spread'); await go(c);
+    await c.tap('row-1'); await c.wait(300); await c.shot(); await c.tap('col-0'); await c.wait(500); await c.shot(); await c.wait(1100); await wr(c, 'col-1', 'row-2'); await c.wait(1500); await wr(c, 'col-0', 'row-0'); await c.wait(1600); await go(c);
+    await taps(c, ['ask', 'ask', 'ask'], 500); await c.wait(900); await c.shot(); await c.tap('mode'); await c.wait(500); await taps(c, ['ask', 'ask', 'ask'], 400); await go(c);
+  },
+  'a-norm-for-every-taste': async c => {
+    await wr(c, 'cut-6', 'cut-8'); await taps(c, ['cut-16', 'cut-24'], 300); await c.wait(900); await wr(c, 'n-8', 'n-4'); await go(c);
+    await c.shot(); await taps(c, ['photo-1', 'photo-0'], 300); await c.shot(); await c.tap('photo-2'); await c.wait(1100); await wr(c, 'what-The house', 'what-Light and contrast'); await c.wait(1000); await wr(c, 'job-Read long texts', 'job-Paint a photo like Van Gogh'); await go(c);
+    await taps(c, ['press', 'press'], 400); await c.shot(); await c.tap('press'); await c.wait(1300); await wr(c, 'by-2', 'by-4'); await c.wait(1000); await wr(c, 'entry-8', 'entry-0.5'); await go(c);
+  },
+  'dropout-and-friends': async c => {
+    await c.shot(); await c.tap('play'); await c.wait(1400); await wr(c, 'how-Only the star', 'how-Random gaps'); await c.wait(900); await c.tap('train'); await c.wait(400); await c.shot(); await c.wait(900); await c.tap('train'); await c.wait(1300); await c.tap('train'); await c.wait(2200); await wr(c, 'match-Two of them', 'match-Nobody'); await go(c);
+    await taps(c, ['pl-0', 'pl-7', 'pl-13'], 100); await c.shot(); await taps(c, ['pl-18', 'pl-4', 'pl-9'], 100); await c.wait(1100); await wr(c, 'two-30', 'two-60'); await go(c);
+    await taps(c, ['kick', 'kick'], 150); await c.shot(); await taps(c, ['kick', 'kick', 'kick', 'kick'], 150); await c.wait(900); await wr(c, 'ten-9', 'ten-9.9'); await go(c);
+    await c.shot(); await c.tap('shoot'); await c.wait(500); await wr(c, 'aim-100%', 'aim-90%'); await c.wait(1000); await wr(c, 'cure-Slow training', 'cure-Overconfidence'); await go(c);
+  },
+  'residual-connections': async c => {
+    await taps(c, ['copy', 'copy', 'copy'], 300); await c.shot(); await taps(c, ['copy', 'copy', 'copy', 'copy'], 200); await c.wait(900); await wr(c, 'deep-Yes, always', 'deep-Not like this'); await go(c);
+    await c.shot(); await c.drag('note', .55, .45); await c.wait(500); await wr(c, 'out0-5.5', 'out0-4.5'); await c.wait(1300); await c.tap('note'); await c.wait(500); await wr(c, 'out1-0', 'out1-7'); await c.wait(1200); await go(c);
+    await c.tap('road-0'); await c.wait(1000); await c.shot(); await c.wait(1200); await c.tap('road-1'); await c.wait(2100); await wr(c, 'road-The towns', 'road-The motorway'); await go(c);
+    await wr(c, 'need-no', 'need-yes'); await c.wait(900); await wr(c, 'need-yes', 'need-no'); await c.wait(900); await c.tap('need-yes'); await c.wait(1200); await c.tap('need-no'); await c.wait(1200); await go(c);
+  },
+  'share-and-skip': async c => {
+    await wr(c, 'word-cat', 'word-dog'); await c.wait(1000); await wr(c, 'word-dog', 'word-sun'); await c.wait(1000); await wr(c, 'books-2', 'books-1'); await c.wait(1000); await wr(c, 'save-5 million', 'save-50 million'); await go(c);
+    await c.tap('send'); await c.wait(500); await c.shot(); await taps(c, ['send', 'send'], 500); await c.wait(1100); await wr(c, 'how-A stronger motor', 'how-The shortcut outside'); await go(c);
+    await wr(c, 'avg-10', 'avg-40'); await c.wait(1100); await wr(c, 'all-40', 'all-50'); await go(c);
+  },
+  'networks-with-odd-ideas': async c => {
+    const y = await small(c) ? .4 : .37; await c.shot(); await line(c, [[.2, y], [.8, y], [.8, y + .06], [.2, y + .06], [.2, y + .13], [.8, y + .13], [.8, y + .19], [.2, y + .19]], 8, 8); await c.wait(300); await c.shot(); await c.tap('mem'); await c.wait(500); await c.shot(); await c.wait(2400); await wr(c, 'what-Invented a new one', 'what-Found the stored one'); await go(c);
+    await c.tap('job-0'); await c.wait(500); await c.shot(); await c.wait(700); await c.tap('job-1'); await c.wait(1200); await c.tap('job-2'); await c.wait(2000); await wr(c, 'n-1', 'n-500'); await go(c);
+    const b = await c.board(), sm = b.h < 600, X = i => (40 + i / 4 * (b.w - 80)) / b.w, Y = a => (sm ? .72 : .70) - a * (sm ? .36 : .38), V = [.1, .75, .3, .85, .55]; await line(c, [[X(0), Y(.5)], [X(0), Y(.3)]]); await c.wait(300); await c.shot(); await line(c, [[X(0), Y(.3)], [X(0), Y(.1)]]); for (let i = 1; i < 5; i++) { await line(c, [[X(i), Y(.5)], [X(i), Y(V[i])]]); await c.wait(150); } await c.wait(500); await wr(c, 'learn-Only a weight', 'learn-The curve itself'); await go(c);
+  },
+  'sets-pointers-and-mixtures': async c => {
+    await c.shot(); await taps(c, ['shake', 'shake'], 500); await c.wait(1000); await wr(c, 'why-Lucky shaking', 'why-A sum has no order'); await go(c);
+    const sm = await small(c), y0 = sm ? .36 : .33, h = sm ? .4 : .42, a = [.5, y0 + h * .62]; await line(c, [a, [.74, y0 + h * .1]]); await c.wait(300); await c.shot(); await line(c, [a, [.24, y0 + h * .5]]); await c.wait(500); await c.shot(); await wr(c, 'from-A fixed list', 'from-The places here'); await go(c);
+    await c.tap('drive-left'); await c.wait(2600); await c.shot(); await c.tap('drive-mid'); await c.wait(1100); await c.shot(); await c.wait(1800); await wr(c, 'two-The average', 'two-Two hills'); await go(c);
+    await wr(c, 'note-0', 'note-1'); await c.wait(1300); await c.tap('note-2'); await c.wait(1500); await c.tap('note-0'); await c.wait(1500); await wr(c, 'how-Took the last one', 'how-Compared it with each'); await go(c);
+  },
+  'when-training-goes-wrong': async c => {
+    const b = await c.board(), sm = b.h < 600, R = Math.min(b.w * .72, b.h * .48), cx = b.w * .2, cy = b.h * (sm ? .74 : .71), Q = (k, t = 0) => [(cx + (.84 * Math.cos(t) + .62 * Math.sin(t)) * R * k) / b.w, (cy + (.84 * Math.sin(t) - .62 * Math.cos(t)) * R * k) / b.h];
+    await c.shot(); await line(c, [Q(1), Q(.6)]); await c.wait(300); await c.shot(); await line(c, [Q(1), Q(.1, 2)]); await c.wait(300); await line(c, [Q(1), Q(.15)]); await c.wait(500); await wr(c, 'mul-10', 'mul-0.1'); await go(c);
+    await wr(c, 'half-12 GB', 'half-6 GB'); await c.wait(2400); await wr(c, 'tiny-1.0001', 'tiny-1'); await c.wait(1000); await wr(c, 'cure-Skip small steps', 'cure-Keep a 32-bit copy'); await go(c);
+    await c.tap('test'); await c.wait(2300); await wr(c, 'dg0-Needs more data', 'dg0-Healthy!'); await c.wait(1300); await c.tap('test'); await c.wait(2300); await wr(c, 'dg1-Healthy!', 'dg1-There’s a bug'); await c.wait(1300); await wr(c, 'ln-40', 'ln-2.3'); await go(c);
+    await wr(c, 'tx-2', 'tx-0'); await c.wait(1000); for (const i of [1, 2, 3]) { await c.tap('tx-' + i); await c.wait(1200); } await go(c);
+  },
+  'same-or-different': async c => {
+    await c.drag('face', .85, .7); await c.wait(300); await c.shot(); const y = await small(c) ? .48 : .45; await c.drag('face', .62, y + .05); await c.wait(400); await c.drag('face', .85, y + .2); await c.wait(400); await c.drag('face', .4, y + .06); await c.wait(400); await c.drag('face', .14, y - .1); await c.wait(1100); await wr(c, 'ask-Who is this?', 'ask-Same as before?'); await go(c);
+    await wr(c, 'share-Nothing at all', 'share-All their weights'); await c.wait(1200); await swipe(c, -1); await c.shot(); await swipe(c, 1); await swipe(c, -1); await swipe(c, 1); await go(c);
+    await c.drag('stranger', .56, .5); await c.wait(400); await c.shot(); await c.drag('stranger', .8, .5); await c.wait(500); await wr(c, 'zero-−0.3', 'zero-0'); await c.wait(1100); await wr(c, 'tenth-1.1', 'tenth-0.1'); await go(c);
+    await wr(c, 'hn-0', 'hn-1'); await go(c);
+  },
+  'the-curious-cousins': async c => {
+    for (let i = 0; i < 7; i++) await c.tap('walk'); await c.wait(900); await wr(c, 'use-The pink one', 'use-The yellow one'); await c.wait(1000); await wr(c, 'eleven-19', 'eleven-11'); await go(c);
+    await c.shot(); await c.tap('camp-0'); await c.wait(1600); await c.shot(); await c.wait(2400); await c.tap('camp-1'); await c.wait(2400); await wr(c, 'why-It was deeper', 'why-Its ground is flat'); await go(c);
+    await c.shot(); await c.tap('look'); await c.wait(400); await c.tap('look'); await c.wait(400); await c.shot(); await c.tap('look'); await c.wait(1300); await wr(c, 'two-1', 'two-2'); await go(c);
+  },
+  'pytorch-tensors': async c => {
+    await wr(c, 'egg-2-0', 'egg-0-0'); await taps(c, ['egg-0-1', 'egg-0-2', 'egg-1-0', 'egg-1-1', 'egg-1-2'], 100); await c.wait(1100); await wr(c, 'sum-tensor(5.)', 'sum-tensor(6.)'); await go(c);
+    await c.shot(); await c.tap('run'); await c.wait(500); await c.shot(); await c.drag('x', .65, await small(c) ? .5 : .47); await c.wait(400); await c.tap('run'); await c.wait(500); await wr(c, 'gpu-It has nicer colours', 'gpu-Thousands of sums at once'); await go(c);
+    await taps(c, ['deal', 'deal', 'deal'], 400); await c.wait(1100); await wr(c, 'shuf-More cats', 'shuf-Shuffling'); await c.wait(900); await taps(c, ['deal', 'deal', 'deal'], 400); await c.wait(1900); await wr(c, 'who-Dataset', 'who-DataLoader'); await go(c);
+    await taps(c, ['roll', 'roll', 'roll'], 100); await c.shot(); await taps(c, ['roll', 'roll', 'roll', 'roll'], 100); await c.wait(1000); await wr(c, 'view-(32, 28)', 'view-(32, 784)'); await go(c);
+  },
+  'one-line-for-any-product': async c => {
+    const y = await small(c) ? .45 : .43; await c.drag('cloth-1', .58, y); await c.wait(300); await c.shot(); await c.drag('cloth-0', .58, y); await c.wait(600); await c.shot(); await wr(c, 'stay-i and j', 'stay-i and k'); await go(c);
+    await taps(c, ['key-j', 'sew'], 200); await c.shot(); await taps(c, ['key-del', 'key-i', 'sew'], 200); await c.shot(); await c.wait(1400); await taps(c, ['key-j', 'sew'], 200); await c.wait(1500); await c.tap('sew'); await c.wait(1700); await taps(c, ['key-i', 'key-j', 'sew'], 200); await c.wait(300); await taps(c, ['key-del', 'key-del', 'key-j', 'key-i', 'sew'], 150); await c.wait(1500); await go(c);
+    await wr(c, 'b-64 lines of code', 'b-A b everywhere'); await c.wait(900); await wr(c, 'five-8', 'five-5'); await go(c);
+    await c.shot(); await taps(c, ['cut', 'cut'], 200); await c.shot(); await taps(c, ['cut', 'cut'], 200); await c.wait(900); await wr(c, 'glue-28', 'glue-196'); await go(c);
+  },
+  'your-first-network': async c => {
+    await wr(c, 'brick-0', 'brick-1'); await c.wait(300); await wr(c, 'brick-1', 'brick-2'); await c.wait(300); await wr(c, 'brick-1', 'brick-0'); await c.wait(1100); await wr(c, 'fwd-Where to save it', 'fwd-How data flows through'); await go(c);
+    await wr(c, 'wires-912', 'wires-100,352'); await c.wait(900); await wr(c, 'bias-1', 'bias-128'); await c.wait(900); await wr(c, 'all-100,352', 'all-100,480'); await go(c);
+    await c.shot(); await c.tap('soft'); await c.wait(400); await c.shot(); await c.tap('soft'); await c.wait(500); await c.shot(); await c.wait(1300); await wr(c, 'raw-The chances', 'raw-The raw scores'); await go(c);
+    const b = await c.board(), sm = b.h < 600, z = Math.min(b.w * .62, b.h * .38), P = (x, y) => [((b.w - z) / 2 + x * z) / b.w, ((sm ? .33 : .3) * b.h + y * z) / b.h];
+    for (let i = 0; i < 4; i++) { await line(c, i % 2 ? [P(.5, .12), P(.5, .88)] : [P(.25, .15), P(.75, .15), P(.45, .9)], 5, 6); await c.wait(400); await c.shot(); await c.tap(i ? 'read-yes' : 'read-no'); await c.wait(500); } await go(c);
+  },
+  'save-load-reuse': async c => {
+    await wr(c, 'do-walk', 'do-save'); await c.wait(900); await c.tap('do-save'); await c.wait(1100); await wr(c, 'do-save', 'do-walk'); await c.wait(900); await c.tap('do-save'); await c.wait(1100); await c.tap('do-walk'); await c.wait(1400); await wr(c, 'load-78%', 'load-81%'); await go(c);
+    const sm = await small(c), b = await c.board(), y = i => (sm ? .35 : .32) + (i + .5) * (sm ? 48 : 60) / b.h; await c.drag('block', .5, y(0)); await c.wait(300); await c.shot(); for (const i of [2, 0, 1]) { await c.drag('block', .5, y(i)); await c.wait(400); } await c.wait(900); await wr(c, 'mis-no error at all', 'mis-size mismatch'); await go(c);
+    await c.shot(); await c.tap('from-0'); await c.wait(2100); await c.tap('from-1'); await c.wait(2200); await wr(c, 'why-It’s a bigger file', 'why-It has seen millions'); await go(c);
+    await wr(c, 'it-1', 'it-0'); await taps(c, ['it-2', 'it-4'], 400); await go(c);
+  },
+  'the-framework-family': async c => {
+    await c.shot(); await taps(c, ['fam-0', 'fam-1'], 300); await c.shot(); await taps(c, ['fam-2', 'fam-3'], 300); await go(c);
+    await wr(c, 'who-2', 'who-1'); await c.wait(1000); await c.tap('who-0'); await c.wait(1300); await c.tap('who-3'); await c.wait(1300); await wr(c, 'who-1', 'who-2'); await c.wait(1100); await go(c);
+    await c.shot(); await c.tap('wave'); await c.wait(400); await wr(c, 'tr0-9', 'tr0-6'); await c.wait(1200); await c.tap('wave'); await c.wait(400); await wr(c, 'tr1-36', 'tr1-[1, 4, 9]'); await c.wait(1200); await c.tap('wave'); await c.wait(400); await wr(c, 'tr2-The result', 'tr2-Only the speed'); await c.wait(1200); await go(c);
+    await wr(c, 'jar-2', 'jar-1'); await c.wait(300); await wr(c, 'chk-How long its name is', 'chk-Licence and model card'); await go(c);
+  },
 };
