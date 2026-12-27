@@ -1,0 +1,38 @@
+import React, { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { At, Burst, Emo, Go, Hand, P, Pop, Say, T, buzz, sfx, useAfter, useIdle } from '../kit';
+import { S, Stage } from '../w06/bits';
+import { AR, Cells, Tap, World, go4, q4, solve } from './bits';
+
+/* Where on the island is it good to be? Values flow back from the treasure, and a fox follows the biggest number. */
+const DK = '#123A3A', RD = '#C8321F', GN = '#0B8A5B', YL = '#FFC93C', BL = '#2F7DE1';
+export const HeatMap = ({ g, W, H }: P) => <Stage g={g} W={W} H={H} L={L} />;
+const heat = (v: number) => { const t = Math.max(0, Math.min(1, v / 100)); return `rgb(${Math.round(222 + 33 * t)},${Math.round(238 - 65 * t)},${Math.round(214 - 150 * t)})`; };
+const IS: World = { n: 5, m: 4, wall: [6, 11, 13], pay: { 4: 100, 14: -100 }, y: .9 }, PL = [3, 7, 10], NM = ['A', 'B', 'C'], OR = [0, 1, 2];
+/** Three camps. Their true values come from really solving the island. */
+function Camps({ g, W, H, on, p }: S) {
+  const [m, setM] = useState<number[]>([]), sm = H < 600, c = Math.min((W - 28) / 5, H * .115), x0 = W / 2 - 2.5 * c, y0 = H * (sm ? .36 : .35), V = useMemo(() => solve(IS), []), done = m.length > 2, idle = useIdle(m.length, 4000);
+  const tap = (k: number) => { const i = PL.indexOf(k); if (done || i < 0 || m.includes(i)) return; if (i !== OR[m.length]) { g.no('state-value', 'ca' + m.length, 'Count the steps to the treasure from there!'); return; } const q = [...m, i]; setM(q); sfx(('correct' + q.length) as any); buzz('light'); p(q.length / 3); if (q.length === 1) g.ok('state-value', 'ca', 'One step from the treasure. What a spot!'); if (q.length === 3) { sfx('win'); g.ok('state-value', 'end', 'The closer to the gold, the better!'); } };
+  return <><Cells x={x0} y={y0} c={c} n={5} m={4} r={10} bg={(i, j) => { const k = j * 5 + i; return IS.wall.includes(k) ? '#8A9A86' : k === 14 ? '#F6B7A8' : done && !(k in IS.pay) ? heat(V[k]) : '#E6F2D8'; }} tap={(i, j) => tap(j * 5 + i)} put={(i, j) => { const k = j * 5 + i, a = PL.indexOf(k); return IS.wall.includes(k) ? <Emo e="⛰️" s={c * .56} /> : k === 4 ? <Emo e="💰" s={c * .6} /> : k === 14 ? <Emo e="🐊" s={c * .6} /> : a >= 0 ? <View style={{ alignItems: 'center' }}>{m.includes(a) ? <Pop><T w="h" s={c * .34} c={DK}>{Math.round(V[k])}</T></Pop> : <><Emo e="⛺" s={c * .42} /><T w="h" s={14} c={RD}>{NM[a]}</T></>}</View> : done ? <T w="h" s={c * .26} c={DK}>{Math.round(V[k])}</T> : null; }} />
+    <Say c={DK} hi={RD} s={done ? '**State value**: how much reward you can expect if you start here. Every place has its number.' : 'Each step costs 10 % of the treasure. At which camp would you like to start? Tap **the best one first**!'} />{idle && !done && (() => { const k = PL[OR[m.length]]; return <Hand x={x0 + (k % 5 + .5) * c} y={y0 + (Math.floor(k / 5) + .5) * c} />; })()}{done && <Go s="How to work it out" on={on} />}</>;
+}
+const VAL = [100, 90, 81, 73, 66], TK = [81, 73, 95, 90, 66, 50];
+/** Value here = reward now + 0.9 × value of the next place. Backwards, one after the other. */
+function Backwards({ g, W, H, on, p }: S) {
+  const [n, setN] = useState(1), sm = H < 600, done = n > 4, c = (W - 30) / 5, y = H * (sm ? .47 : .44), idle = useIdle(n, 4000), left = TK.filter(v => !VAL.slice(0, n).includes(v));
+  const tap = (v: number) => { if (done) return; if (v !== VAL[n]) { g.no('bellman-equation', 'ba' + n, v > VAL[n] ? `Too much! Take 10 % off the ${VAL[n - 1]}.` : `Too little! Take only 10 % off the ${VAL[n - 1]}.`); return; } setN(n + 1); sfx(('correct' + n) as any); buzz('light'); p(n / 4); if (n === 1) g.ok('bellman-equation', 'ba', '0.9 × 100 = 90. And now from the 90!'); if (n === 4) { sfx('win'); g.ok('bellman-equation', 'end', 'Each place only asked its neighbour!'); } };
+  return <>{VAL.map((v, i) => { const k = 4 - i, x = 15 + (k + .5) * c, me = i === n && !done; return <At key={v} x={x} y={y} w={c - 5} h={c * 1.5}><View style={{ width: c - 6, height: c * 1.3, borderRadius: 14, backgroundColor: i < n ? heat(v) : '#fff', borderWidth: me ? 4 : 0, borderColor: YL, alignItems: 'center', justifyContent: 'center' }}><Emo e={i ? '👣' : '💰'} s={c * .36} />{i < n ? <Pop><T w="h" s={c * .36} c={DK}>{v}</T></Pop> : <T w="h" s={c * .36} c="#9DB3A8">?</T>}</View></At>; })}{VAL.slice(1).map((_, i) => i < n - 1 || (i === n - 1 && !done) ? <At key={i} x={15 + (4 - i) * c} y={y - c * .92} w={c} h={26}><T w="h" s={14} c={RD}>× 0.9</T></At> : null)}
+    {!done && left.map((v, i) => <Tap key={v} x={W * (.2 + (i % 3) * .3)} y={H * (sm ? .7 : .67) + Math.floor(i / 3) * (sm ? 62 : 78)} w={W * .27} h={sm ? 54 : 66} id={'val-' + v} label={String(v)} on={() => tap(v)} r={30} bg={BL}><T w="h" s={24} c="#fff">{v}</T></Tap>)}
+    <Say c={DK} hi={RD} s={done ? '**Bellman equation**: value here = reward now + discounted value of the next state.' : 'Nobody needs to know the whole way. Which number belongs in the **ringed** field? One step costs 10 %.'} />{idle && !done && (() => { const i = left.indexOf(VAL[n]); return <Hand x={W * (.2 + (i % 3) * .3)} y={H * (sm ? .7 : .67) + Math.floor(i / 3) * (sm ? 62 : 78)} />; })()}{done && <Go s="Follow the numbers" on={on} />}</>;
+}
+const FX: World = { n: 4, m: 4, wall: [5, 9], pay: { 3: 100, 7: -100 }, y: .9 };
+/** The four numbers around the fox are the real Q values of its field. */
+function Fox({ g, W, H, p }: S) {
+  const [k, setK] = useState(12), [tr, setTr] = useState<number[]>([]), after = useAfter(), sm = H < 600, c = Math.min((W - 28) / 4, H * .115), x0 = W / 2 - 2 * c, y0 = H * (sm ? .34 : .34), V = useMemo(() => solve(FX), []), q = q4(FX, V, k), mx = Math.max(...q), done = k === 3, idle = useIdle(k, 3000), n = tr.length;
+  const step = (d: number) => { if (done) return; if (q[d] < mx - .01) { g.no('action-value', 'fo' + k, q[d] < 0 ? 'Straight into the crocodile? Look at the number!' : `${Math.round(q[d])} is worse than ${Math.round(mx)}. Take the biggest!`); return; } const j = go4(FX, k, d); setTr([...tr, k]); setK(j); sfx('tick'); buzz('light'); p((n + 1) / 6); if (n === 0) g.ok('action-value', 'fo', 'The biggest number shows the way!'); if (j === 3) after(300, () => { sfx('win'); buzz('ok'); g.ok('optimal-policy', 'fo', 'Best move on every field: perfect way!'); }); };
+  const yb = y0 + 4 * c + (sm ? 8 : 18), bh = sm ? 42 : 58;
+  return <><Cells x={x0} y={y0} c={c} n={4} m={4} r={10} bg={(i, j) => { const f = j * 4 + i; return FX.wall.includes(f) ? '#8A9A86' : f === 7 ? '#F6B7A8' : tr.includes(f) ? '#BDF0CB' : f === k ? '#FFE79A' : '#E6F2D8'; }} put={(i, j) => { const f = j * 4 + i; return FX.wall.includes(f) ? <Emo e="⛰️" s={c * .5} /> : f === 3 && !done ? <Emo e="💰" s={c * .56} /> : f === 7 ? <Emo e="🐊" s={c * .56} /> : null; }} /><At x={x0 + (k % 4 + .5) * c} y={y0 + (Math.floor(k / 4) + .5) * c} w={c} h={c}><Emo e="🦊" s={c * .6} /></At>
+    {!done && [2, 0, 1, 3].map((d, i) => <Tap key={d} x={W * (.14 + i * .24)} y={yb + bh / 2} w={W * .225} h={bh} id={'q-' + d} label={`${['up', 'down', 'left', 'right'][d]}, worth ${Math.round(q[d])}`} on={() => step(d)} r={16} bg={q[d] < 0 ? '#FFD0C8' : '#fff'}><T w="h" s={sm ? 17 : 20} c={DK}>{AR[d]} {Math.round(q[d])}</T></Tap>)}
+    <Say c={DK} hi={RD} s={done ? '**Action value** Q: what an action is worth here. **Optimal policy**: always take the biggest one.' : 'The keys show what each step is **worth from here**. Lead the fox home, always by the best number!'} />{idle && !done && <Hand x={W * (.14 + [2, 0, 1, 3].indexOf(q.indexOf(mx)) * .24)} y={yb + bh / 2 + 6} />}<Burst x={x0 + 3.5 * c} y={y0 + c / 2} k={done ? 1 : 0} n={18} r={130} c={[YL, GN, RD]} />{done && <Go s="Finish" on={() => g.end()} />}</>;
+}
+const L = [Camps, Backwards, Fox];

@@ -398,6 +398,14 @@ import { Untangle } from './w14/untangle';
 import { Studio3 } from './w14/studio3';
 import { RealFake } from './w14/realfake';
 import { Critics } from './w14/critics';
+import { MarsRover } from './w15/marsrover';
+import { Penguins } from './w15/penguins';
+import { Cups } from './w15/cups';
+import { Icecream } from './w15/icecream';
+import { HeatMap } from './w15/heatmap';
+import { Ripple } from './w15/ripple';
+import { Thinker } from './w15/thinker';
+import { Ponds } from './w15/ponds';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -769,6 +777,14 @@ export const PLAY: Record<string, PlayDef> = {
   'dream/sound-shape-and-film': { bg: '#F3E6FA', dark: false, bar: '#8B3FC4', el: Studio3 },
   'dream/real-or-fake': { bg: '#E3EAF6', dark: false, bar: '#2F7DE1', el: RealFake },
   'dream/grade-the-artist': { bg: '#FBE6DC', dark: false, bar: '#C8321F', el: Critics },
+  'reward/trial-and-error': { bg: '#F9DCC4', dark: false, bar: '#C8321F', el: MarsRover },
+  'reward/the-rules-of-the-game': { bg: '#E8F6FC', dark: false, bar: '#2F7DE1', el: Penguins },
+  'reward/who-decides-and-what-do-you-see': { bg: '#EEF5D8', dark: false, bar: '#0B8A5B', el: Cups },
+  'reward/now-or-later': { bg: '#FCE3EC', dark: false, bar: '#D0342C', el: Icecream },
+  'reward/how-good-is-it-here': { bg: '#D8EFEA', dark: false, bar: '#0B8A5B', el: HeatMap },
+  'reward/planning-ahead': { bg: '#17344F', dark: true, bar: '#FFD23F', el: Ripple },
+  'reward/search-before-you-move': { bg: '#F8ECD2', dark: false, bar: '#C8321F', el: Thinker },
+  'reward/explore-or-exploit': { bg: '#DDF0F7', dark: false, bar: '#2F7DE1', el: Ponds },
   'neuron/meet-the-neuron': { bg: '#FFC3D6', dark: false, bar: '#E0457B', el: Sneeze },
   'neuron/logic-with-neurons': { bg: '#BFE0F7', dark: false, bar: '#8A3FD1', el: Castle },
   'neuron/activation-functions': { bg: '#CDEBC5', dark: false, bar: '#E8622C', el: Straw },
