@@ -3,6 +3,8 @@ import { Animated, KeyboardAvoidingView, Platform, TextInput, View } from 'react
 import { CONCEPTS, LESSONS, WORLDS } from '../content';
 import { sfx } from '../audio';
 import { useStore } from '../store';
+import { bringBack, readCopy } from '../store/backup';
+import { pick } from '../studio/share';
 import { F, useTheme } from '../theme';
 import { Icon, IconName } from '../ui/Icon';
 import { Mascot, Mood } from '../ui/Mascot';
@@ -22,9 +24,10 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const th = useTheme(), s = useStore(), [i, setI] = useState(0), [why, setWhy] = useState(-1), [from, setFrom] = useState(-1), [goal, setGoal] = useState(30), [name, setName] = useState(''), fade = useRef(new Animated.Value(1)).current;
   const go = (n: number) => { sfx(n > i ? 'whoosh' : 'tap'); setI(n); };
   useEffect(() => { fade.setValue(0); Animated.timing(fade, { toValue: 1, duration: 280, useNativeDriver: ND }).start(); }, [i]);
+  const [note, setNote] = useState(''), back = async () => { const f = await pick(12e6); if (!f) return; const c = 'why' in f ? null : readCopy(f.text); if (!c) { setNote('why' in f ? f.why : 'That file is not a Computey copy.'); return; } await bringBack(c); sfx('levelup'); };
   const end = () => { s.set({ onboarded: true, name: name.trim(), why: why >= 0 ? WHY[why][0] : '', goal }); s.tick(); sfx('unlock'); onDone(); };
   const steps: { say: string; mood: Mood; ok: boolean; cta: string; body?: React.ReactNode; big?: boolean }[] = [
-    { big: true, mood: 'happy', say: '', ok: true, cta: 'Let’s go!', body: <View style={{ gap: 10, alignItems: 'center' }}><T w="h" s={40} c={th.primary} a="center">Computey</T><T w="h" s={21} a="center">Learn machine learning from absolute zero. 1% at a time.</T><T w="b" s={16} c={th.sub} a="center">{WORLDS.length} worlds · {LESSONS.length} tiny lessons · {CONCEPTS.length} big ideas</T></View> },
+    { big: true, mood: 'happy', say: '', ok: true, cta: 'Let’s go!', body: <View style={{ gap: 10, alignItems: 'center' }}><T w="h" s={40} c={th.primary} a="center">Computey</T><T w="h" s={21} a="center">Learn machine learning from absolute zero. 1% at a time.</T><T w="b" s={16} c={th.sub} a="center">{WORLDS.length} worlds · {LESSONS.length} tiny lessons · {CONCEPTS.length} big ideas</T><Btn testID="ob-back" ghost label="I have a saved copy" color={th.sub} onPress={() => void back()} />{!!note && <T w="b" s={14.5} c={th.sub} a="center">{note}</T>}</View> },
     { mood: 'excited', say: 'Hi! I’m **Axi**. I’m an axolotl: I can grow new brain cells. Want to grow some too? What’s your name?', ok: true, cta: name.trim() ? `I’m ${name.trim()}!` : 'Stay mysterious', body: <TextInput testID="name" accessibilityLabel="Your name" value={name} onChangeText={t => setName(t.slice(0, 18))} placeholder="Your name" placeholderTextColor={th.faint} returnKeyType="done" onSubmitEditing={() => go(2)} style={{ height: 60, borderRadius: 18, borderWidth: 2, borderColor: th.line, backgroundColor: th.soft, paddingHorizontal: 18, fontFamily: F.h, fontSize: 22, color: th.ink, ...({ outlineStyle: 'none' } as any) }} /> },
     { mood: why >= 0 ? 'love' : 'think', say: why >= 0 ? WHY[why][2] : `${name.trim() ? `Great to meet you, **${name.trim()}**! ` : ''}Why do you want to learn machine learning?`, ok: why >= 0, cta: 'Continue', body: <Pick rows={WHY.map(w => [w[0], w[1]])} v={why} on={setWhy} /> },
     { mood: from >= 0 ? 'cool' : 'think', say: from >= 0 ? FROM[from][2] : 'Where are you starting from? Every answer is a good answer.', ok: from >= 0, cta: 'Continue', body: <Pick rows={FROM.map(w => [w[0], w[1]])} v={from} on={setFrom} /> },

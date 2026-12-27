@@ -4,6 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Outfit } from '../ui/Mascot';
 import { Grade, Mem, firstMemory, review, stage } from '../engine/memory';
 import { ACHIEVEMENTS, DEMOTE, PROMOTE, QUEST_GEMS, Quest, Stats, TIERS, leagueBoard, levelOf, questsFor, tierOf } from '../engine/rewards';
+import { safe } from './safe';
 import { sane } from './sane';
 import { addDays, clamp, dayKey, daysBetween, weekKey } from '../engine/util';
 
@@ -31,7 +32,7 @@ type Actions = {
   set: (p: Partial<Data>) => void; setting: (p: Partial<Data['settings']>) => void; tick: () => void;
   loseHeart: () => void; addHearts: (n: number) => void; buy: (cost: number, p: (d: Data) => Partial<Data>) => boolean;
   finish: (r: Result) => Reward; claimQuest: (i: number) => number; openChest: (id: string) => number;
-  toggleProject: (id: string, step: number, total: number) => boolean; togglePaper: (id: string) => void; bump: (k: keyof Stats, v?: number, max?: boolean) => void; reset: () => void;
+  toggleProject: (id: string, step: number, total: number) => boolean; togglePaper: (id: string) => void; bump: (k: keyof Stats, v?: number, max?: boolean) => void; reset: () => void; /** Puts a saved copy in place of everything here. */ restore: (saved: unknown) => void;
 };
 export type State = Data & Actions;
 
@@ -42,6 +43,7 @@ const fresh = (): Data => ({
   settings: { sound: true, haptics: true, dark: false, calm: false, hearts: true, remind: null },
 });
 
+const KEY = 'computey-v1', disk = safe(AsyncStorage);
 export const useStore = create<State>()(persist((set, get) => ({
   ...fresh(),
   set: p => set(p),
@@ -165,9 +167,10 @@ export const useStore = create<State>()(persist((set, get) => ({
     return false;
   },
   togglePaper: id => { const s = get(), papers = { ...s.papers }; if (papers[id]) delete papers[id]; else papers[id] = true; set({ papers, stats: { ...s.stats, papers: Math.max(s.stats.papers, Object.keys(papers).length) } }); awardBadges(set, get); },
-  reset: () => set({ ...fresh(), ready: true }),
+  reset: () => { set({ ...fresh(), weekNews: undefined, ready: true }); void disk.forget(KEY); },
+  restore: saved => { set({ weekNews: undefined, ...sane(saved, fresh()), onboarded: true, ready: true }); get().tick(); awardBadges(set, get); },
 }), {
-  name: 'computey-v1', storage: createJSONStorage(() => AsyncStorage), version: 1,
+  name: KEY, storage: createJSONStorage(() => disk), version: 1,
   partialize: s => { const o: any = {}; for (const k in s) if (typeof (s as any)[k] !== 'function' && k !== 'ready') o[k] = (s as any)[k]; return o; },
   merge: (saved: any, cur) => sane(saved, cur as any) as State,
   onRehydrateStorage: () => () => { setTimeout(() => { useStore.setState({ ready: true }); useStore.getState().tick(); }, 0); },

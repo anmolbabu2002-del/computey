@@ -68,7 +68,8 @@
         }
       ],
       "expo-system-ui",
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/storage"
     ]
   }
 }

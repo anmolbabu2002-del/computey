@@ -43,7 +43,7 @@ export function Folder({ sh, dir, go, onOpen, save, w }: { sh: Shell; dir: strin
     <Sheet open={!!menu} onClose={() => setMenu(null)} color={D.bg}>{menu && <View style={{ gap: 9 }}><T w="h" s={20} c={D.ink} n={1}>{base(menu)}</T>
       {([['rename', '✏️', 'Rename', () => { const p = menu; setMenu(null); setTimeout(() => rename(p), 250); }], ['copy', '📑', 'Make a copy', () => copy(menu)], ...(folder(menu) || pic ? [] : [['send', '📤', 'Send or save it', async () => { const p = menu; setMenu(null); if (!(await send(p, sh.files[p]))) say('This phone can’t share files.'); }]]), ['delete', '🗑️', 'Delete', () => remove(menu)]] as [string, string, string, () => void][]).map(([id, e, n, f]) => <Tap key={id} id={'do-' + id} label={n} on={() => { void f(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: D.card, borderRadius: 16, paddingHorizontal: 14, height: 54 }}><Emo e={e} s={23} /><T w="h" s={17} c={id === 'delete' ? '#FF9AA8' : D.ink}>{n}</T></Tap>)}
     </View>}</Sheet>
-    <Sheet open={!!ask} onClose={() => setAsk(null)} color={D.bg}>{ask && <Name k={ask} w={w} onDone={() => setAsk(null)} />}</Sheet>
+    <Sheet open={!!ask} onClose={() => setAsk(null)} color={D.bg} top>{ask && <Name k={ask} w={w} onDone={() => setAsk(null)} />}</Sheet>
   </View>;
 }
 function Name({ k, onDone }: { k: Ask; w: number; onDone: () => void }) {

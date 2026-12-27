@@ -16,10 +16,10 @@ export async function send(path: string, text: string): Promise<boolean> {
 }
 export const BIG = 1e6;
 /** Lets the user pick a file. Gives the reason when it can't be used. */
-export async function pick(): Promise<{ name: string; text: string } | { why: string } | null> {
+export async function pick(max = BIG): Promise<{ name: string; text: string } | { why: string } | null> {
   try {
     const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: false }); if (r.canceled || !r.assets[0]) return null; const a = r.assets[0], name = a.name.replace(/[/\\]/g, '-').replace(/^\.+/, '') || 'file.txt';
-    if ((a.size ?? 0) > BIG) return { why: 'That file is over 1 MB. Try a smaller piece of it.' }; const text = Platform.OS === 'web' ? await a.file!.text() : await new File(a.uri).text();
+    if ((a.size ?? 0) > max) return { why: `That file is over ${Math.round(max / 1e6)} MB. Try a smaller piece of it.` }; const text = Platform.OS === 'web' ? await a.file!.text() : await new File(a.uri).text();
     if (text.includes('\0') || (text.match(/\uFFFD/g)?.length ?? 0) > 4) return { why: 'Only text files work here: .py, .ipynb, .csv, .json, .txt or .md' }; return { name, text: text.replace(/\r\n/g, '\n') };
   } catch { return { why: 'That file could not be opened.' }; }
 }

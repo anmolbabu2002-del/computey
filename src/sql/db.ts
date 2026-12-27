@@ -26,7 +26,7 @@ const like = (s: string, p: string, glob: boolean, esc?: string) => { let r = ''
 const conj = (e?: Ex): Ex[] => (!e ? [] : e.k === 'bin' && e.o === 'AND' ? [...conj(e.a), ...conj(e.b)] : [e]);
 /** Visits every part of an expression, but not the inside of subqueries. */
 const visit = (e: any, f: (e: Ex) => boolean | void) => { if (!e || typeof e !== 'object') return; if (Array.isArray(e)) { e.forEach(x => visit(x, f)); return; } if (e.k === 'select') return; if (typeof e.k === 'string' && f(e) === false) return; for (const q in e) if (q !== 'sel' && typeof e[q] === 'object') visit(e[q], f); };
-export const isAgg = (e: Ex) => e.k === 'fn' && !e.over && e.n in AGG && !((e.n === 'min' || e.n === 'max') && e.args.length > 1);
+export const isAgg = (e: Ex) => e.k === 'fn' && !e.over && Object.hasOwn(AGG, e.n) && !((e.n === 'min' || e.n === 'max') && e.args.length > 1);
 const hasAgg = (e: any) => { let y = false; visit(e, x => { if (isAgg(x)) y = true; if (x.over) { return !y; } }); return y; };
 const eqEx = (a: any, b: any): boolean => { const s = (x: any) => JSON.stringify(x, (q, v) => (q === 'at' || q === 'q' ? undefined : typeof v === 'bigint' ? `${v}n` : q === 'n' && typeof v === 'string' ? lc(v) : v)); return s(a) === s(b); };
 
@@ -187,7 +187,7 @@ export class Db {
   ev(e: Ex, env: Env): Val {
     switch (e.k) {
       case 'lit': return e.v; case 'at': return env.row[e.i]?.[e.j] ?? null; case 'out': return null; case 'col': return this.col(e, env); case 'coll': return this.ev(e.e, env);
-      case 'par': { const p = this.params; if (Array.isArray(p)) { const i = /^\?\d+$/.test(e.n) ? Number(e.n.slice(1)) - 1 : e.i; if (i >= p.length) throw new SqlErr(`Incorrect number of bindings supplied. The current statement uses ${i + 1}, and there are ${p.length} supplied.`); return p[i]; } const k = e.n.slice(1); if (!(k in p)) throw new SqlErr(`You did not supply a value for binding parameter ${e.n}.`); return p[k]; }
+      case 'par': { const p = this.params; if (Array.isArray(p)) { const i = /^\?\d+$/.test(e.n) ? Number(e.n.slice(1)) - 1 : e.i; if (i >= p.length) throw new SqlErr(`Incorrect number of bindings supplied. The current statement uses ${i + 1}, and there are ${p.length} supplied.`); return p[i]; } const k = e.n.slice(1); if (!Object.hasOwn(p, k)) throw new SqlErr(`You did not supply a value for binding parameter ${e.n}.`); return p[k]; }
       case 'neg': { const v = this.ev(e.e, env); if (v === null) return null; const n = toNum(v); return typeof n === 'bigint' ? big(-n) : -n; } case 'inv': { const v = this.ev(e.e, env); return v === null ? null : ~BigInt(Math.trunc(Number(toNum(v)))); }
       case 'not': { const t = truth(this.ev(e.e, env)); return t === null ? null : bool(!t); }
       case 'bin': return this.bin(e, env);
@@ -213,7 +213,7 @@ export class Db {
   fn(e: Ex, env: Env): Val {
     if (e.over) { const v = env.win?.get(e); if (v === undefined) throw new SqlErr(`misuse of window function ${e.raw}()`, e.at); return v; }
     if (isAgg(e)) { if (!env.group) { for (let q = env.up; q; q = q.up) if (q.group) return this.agg(e, q.group); throw new SqlErr(`misuse of aggregate function ${e.raw}()`, e.at); } return this.agg(e, env.group); }
-    const f = SCALAR[e.n]; if (!f) throw new SqlErr(e.n in WIN ? `misuse of window function ${e.raw}()` : `no such function: ${e.raw}`, e.at); if (e.star || e.args.length < f[0] || e.args.length > f[1]) throw new SqlErr(`wrong number of arguments to function ${e.raw}()`, e.at); if (e.n === 'coalesce' || e.n === 'ifnull') { for (const a of e.args) { const v = this.ev(a, env); if (v !== null) return v; } return null; } if (e.n === 'iif') return this.ev(e.args[truth(this.ev(e.args[0], env)) ? 1 : 2], env); return f[2](e.args.map((a: Ex) => this.ev(a, env)));
+    const f = Object.hasOwn(SCALAR, e.n) ? SCALAR[e.n] : null; if (!f) throw new SqlErr(Object.hasOwn(WIN, e.n) ? `misuse of window function ${e.raw}()` : `no such function: ${e.raw}`, e.at); if (e.star || e.args.length < f[0] || e.args.length > f[1]) throw new SqlErr(`wrong number of arguments to function ${e.raw}()`, e.at); if (e.n === 'coalesce' || e.n === 'ifnull') { for (const a of e.args) { const v = this.ev(a, env); if (v !== null) return v; } return null; } if (e.n === 'iif') return this.ev(e.args[truth(this.ev(e.args[0], env)) ? 1 : 2], env); return f[2](e.args.map((a: Ex) => this.ev(a, env)));
   }
   agg(e: Ex, g: Env[]): Val {
     if (!e.star && e.args.length < 1 && e.n !== 'count') throw new SqlErr(`wrong number of arguments to function ${e.raw}()`, e.at); for (const a of e.args) visit(a, x => { if (isAgg(x)) throw new SqlErr(`misuse of aggregate function ${x.raw}()`, x.at); });
@@ -223,7 +223,7 @@ export class Db {
   windows(ws: Ex[], envs: Env[], named: Record<string, Win>) {
     for (const e of envs) e.win = new Map();
     for (const f of ws) {
-      let w = f.over as Win; if (w.base) { const b = named[lc(w.base)]; if (!b) throw new SqlErr(`no such window: ${w.base}`); w = { part: b.part, order: w.order.length ? w.order : b.order, frame: w.frame ?? b.frame }; } const ag = f.n in AGG, wf = WIN[f.n]; if (!ag && !wf) throw new SqlErr(f.n in SCALAR ? `${f.n}() may not be used as a window function` : `no such function: ${f.n}`, f.at);
+      let w = f.over as Win; if (w.base) { const b = named[lc(w.base)]; if (!b) throw new SqlErr(`no such window: ${w.base}`); w = { part: b.part, order: w.order.length ? w.order : b.order, frame: w.frame ?? b.frame }; } const ag = f.n in AGG, wf = Object.hasOwn(WIN, f.n) ? WIN[f.n] : undefined!; if (!ag && !wf) throw new SqlErr(Object.hasOwn(SCALAR, f.n) ? `${f.n}() may not be used as a window function` : `no such function: ${f.n}`, f.at);
       const parts = new Map<string, { env: Env; r: Val[]; o: Val[] }[]>(); for (const env of envs) { this.tick(); const k = rowKey(w.part.map(p => this.ev(p, env))), x = { env, r: [] as Val[], o: w.order.map(o => this.ev(o.e, env)) }, a = parts.get(k); if (a) a.push(x); else parts.set(k, [x]); }
       for (const p0 of parts.values()) {
         const p = [...p0].sort((a, b) => this.by(a.o, b.o, w.order)), n = p.length, same = (i: number, j: number) => w.order.length ? this.by(p[i].o, p[j].o, w.order) === 0 : true, lo: number[] = [], hi: number[] = []; for (let i = 0; i < n; i++) lo[i] = i && same(i, i - 1) ? lo[i - 1] : i; for (let i = n - 1; i >= 0; i--) hi[i] = i < n - 1 && same(i, i + 1) ? hi[i + 1] : i;

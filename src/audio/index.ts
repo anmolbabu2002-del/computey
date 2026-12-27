@@ -19,6 +19,11 @@ export function initAudio() {
   // Respect the ring switch and mix with the learner's own music.
   setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false } as any).catch(() => {});
 }
+/** The sounds you hear all the time are loaded early, one by one, so the first tap is as quick as the tenth. */
+export function warmUp() {
+  if (Platform.OS === 'web') return;
+  (['tap', 'select', 'correct1', 'correct2', 'wrong', 'match', 'whoosh', 'correct3', 'tick', 'complete'] as Sfx[]).forEach((n, i) => setTimeout(() => { try { players[n] ??= createAudioPlayer(FILES[n]); } catch { /* then it loads when it is needed */ } }, 1200 + i * 140));
+}
 export function sfx(name: Sfx) {
   if (!useStore.getState().settings.sound) return;
   try {

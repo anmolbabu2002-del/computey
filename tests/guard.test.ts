@@ -46,3 +46,13 @@ print(json.dumps({"b": "é", "a": (1, 2.5)}, sort_keys=True, separators=(",", ":
   assert.equal(out(real), `['Smith, John', 'two\\nlines'] [31.0, nan] [1, 3]\n'name,age,when\\n"Smith, John",31.0,2024-01-05\\n"two\\nlines",,2024-03-01\\n'\n3 [['Oslo', 5], ['Rome', 11]]\n['trips']\n{"a":[1,2.5],"b":"é"}`);
   assert.equal(err('import sqlite3\nsqlite3.connect(":memory:").execute("DROP TABLE sqlite_master")'), 'OperationalError'); assert.equal(err('import json\nx = []\nx.append(x)\njson.dumps(x)'), 'ValueError');
 });
+test('files, variables and tables may be called constructor or __proto__', async () => {
+  const { Shell } = await import('../src/shell/shell'), { Db } = await import('../src/sql/db'); const p = require.resolve('@react-native-async-storage/async-storage'); require.cache[p] = { id: p, filename: p, loaded: true, exports: { __esModule: true, default: {} } } as any; const { cleanDisk } = require('../src/studio/disk') as typeof import('../src/studio/disk');
+  for (const n of ['constructor', '__proto__', 'toString', 'valueOf']) {
+    let sh = new Shell(); const go = (c: string) => sh.run(c).out.replace(/\u001b\[\d+m/g, '').trim();
+    assert.match(go('cat ' + n), /No such file/); assert.equal(go('echo a$' + n), 'a'); assert.match(go('touch x; git init -q; git add x; git commit -qm one; git status'), /nothing to commit/); assert.equal(go(`echo hi > ${n}; cat ${n}; ls`), `hi\n${n}  x`); assert.match(go('git status'), new RegExp('Untracked[^]*' + n));
+    go(`git add ${n}; git commit -qm two; echo more >> ${n}`); assert.match(go('git diff'), /\+more/); go(`git restore ${n}`); assert.equal(go('cat ' + n), 'hi');
+    sh = new Shell(cleanDisk(JSON.parse(JSON.stringify(sh.disk())))); assert.equal(go(`cat ${n}; git log --oneline | wc -l`).replace(/\s+/g, ' '), 'hi 2');
+    const d = new Db(); assert.throws(() => d.exec(`SELECT * FROM ${n}`), /no such table/); assert.throws(() => d.exec(`SELECT ${n}(1)`), /no such function/); assert.throws(() => d.exec(`SELECT :${n}`, {}), /did not supply/); d.exec(`CREATE TABLE ${n} (${n} INTEGER); INSERT INTO ${n} VALUES (4)`); assert.deepEqual(d.one(`SELECT ${n} + 1 AS ${n} FROM ${n}`).rows, [[5n]]);
+  }
+});

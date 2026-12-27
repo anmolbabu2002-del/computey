@@ -4,7 +4,7 @@ import { useIsFocused } from '@react-navigation/native';
 import Svg, { Circle } from 'react-native-svg';
 import { CONCEPT, CONCEPTS, LESSON_BY_ID, WORLDS, worldOf } from '../content';
 import { STAGES, dueAt, recall, stage } from '../engine/memory';
-import { dueList, weakest } from '../engine/session';
+import { dueList, fixable, weakest } from '../engine/session';
 import { DAY, fmt } from '../engine/util';
 import { sfx } from '../audio';
 import { useStore } from '../store';
@@ -19,7 +19,7 @@ import { Vis } from '../visuals';
 export const Ring = ({ v, size, color, children, w = 13 }: { v: number; size: number; color: string; children?: React.ReactNode; w?: number }) => { const th = useTheme(), r = (size - w) / 2, c = 2 * Math.PI * r; return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><Svg width={size} height={size} style={{ position: 'absolute' }}><Circle cx={size / 2} cy={size / 2} r={r} stroke={th.line} strokeWidth={w} fill="none" /><Circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={w} fill="none" strokeDasharray={`${c * v} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} /></Svg>{children}</View>; };
 
 export function Memory() {
-  const s = useStore(), th = useTheme(), nav = useNav(), foc = useIsFocused(), ids = Object.keys(s.mem).filter(k => CONCEPT[k]), now = useMemo(() => Date.now(), [foc, s.mem]);
+  const s = useStore(), th = useTheme(), nav = useNav(), foc = useIsFocused(), fix = fixable(s).length, ids = Object.keys(s.mem).filter(k => CONCEPT[k]), now = useMemo(() => Date.now(), [foc, s.mem]);
   const avg = ids.length ? ids.reduce((a, k) => a + recall(s.mem[k], now), 0) / ids.length : 0, due = dueList(s.mem, now), weak = weakest(s.mem, now).slice(0, 5), st = [0, 0, 0, 0, 0]; ids.forEach(k => st[stage(s.mem[k])]++);
   const cast = Array.from({ length: 7 }, (_, i) => ids.filter(k => { const d = (dueAt(s.mem[k]) - now) / DAY; return i === 0 ? d <= 0 : d > i - 1 && d <= i; }).length), mx = Math.max(1, ...cast), cols = [th.orange, th.gold, th.primary, th.blue, th.violet];
   if (!ids.length) return <Page title="Memory gym"><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}><Mascot mood="sleep" size={150} /><T w="h" s={23} a="center">Nothing to remember yet!</T><T w="b" s={16} c={th.sub} a="center">Finish your first lesson. From then on, every idea you learn lives here and I’ll keep it from fading.</T></View></Page>;
@@ -27,7 +27,7 @@ export function Memory() {
     <Page title="Memory gym">
       <Card><Row g={18}><Ring v={avg} size={116} color={avg > .88 ? th.primary : avg > .78 ? th.gold : th.bad}><T w="h" s={28}>{Math.round(avg * 100)}%</T><T w="x" s={11.5} c={th.sub}>recall</T></Ring><View style={{ flex: 1, gap: 4 }}><T w="h" s={20}>{due.length ? `${due.length} idea${due.length > 1 ? 's' : ''} to refresh` : 'Everything is fresh!'}</T><T w="b" s={15} c={th.sub}>{due.length ? 'This is the best moment to recall them: just before they fade.' : 'Extra practice still makes memories stronger.'}</T></View></Row><Btn testID="workout" label="Start memory workout" icon="brain" color={th.violet} style={{ marginTop: 14 }} onPress={() => nav.navigate('Player', { kind: 'review', id: 'daily' })} /></Card>
       <Row g={12} style={{ alignItems: 'stretch' }}>
-        <Card label="Mistake notebook" onPress={() => s.mistakes.length && nav.navigate('Player', { kind: 'mistakes', id: 'all' })} style={{ flex: 1, gap: 5 }}><Icon n="pencil" s={30} c={th.pink} /><T w="h" s={17}>Mistakes</T><T w="b" s={13.5} c={th.sub}>{s.mistakes.length ? `${s.mistakes.length} to fix` : 'All fixed!'}</T></Card>
+        <Card label="Mistake notebook" onPress={() => fix > 0 && nav.navigate('Player', { kind: 'mistakes', id: 'all' })} style={{ flex: 1, gap: 5 }}><Icon n="pencil" s={30} c={th.pink} /><T w="h" s={17}>Mistakes</T><T w="b" s={13.5} c={th.sub}>{fix ? `${fix} to fix` : 'All fixed!'}</T></Card>
         <Card label="Lightning round" onPress={() => ids.length >= 6 && nav.navigate('Player', { kind: 'sprint', id: 'go' })} style={{ flex: 1, gap: 5 }}><Icon n="bolt" s={30} c={th.gold} /><T w="h" s={17}>Lightning</T><T w="b" s={13.5} c={th.sub}>{ids.length >= 6 ? (s.stats.sprint ? `Best: ${s.stats.sprint}` : '60 seconds, go!') : `Learn ${6 - ids.length} more ideas`}</T></Card>
       </Row>
       <Card style={{ gap: 12 }}><T w="h" s={18}>How strong is your memory?</T><Row g={3} style={{ height: 22, borderRadius: 11, overflow: 'hidden', alignItems: 'stretch', backgroundColor: th.soft }}>{st.map((n, i) => n > 0 && <View key={i} style={{ flex: n, backgroundColor: cols[i] }} />)}</Row><Row g={6} style={{ justifyContent: 'space-between' }}>{STAGES.map((l, i) => <View key={l} style={{ alignItems: 'center', flex: 1 }}><T w="h" s={19} c={cols[i]}>{st[i]}</T><T w="x" s={12} c={th.sub}>{l}</T></View>)}</Row></Card>

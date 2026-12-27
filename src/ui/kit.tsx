@@ -106,13 +106,13 @@ export function Confetti({ k = 1, n = 46, top = 0.32 }: { k?: number; n?: number
 }
 
 /** Bottom sheet. */
-export function Sheet({ open, onClose, children, color }: { open: boolean; onClose?: () => void; children: React.ReactNode; color?: string }) {
+export function Sheet({ open, onClose, children, color, top }: { open: boolean; onClose?: () => void; children: React.ReactNode; color?: string; /** hangs from the top, so the keyboard can't cover it */ top?: boolean }) {
   const th = useTheme(), ins = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
+      <View style={{ flex: 1, justifyContent: top ? 'flex-start' : 'flex-end', alignItems: 'center' }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(8,20,28,.55)' }} />
-        {open && <Pop from="up" style={{ width: '100%', maxWidth: MAXW }}><View style={{ backgroundColor: color ?? th.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: Math.max(20, ins.bottom + 12), maxHeight: Dimensions.get('window').height * .88 }}>{children}</View></Pop>}
+        {open && <Pop from={top ? 'down' : 'up'} style={{ width: '100%', maxWidth: MAXW }}><View style={{ backgroundColor: color ?? th.bg, ...(top ? { borderBottomLeftRadius: 28, borderBottomRightRadius: 28 } : { borderTopLeftRadius: 28, borderTopRightRadius: 28 }), padding: 20, paddingTop: top ? ins.top + 16 : 20, paddingBottom: top ? 20 : Math.max(20, ins.bottom + 12), maxHeight: Dimensions.get('window').height * .88 }}>{children}</View></Pop>}
       </View>
     </Modal>
   );

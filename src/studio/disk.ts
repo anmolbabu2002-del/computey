@@ -18,14 +18,17 @@ export function cleanDisk(d: any): Disk {
 export const sizeOf = (d: Disk) => Object.entries(d.files).reduce((n, [k, v]) => n + k.length + v.length, 0) + Object.values(d.git).reduce((n, r) => n + Object.values(r.blobs).reduce((a, b) => a + b.length, 0), 0);
 let slot = 'a', busy: Promise<unknown> = Promise.resolve();
 export async function loadDisk(): Promise<Disk> {
+  await busy.catch(() => {});
   try { const h = JSON.parse((await AsyncStorage.getItem(KEY)) ?? 'null'); if (h && num(h.n) && (h.slot === 'a' || h.slot === 'b')) { slot = h.slot; const ps = await Promise.all(Array.from({ length: h.n }, (_, i) => AsyncStorage.getItem(`${KEY}-${slot}${i}`))); if (ps.every(p => p !== null)) return cleanDisk(JSON.parse(ps.join(''))); } } catch { /* unreadable: start again with the starter files */ }
   return { files: { ...STARTER }, dirs: ['data', 'quests'], git: {} };
 }
 const num = (v: any) => Number.isInteger(v) && v >= 0 && v < 99;
+/** An emoji is two characters long: never cut one in half, or it is lost. */
+export function pieces(s: string, cut = CUT): string[] { const o: string[] = []; for (let i = 0; i < s.length;) { let j = Math.min(s.length, i + cut); if (j < s.length && s.charCodeAt(j - 1) >= 0xd800 && s.charCodeAt(j - 1) < 0xdc00) j--; o.push(s.slice(i, j)); i = j; } return o.length ? o : ['']; }
 /** Writes a complete new copy first and only then switches over, so a crash in the middle loses nothing. Says whether it worked. */
 export function saveDisk(d: Disk): Promise<boolean> {
-  if (sizeOf(d) > ROOM) return Promise.resolve(false); const s = JSON.stringify(d), n = Math.max(1, Math.ceil(s.length / CUT));
-  const job = busy.then(async () => { const to = slot === 'a' ? 'b' : 'a', old = slot; try { for (let i = 0; i < n; i++) await AsyncStorage.setItem(`${KEY}-${to}${i}`, s.slice(i * CUT, (i + 1) * CUT)); await AsyncStorage.setItem(KEY, JSON.stringify({ slot: to, n })); slot = to; } catch { return false; } try { const gone = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(`${KEY}-${old}`) || (k.startsWith(`${KEY}-${to}`) && Number(k.slice(KEY.length + 2)) >= n)); for (const k of gone) await AsyncStorage.removeItem(k); } catch { /* only leftovers */ } return true; });
+  if (sizeOf(d) > ROOM) return Promise.resolve(false); const ps = pieces(JSON.stringify(d)), n = ps.length;
+  const job = busy.then(async () => { const to = slot === 'a' ? 'b' : 'a', old = slot; try { for (let i = 0; i < n; i++) await AsyncStorage.setItem(`${KEY}-${to}${i}`, ps[i]); await AsyncStorage.setItem(KEY, JSON.stringify({ slot: to, n })); slot = to; } catch { return false; } try { const gone = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(`${KEY}-${old}`) || (k.startsWith(`${KEY}-${to}`) && Number(k.slice(KEY.length + 2)) >= n)); for (const k of gone) await AsyncStorage.removeItem(k); } catch { /* only leftovers */ } return true; });
   busy = job; return job;
 }
 export const wipeDisk = () => { busy = busy.then(async () => { try { for (const k of (await AsyncStorage.getAllKeys()).filter(q => q.startsWith(KEY))) await AsyncStorage.removeItem(k); } catch { /* nothing to erase */ } }); return busy; };

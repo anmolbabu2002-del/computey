@@ -3,7 +3,7 @@ import { Animated, BackHandler, Pressable, ScrollView, View } from 'react-native
 import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CONCEPT, LESSON_BY_ID, UNITS, worldOf } from '../content';
-import { Item, bossKey, buildBoss, buildConcept, buildExam, buildLesson, buildMistakes, buildQuiz, buildReview, buildSprint, flashbacks, topicOf } from '../engine/session';
+import { Item, bossKey, buildBoss, buildConcept, buildExam, buildJump, buildLesson, buildMistakes, buildQuiz, buildReview, buildSprint, flashbacks, topicOf } from '../engine/session';
 import { afterMiss, costsHeart } from '../engine/help';
 import { rngOf } from '../engine/util';
 import { cheer, comboCheer } from '../engine/cheers';
@@ -44,7 +44,7 @@ export function Player() {
       case 'quiz': return buildQuiz(s);
       case 'boss': return buildBoss(unit!, s);
       case 'exam': return buildExam(id, s);
-      case 'jump': return buildExam(unit!.world, s, Date.now(), Date.now(), 12).filter(i => i.step.k !== 'lab');
+      case 'jump': return buildJump(unit!, s);
       case 'mistakes': return buildMistakes(s);
       case 'sprint': return buildSprint(s);
       case 'concept': return buildConcept(id, s);
@@ -156,6 +156,6 @@ function ComboFlash({ s, onDone }: { s: string; onDone: () => void }) {
 function Intro({ kind, world, unitName, total, allowed, color, go, back }: any) {
   const th = useTheme(), ins = useSafeAreaInsets(), fight = kind === 'boss' || kind === 'exam';
   const [h, b, c] = kind === 'boss' ? [`${world.boss} appears!`, `It guards the end of **${unitName}**. Every right answer lands a hit. You can miss ${allowed} of ${total}.`, 'Fight!'] : kind === 'exam' ? ['World exam', `Everything from **${world.name}**, plus old ideas mixed in. Miss at most ${allowed} of ${total} to win the crown.`, 'I’m ready!']
-    : kind === 'quiz' ? ['Surprise! Pop quiz!', 'New ideas and old ones, all mixed up. This is how things move into long-term memory.', 'Bring it on!'] : kind === 'jump' ? ['Jump ahead?', `Prove you know this and unlock **${unitName}** straight away. Miss at most ${allowed} of ${total}.`, 'Test me!'] : ['Lightning round', '60 seconds. As many right answers as you can. Go with your gut!', 'Start the clock!'];
+    : kind === 'quiz' ? ['Surprise! Pop quiz!', 'New ideas and old ones, all mixed up. This is how things move into long-term memory.', 'Bring it on!'] : kind === 'jump' ? ['Jump ahead?', `${total} questions about everything you would skip. Pass, and **${unitName}** opens straight away. Miss at most ${allowed}.`, 'Test me!'] : ['Lightning round', '60 seconds. As many right answers as you can. Go with your gut!', 'Start the clock!'];
   return <View style={{ flex: 1, backgroundColor: fight ? '#14252F' : th.bg, paddingTop: ins.top, paddingBottom: Math.max(16, ins.bottom) }}><View style={{ flex: 1, width: '100%', maxWidth: MAXW, alignSelf: 'center', padding: 20 }}><IconBtn n="cross" label="Go back" onPress={back} c={fight ? '#9CB1BC' : undefined} /><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18 }}>{fight ? <Row g={4} style={{ alignItems: 'flex-end' }}><Mascot mood="fierce" size={104} /><Pop d={250}><Boss seed={world.seed + (kind === 'exam' ? 7 : 0)} color={color} size={168} /></Pop></Row> : <Pop><View style={{ width: 150, height: 150, borderRadius: 48, backgroundColor: color, borderBottomWidth: 9, borderColor: 'rgba(0,0,0,.2)', alignItems: 'center', justifyContent: 'center' }}><Icon n={kind === 'sprint' ? 'bolt' : kind === 'quiz' ? 'brain' : 'rocket'} s={92} c="#fff" c2={color} /></View></Pop>}<Pop d={200} from="up"><T w="h" s={30} a="center" c={fight ? '#fff' : th.ink}>{h}</T></Pop><Pop d={320} from="up"><Rich s={b} size={17.5} align="center" c={fight ? '#C9DAE2' : th.sub} bold={fight ? '#fff' : th.ink} /></Pop></View><Btn testID="go" label={c} color={fight ? th.bad : color} onPress={go} /></View></View>;
 }

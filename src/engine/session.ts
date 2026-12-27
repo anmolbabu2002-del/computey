@@ -39,14 +39,14 @@ export function topicOf(s: Step): string | null {
 const HARD: Record<string, number> = { tf: 0, mc: 1, match: 1, sort: 2, multi: 2, order: 2, fill: 3, num: 4, code: 4, bug: 3, lab: 3, gen: 4 };
 
 /** Choose how to test a concept: avoid recently seen questions, and ask harder forms as memory gets stronger. */
-export function questionFor(cid: string, m: Mem | undefined, r: Rng, o: { labs?: boolean; quick?: boolean } = {}): Step | null {
+export function questionFor(cid: string, m: Mem | undefined, r: Rng, o: { labs?: boolean; quick?: boolean; /** questions this session has asked already */ used?: Set<string> } = {}): Step | null {
   const c = CONCEPTS_BY[cid]; if (!c) return null;
-  const seen = new Set(m?.seen ?? []);
+  const seen = new Set([...(m?.seen ?? []), ...(o.used ?? [])]);
   let pool: Step[] = c.qs.filter(q => (o.labs !== false || q.k !== 'lab') && (!o.quick || q.k === 'mc' || q.k === 'tf'));
   const defs = [0, 1, 2].filter(k => !seen.has(`~${cid}~${k}`)), fresh = pool.filter(q => !seen.has(q.id!));
   // everything has been asked lately: bring back the form the learner has not seen for the longest time
   if (!fresh.length && !defs.length && (o.quick || !c.gens.length)) {
-    const old = [...(m?.seen ?? [])].reverse().find(id => id.startsWith(`~${cid}~`) || pool.some(q => q.id === id));
+    const old = [...(m?.seen ?? [])].reverse().filter(id => !o.used?.has(id)).find(id => id.startsWith(`~${cid}~`) || pool.some(q => q.id === id));
     if (old?.startsWith('~')) return defQuestion(c, r, Number(old.at(-1)));
     const q = pool.find(x => x.id === old); if (q) return real(q, r);
   }
@@ -92,8 +92,8 @@ export function buildLesson(l: Lesson, s: Snapshot, now = Date.now(), seed = now
   return [...out, ...f];
 }
 const build = (ids: string[], s: Snapshot, r: Rng, o: { labs?: number; quick?: boolean; flash?: (c: string) => boolean } = {}): Item[] => {
-  let labs = o.labs ?? 3;
-  return interleave(ids).map(c => { const q = questionFor(c, s.mem[c], r, { labs: labs > 0, quick: o.quick }); if (q?.k === 'lab') labs--; return q ? item(q, r, { flash: o.flash ? o.flash(c) : true }) : null; }).filter(Boolean) as Item[];
+  let labs = o.labs ?? 3; const used = new Set<string>();
+  return interleave(ids).map(c => { const q = questionFor(c, s.mem[c], r, { labs: labs > 0, quick: o.quick, used }); if (q?.k === 'lab') labs--; if (q?.id && !q.id.startsWith('~gen')) used.add(q.id); return q ? item(q, r, { flash: o.flash ? o.flash(c) : true }) : null; }).filter(Boolean) as Item[];
 };
 export function buildReview(s: Snapshot, count = 14, now = Date.now(), seed = now): Item[] {
   const r = rngOf(seed); let ids = weakest(s.mem, now).slice(0, count);
@@ -112,14 +112,23 @@ export function buildBoss(u: Unit, s: Snapshot, now = Date.now(), seed = now): I
   const old = weakest(s.mem, now).filter(c => !own.includes(c)).slice(0, 4);
   return build([...mine, ...old], s, r, { labs: 3, flash: c => !own.includes(c) });
 }
+/** Jumping ahead: questions about what you would skip, from every part of it, most of them from the part right before the landing spot. */
+export function buildJump(u: Unit, s: Snapshot & Snap2, seed = Date.now(), count = 12): Item[] {
+  const r = rngOf(seed), i = UNITS.indexOf(u), left = UNITS.slice(0, i).filter(x => !unitDone(s, x)), skip = left.length ? left : UNITS.slice(Math.max(0, i - 1), Math.max(1, i)), near = skip[skip.length - 1].world;
+  const bags = (us: Unit[]) => shuffle(us, r).map(x => shuffle(x.lessons.flatMap(l => l.concepts).filter(c => CONCEPTS_BY[c]?.qs.some(q => q.k !== 'lab')), r)), take = (b: string[][], n: number) => { const o: string[] = []; for (let k = 0; o.length < n && b.some(x => x.length); k++) { const x = b[k % b.length].pop(); if (x) o.push(x); } return o; };
+  const far = take(bags(skip.filter(x => x.world !== near)), Math.floor(count * .4)), close = take(bags(skip.filter(x => x.world === near)), count - far.length);
+  return build([...far, ...close], s, r, { labs: 0, flash: () => false });
+}
 export function buildExam(worldId: string, s: Snapshot, now = Date.now(), seed = now, count = 24): Item[] {
   const r = rngOf(seed), w = worldOf(worldId), per = Math.ceil((count - 4) / w.units.length);
   const mine = w.units.flatMap(u => shuffle(u.lessons.flatMap(l => l.concepts), r).slice(0, per)), old = weakest(s.mem, now).filter(c => CONCEPTS_BY[c].world !== worldId).slice(0, 4);
   return build([...shuffle(mine, r).slice(0, count - 4), ...old], s, r, { labs: 3, flash: c => CONCEPTS_BY[c].world !== worldId });
 }
+/** Missed questions that still exist: an update of the app can rewrite a few. */
+export const fixable = (s: Pick<State, 'mistakes'>) => s.mistakes.map(m => stepById(m.id)).filter(Boolean) as Step[];
 export function buildMistakes(s: Snapshot, seed = Date.now()): Item[] {
   const r = rngOf(seed);
-  return s.mistakes.slice(0, 12).map(m => stepById(m.id)).filter(Boolean).map(st => item(st!, r, { flash: true }));
+  return fixable(s).slice(0, 12).map(st => item(st, r, { flash: true }));
 }
 export function buildSprint(s: Snapshot, seed = Date.now()): Item[] {
   const r = rngOf(seed), ids = shuffle(Object.keys(s.mem).filter(k => CONCEPTS_BY[k]), r), o: Item[] = [];

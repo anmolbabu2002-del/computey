@@ -1,4 +1,5 @@
 /** A real little shell: the words you type are taken apart, run on your files, and can be joined with pipes. */
+import { bare } from '../py/values';
 import { Kernel } from '../py/kernel';
 import { parse } from '../py/parse';
 import { type Files, HOME, at, base, isDir, list, up } from '../py/path';
@@ -7,7 +8,7 @@ import type { Fig } from '../py/plt';
 import { run as runPy } from '../py/run';
 import { dump, load } from '../py/sqlmod';
 import { SqlErr, plain, text as cell } from '../sql/db';
-import { GitErr, type Repo, diffText, git, newRepo, state } from './git';
+import { GitErr, type Repo, diffText, git, newRepo, state, firm } from './git';
 
 /** Everything that survives when the app is closed. */
 export type Disk = { files: Files; dirs: string[]; git: Record<string, Repo> };
@@ -45,13 +46,13 @@ Join them:  a | b   a > file   a >> file   a && b
 `;
 
 export class Shell {
-  files: Files; dirs: Set<string>; repos: Record<string, Repo>; cwd = ''; last = ''; hist: string[] = []; env: Record<string, string> = { HOME, USER: 'me', SHELL: '/bin/bash', PATH: '/usr/bin:/bin' }; code = 0;
+  files: Files; dirs: Set<string>; repos: Record<string, Repo>; cwd = ''; last = ''; hist: string[] = []; env: Record<string, string> = bare({ HOME, USER: 'me', SHELL: '/bin/bash', PATH: '/usr/bin:/bin' }); code = 0;
   /** Which environment is switched on, and what is installed in each. */
   /** Computers in reach, and the desk you left behind when you logged in somewhere. */
   hosts: Record<string, Host> = {}; far = ''; private home: Desk | null = null; private desks: Record<string, Desk> = {}; work: Work[] = []; private slept = 0; private pid = 4100; clock = () => Date.now() / 1000; now() { return this.clock() + this.slept; }
-  venv = ''; pkgs: Record<string, Record<string, string>> = { '': { ...LIBS } };
+  venv = ''; pkgs: Record<string, Record<string, string>> = { '': bare(LIBS) };
   repl: { k: Kernel; buf: string[] } | null = null; ask: { cmd: string; got: string[]; shown: number; snap: Files; seed: number; tail: string } | null = null; onSave?: () => void;
-  constructor(d?: Partial<Disk>) { this.files = d?.files ?? {}; this.dirs = new Set(d?.dirs ?? []); this.repos = d?.git ?? {}; for (const k of Object.keys(this.files)) { const m = /^(.*)\/pyvenv\.cfg$/.exec(k); if (m) this.pkgs[m[1]] = this.readEnv(m[1]); } }
+  constructor(d?: Partial<Disk>) { this.files = bare(d?.files); this.dirs = new Set(d?.dirs ?? []); this.repos = bare(d?.git); for (const k of Object.keys(this.repos)) this.repos[k] = firm(this.repos[k]); for (const k of Object.keys(this.files)) { const m = /^(.*)\/pyvenv\.cfg$/.exec(k); if (m) this.pkgs[m[1]] = this.readEnv(m[1]); } }
   disk(): Disk { return { files: this.files, dirs: [...this.dirs], git: this.repos }; }
   private readEnv(d: string) { const o: Record<string, string> = {}; for (const l of (this.files[`${d}/packages.txt`] ?? '').split('\n')) { const [n, v] = l.split('=='); if (v) o[n] = v; } return o; }
   private saveEnv() { if (this.venv) this.files[`${this.venv}/packages.txt`] = Object.entries(this.pkgs[this.venv]).map(([n, v]) => `${n}==${v}\n`).join(''); }
@@ -146,7 +147,7 @@ export class Shell {
   private desk(): Desk { return { files: this.files, dirs: this.dirs, repos: this.repos, cwd: this.cwd, env: this.env, venv: this.venv, pkgs: this.pkgs, work: this.work }; }
   private sit(d: Desk) { this.files = d.files; this.dirs = d.dirs; this.repos = d.repos; this.cwd = d.cwd; this.env = d.env; this.venv = d.venv; this.pkgs = d.pkgs; this.work = d.work; }
   private find(n: string, cmd: string): [string, Host] { const [u, name] = n.includes('@') ? n.split('@') : ['', n], h = this.hosts[name]; if (!Object.keys(this.hosts).length) throw new Fail(`${cmd}: this terminal has no internet connection`, 6); if (!h) throw new Fail(`${cmd}: Could not resolve hostname ${name}: Name or service not known`, 255); if (u !== h.user) throw new Fail(`${u || 'me'}@${name}: Permission denied (publickey).`, 255); return [name, h]; }
-  private deskOf(name: string, h: Host): Desk { return (this.desks[name] ??= { files: { ...h.files }, dirs: new Set(h.dirs), repos: {}, cwd: '', env: { HOME, USER: h.user, SHELL: '/bin/bash', PATH: '/usr/bin:/bin', ...h.env }, venv: '', pkgs: { '': { ...LIBS } }, work: [] }); }
+  private deskOf(name: string, h: Host): Desk { return (this.desks[name] ??= { files: bare(h.files), dirs: new Set(h.dirs), repos: bare(), cwd: '', env: bare({ HOME, USER: h.user, SHELL: '/bin/bash', PATH: '/usr/bin:/bin', ...h.env }), venv: '', pkgs: { '': { ...LIBS } }, work: [] }); }
   private ssh(a: string[]): Reply { if (!a[0]) throw new Fail('usage: ssh user@computer', 255); const [name, h] = this.find(a[0], 'ssh'); if (this.far) throw new Fail(`You are already on ${this.far}. Type exit first.`); this.home = this.desk(); this.sit(this.deskOf(name, h)); this.far = name; this.catchUp(); const n = this.work.filter(x => x.state === 'Running').length; return { out: `Welcome to ${name}${h.gpu ? ` (${h.gpu})` : ''}\n${n ? `${n} program${n > 1 ? 's' : ''} still running\n` : ''}`, code: 0 }; }
   private leave(): Reply { if (!this.far || !this.home) return { out: 'This is your own computer. There is nothing to leave.\n', code: 0 }; const n = this.far; this.catchUp(); for (const j of this.work) { if (j.state === 'Running' && !j.safe) { this.reveal(j); j.state = 'Terminated'; } j.told = true; } this.desks[n] = this.desk(); this.sit(this.home); this.home = null; this.far = ''; return { out: `logout\nConnection to ${n} closed.\n`, code: 0 }; }
   private scp(a: string[]): Reply { if (a.length < 2) throw new Fail('usage: scp file user@computer:folder'); const [from, to] = a, side = (s: string): [Files, Set<string>, string] => { const m = /^([^:/]+):(.*)$/.exec(s); if (!m) return [this.files, this.dirs, this.path(s, 'scp')]; const [n, h] = this.find(m[1], 'scp'), d = this.deskOf(n, h), p = at('', m[2] || '.'); if (p === null) throw new Fail(`scp: ${m[2]}: Permission denied`); return [d.files, d.dirs, p]; }, [ff, , fp] = side(from), [tf, td, tp] = side(to); if (!(fp in ff)) throw new Fail(`scp: ${from}: No such file or directory`); const t = isDir(tf, td, tp) ? (tp ? tp + '/' : '') + base(fp) : tp; tf[t] = ff[fp]; return { out: `${base(fp)}   100%   ${ff[fp].length} bytes\n`, code: 0 }; }
@@ -184,7 +185,7 @@ export class Shell {
   }
   kernelOpt(cwd = this.cwd) { return { files: this.files, dirs: this.dirs, cwd, have: this.have(), shell: (c: string) => { const was = this.cwd; this.cwd = cwd; const r = this.run(c); this.cwd = was; return strip(r.out); } }; }
   kernel(cwd = this.cwd) { return new Kernel(this.kernelOpt(cwd)); }
-  private exec(src: string, name: string, argv: string[], inp?: string, got: string[] = [], seed = Math.floor(Math.random() * 1e9), snap: Files = { ...this.files }): Reply {
+  private exec(src: string, name: string, argv: string[], inp?: string, got: string[] = [], seed = Math.floor(Math.random() * 1e9), snap: Files = bare(this.files)): Reply {
     luck.seed = got.length || /\binput\s*\(/.test(src) ? seed : null; const dir = up(name), file = !name.startsWith('<'); void dir; const r = runPy(src, { live: this.files, dirs: this.dirs, cwd: this.cwd, argv, name, env: this.env, ms: 12000, limit: 8e6, have: this.have(), input: inp !== undefined ? inp.split('\n') : got, here: file ? up(at(this.cwd, name) ?? '') : undefined }); luck.seed = null;
     if (inp === undefined && r.err?.type === 'EOFError' && !/EOFError/.test(src)) { const shown = this.ask?.shown ?? 0, all = r.out, tail = all.slice(all.lastIndexOf('\n') + 1); for (const k of Object.keys(this.files)) delete this.files[k]; Object.assign(this.files, snap); this.ask = { cmd: JSON.stringify([src, name, argv]), got, shown: all.length, snap, seed, tail }; return { out: all.slice(shown), code: 0 }; }
     this.slept += r.py.skew; this.ran = { marks: r.py.marks, dur: r.py.skew }; const shown = this.ask?.shown ?? 0; this.ask = null; return { out: r.out.slice(shown) + (r.err ? (r.out && !r.out.endsWith('\n') ? '\n' : '') + R(r.err.text) + '\n' : ''), code: r.py.code, figs: r.py.figs.filter(f => f.shown) };
@@ -199,7 +200,7 @@ export class Shell {
     p.buf = []; if (line.trim()) this.hist.push(line); const r = p.k.run(src); this.onSave?.(); return { out: r.outs.map(o => (o.k === 'text' ? o.s : o.k === 'value' ? o.s + '\n' : o.k === 'table' ? p.k.py.repr(r.val, true) + '\n' : o.k === 'err' ? R(o.text.replace(/ {2}File "Cell In\[\d+\]", line \d+\n( {4}.*\n)?/, '  File "<stdin>", line 1\n')) + '\n' : '')).join(''), code: r.bad ? 1 : 0, figs: r.figs };
   }
   private pip(a: string[]): Reply {
-    const env = (this.pkgs[this.venv] ??= {}), [c, ...rest] = a, ns = rest.filter(x => x[0] !== '-'), nm = (n: string) => ALIAS[n.toLowerCase()] ?? n.toLowerCase();
+    const env = (this.pkgs[this.venv] ??= bare()), [c, ...rest] = a, ns = rest.filter(x => x[0] !== '-'), nm = (n: string) => ALIAS[n.toLowerCase()] ?? n.toLowerCase();
     switch (c) {
       case 'install': { let want = ns; const i = rest.indexOf('-r'); if (i >= 0) want = this.read(rest[i + 1] ?? '', 'pip').split('\n').map(l => l.replace(/#.*/, '').trim()).filter(Boolean); if (!want.length) throw new Fail('ERROR: You must give at least one requirement to install (see "pip help install")'); let o = ''; const add: string[] = []; for (const w of want) { const m = /^([\w.-]+)(?:\[.*\])?(?:([=<>~!]=?)(.+))?$/.exec(w), n = nm(m?.[1] ?? w); if (n === 'sklearn' || m?.[1] === 'sklearn') o += "(The name on PyPI is scikit-learn. You import it as sklearn.)\n"; if (!(n in LIBS)) throw new Fail(`${o}ERROR: Could not find a version that satisfies the requirement ${w} (from versions: none)\nERROR: No matching distribution found for ${w}\n(On a phone only these fit: ${Object.keys(LIBS).join(', ')})`); for (const q of [n, ...(NEEDS[n] ?? [])]) if (env[q]) o += `Requirement already satisfied: ${q} (${env[q]})\n`; else { const v = q === n && m?.[2] === '==' ? m[3] : LIBS[q]; env[q] = v; add.push(`${q}-${v}`); o += `Collecting ${q}\n`; } } this.saveEnv(); return { out: o + (add.length ? `Installing collected packages: ${add.map(x => x.replace(/-[\d.]+$/, '')).join(', ')}\n${G(`Successfully installed ${add.join(' ')}`)}\n` : ''), code: 0 }; }
       case 'uninstall': { let o = ''; for (const n of ns.map(nm)) if (env[n]) { o += `Successfully uninstalled ${n}-${env[n]}\n`; delete env[n]; } else o += `WARNING: Skipping ${n} as it is not installed.\n`; this.saveEnv(); return { out: o, code: 0 }; }

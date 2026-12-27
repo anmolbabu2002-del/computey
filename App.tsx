@@ -13,11 +13,13 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
 import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
-import { initAudio, sfx } from './src/audio';
+import { initAudio, sfx, warmUp } from './src/audio';
 import { LESSONS } from './src/content';
 import { useDue } from './src/engine/useDue';
 import type { Routes } from './src/nav';
+import { remindDaily } from './src/engine/notify';
 import { useStore } from './src/store';
+import { useSaving } from './src/store/safe';
 import { useTheme } from './src/theme';
 import { Icon, IconName } from './src/ui/Icon';
 import { Guard } from './src/ui/Guard';
@@ -63,6 +65,11 @@ function Tabs() {
   return <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={p => <TabBar {...p} />}><Tab.Screen name="Learn" component={Learn} /><Tab.Screen name="Memory" component={Memory} /><Tab.Screen name="Lab" component={LabTab} /><Tab.Screen name="Quests" component={Quests} /><Tab.Screen name="Me" component={Me} /></Tab.Navigator>;
 }
 
+/** The phone won't save: say so before anything gets lost. */
+function Full() {
+  const ok = useSaving(s => s.ok), th = useTheme(), ins = useSafeAreaInsets(); if (ok) return null;
+  return <View accessibilityRole="alert" pointerEvents="none" style={{ position: 'absolute', left: 12, right: 12, top: ins.top + 6, borderRadius: 16, backgroundColor: th.bad, padding: 12 }}><T w="x" s={14.5} c="#fff" a="center">Your phone can’t save right now. Free up some space, then keep going.</T></View>;
+}
 function Oops({ retry }: { retry: () => void }) {
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, gap: 16 }}><Mascot size={170} mood="sad" /><T w="h" s={25} a="center">I tripped over a cable</T><T s={16} a="center">Your progress is safe. Let’s plug me back in.</T><Btn label="Restart" onPress={retry} style={{ alignSelf: 'stretch' }} /></View>;
 }
@@ -71,12 +78,15 @@ export default function App() {
   const [loaded, fail] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, JetBrainsMono_500Medium: require('./assets/fonts/JetBrainsMono_500Medium.ttf'), JetBrainsMono_700Bold: require('./assets/fonts/JetBrainsMono_700Bold.ttf'), ComputeySigns: require('./assets/fonts/ComputeySigns.ttf') }); // the same font without joined-up signs: beginners must see == and !=, not ═ and ≠
   const ready = useStore(s => s.ready), onboarded = useStore(s => s.onboarded), th = useTheme(), first = useRef(false), [late, setLate] = useState(false);
   useEffect(() => {
-    initAudio();
+    initAudio(); warmUp();
     const a = AppState.addEventListener('change', v => { if (v === 'active') useStore.getState().tick(); }), m = setInterval(() => useStore.getState().tick(), 60000), t = setTimeout(() => setLate(true), 4000);
     return () => { a.remove(); clearInterval(m); clearTimeout(t); };
   }, []);
   const show = ready && (loaded || !!fail || late);
   useEffect(() => { if (show) Splash.hideAsync().catch(() => {}); }, [show]);
+  // reminders are written for their own day, so they are planned again whenever you come by or practise
+  const hour = useStore(s => s.settings.remind), last = useStore(s => s.lastDay), day = useStore(s => s.quests.day);
+  useEffect(() => { if (ready && hour !== null) void remindDaily(hour, useStore.getState(), false); }, [ready, hour, last, day]);
   useEffect(() => { SystemUI.setBackgroundColorAsync(th.bg).catch(() => {}); }, [th.bg]);
   const onReady = useCallback(() => { if (first.current) { first.current = false; ref.navigate('Player', { kind: 'lesson', id: LESSONS[0].id }); } }, []);
   if (!show) return <View style={{ flex: 1, backgroundColor: '#6E43DB' }} />; // same colour as the splash screen, so there is no flash
@@ -99,6 +109,7 @@ export default function App() {
           </Stack.Navigator>
         </NavigationContainer>
       )}</Guard>
+      <Full />
     </SafeAreaProvider>
   );
 }
