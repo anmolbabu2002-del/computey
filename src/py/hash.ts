@@ -26,3 +26,18 @@ export function md5(s: string): string {
   }
   return h.map(v => hex(swap(v))).join('');
 }
+/** Whole roots of big numbers, by Newton’s way. */
+function rootOf(x: bigint, k: bigint): bigint { let r = 1n << BigInt(Math.ceil(x.toString(2).length / Number(k))); for (;;) { const n = ((k - 1n) * r + x / r ** (k - 1n)) / k; if (n >= r) return r; r = n; } }
+let K2: bigint[] | null = null;
+/** SHA-512. Python also stirs words with it when they are used as a seed. */
+export function sha512(s: string): string {
+  const M = (1n << 64n) - 1n, P = [...PR]; for (let n = P[P.length - 1] + 1; P.length < 80; n++) if (P.every(p => n % p)) P.push(n); K2 ??= P.map(p => rootOf(BigInt(p) << 192n, 3n) & M);
+  const b = [...unescape(encodeURIComponent(s))].map(c => c.charCodeAt(0)), n = BigInt(b.length * 8); b.push(0x80); while (b.length % 128 !== 112) b.push(0); for (let i = 15n; i >= 0n; i--) b.push(Number((n >> (8n * i)) & 255n));
+  const h = P.slice(0, 8).map(p => rootOf(BigInt(p) << 128n, 2n) & M), r = (x: bigint, k: bigint) => ((x >> k) | (x << (64n - k))) & M;
+  for (let o = 0; o < b.length; o += 128) {
+    const w = Array.from({ length: 16 }, (_, i) => b.slice(o + i * 8, o + i * 8 + 8).reduce((t, x) => (t << 8n) | BigInt(x), 0n)); for (let i = 16; i < 80; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = (w[i - 16] + (r(x, 1n) ^ r(x, 8n) ^ (x >> 7n)) + w[i - 7] + (r(y, 19n) ^ r(y, 61n) ^ (y >> 6n))) & M; }
+    let [a, c, d, e, f, g, u, z] = h; for (let i = 0; i < 80; i++) { const t = (z + (r(f, 14n) ^ r(f, 18n) ^ r(f, 41n)) + ((f & g) ^ (~f & M & u)) + K2[i] + w[i]) & M, v = ((r(a, 28n) ^ r(a, 34n) ^ r(a, 39n)) + ((a & c) ^ (a & d) ^ (c & d))) & M; [z, u, g, f, e, d, c, a] = [u, g, f, (e + t) & M, d, c, a, (t + v) & M]; }
+    [a, c, d, e, f, g, u, z].forEach((x, i) => { h[i] = (h[i] + x) & M; });
+  }
+  return h.map(x => x.toString(16).padStart(16, '0')).join('');
+}

@@ -37,3 +37,24 @@ Point.__new__() missing 1 required positional argument: 'y'
  [ 0.22578661  8.64736921]] -0.281287418 2.586798571
 [  1.76405235 100.40015721] [ 0.60276338 54.4883183 ]
 True True True True True True True
+True 5 c 0.630787717664
+0.122072410349 34842f9b255901a1cd4c6b05abbf4762ce8b33f6ceeac995c62b707702a8fe79aa2d79ac3c20aaff09b86dd3d4ff7a87a9ebc4386e0bb734809170cec3dccc76
+[[1323. 1593. 1863.]
+ [1593. 1923. 2253.]
+ [1863. 2253. 2643.]] [[ 4.333 16.333]
+ [16.333 64.333]] 992.25 992.25 [3. 1.]
+[[1, 5], [1, 5]] [[1], [1]] True True
+     s    t
+a  1.0  NaN
+b  2.0  3.0
+c  NaN  4.0
+   s  k
+a  1  0
+b  2  0
+   x
+p  1
+q  2 True False
+   n    s
+u        
+a  1  2.0
+b  2  4.0

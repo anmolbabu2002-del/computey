@@ -33,3 +33,10 @@ g = np.random.default_rng(3); print(g.normal([0, 10], .5), g.normal([[1.], [2.]]
 np.random.seed(0); print(np.random.normal([0, 100], 1), np.random.uniform(0, [1, 100]))
 import argparse, dataclasses, bisect
 print(type({}) is dict, type([]) is list, type(3) == int, isinstance(2, int), {type(x).__name__ for x in [1]} == {"int"}, type("a") is type("b"), list.append is not None)
+import copy, hashlib, pandas as pd
+from pandas.api.types import is_numeric_dtype
+r = random.Random(5); random.seed(5); print(r.random() == random.random(), r.randrange(10), r.choice("abc"), round(random.Random("x").random(), 12)); random.seed("hé"); print(round(random.random(), 12), hashlib.sha512(("ab" * 90).encode()).hexdigest())
+A = np.arange(12.).reshape(4, 3) ** 2; print(np.cov(A, rowvar=False).round(3), np.cov(A[0], A[1]).round(3), np.cov(A[:, 0], ddof=0), np.cov(A.T, bias=True)[0, 0], np.linalg.svd(np.diag([3., 1.]), compute_uv=False))
+x = [1]; y = [x, x]; z = copy.deepcopy(y); z[0].append(5); a = []; a.append(a); b = copy.deepcopy(a); print(z, y, b[0] is b, isinstance(slice(1), slice))
+s = pd.Series([1, 2], index=["a", "b"]); t = pd.Series([3, 4], index=["b", "c"]); print(pd.DataFrame({"s": s, "t": t})); print(pd.DataFrame({"s": s, "k": 0})); print(pd.DataFrame({"x": [1, 2]}, index=["p", "q"]), is_numeric_dtype(s), is_numeric_dtype(pd.Series(["a"])))
+g = pd.DataFrame({"u": ["b", "a", "b"], "p": [1., 2, 3]}).groupby("u"); print(pd.DataFrame({"n": g["p"].count(), "s": g["p"].sum()}))

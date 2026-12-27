@@ -1,4 +1,5 @@
-/** Writes bench.json and systems.json: what to type in every notebook, terminal and database lesson, and in every part of a system. Run with: npx tsx e2e/bench.ts [folder] */
+/** Writes bench.json, systems.json and masters.json: what to type in every notebook, terminal and database lesson, and in every part of a system. Run with: npx tsx e2e/bench.ts [folder] */
+import { MASTERS } from '../src/studio/masters';
 import { writeFileSync } from 'node:fs';
 import { RUN_ALL } from '../src/notebook/task';
 import { NOTES } from '../src/notebook/tasks';
@@ -15,3 +16,4 @@ for (const [id, k] of Object.entries(TERMS)) {
 for (const [id, k] of Object.entries(SQLS)) out[id] = { kind: 'sql', ideas: [...new Set(k.steps.map(s => s.c ?? k.c))], steps: k.steps.map(s => ({ sol: s.sol })) };
 writeFileSync((process.argv[2] ?? 'e2e') + '/bench.json', JSON.stringify(out));
 writeFileSync((process.argv[2] ?? 'e2e') + '/systems.json', JSON.stringify(Object.fromEntries(SYSTEMS.map(x => [x.id, x.stages.map(p => ({ file: p.file, sol: p.sol }))]))));
+writeFileSync((process.argv[2] ?? 'e2e') + '/masters.json', JSON.stringify(MASTERS.map(m => ({ w: m.w, parts: m.parts.map(p => ({ id: p.id, sol: p.sol })) }))));

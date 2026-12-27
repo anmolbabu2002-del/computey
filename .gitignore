@@ -49,3 +49,4 @@ e2e/web/
 e2e/bench.json
 e2e/tasks.json
 e2e/systems.json
+e2e/masters.json

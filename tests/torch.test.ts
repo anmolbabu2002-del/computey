@@ -55,3 +55,7 @@ torch.Size([1, 2]) tensor([0])
 `);
 });
 test('mistakes inside a library point at your own line', () => { const r = run('from sklearn.linear_model import LinearRegression\nm = LinearRegression()\n\nm.predict([[1]])\n'); assert.equal(r.err?.line, 4); assert.equal(r.err?.type, 'NotFittedError'); });
+test('a copied model is a model of its own, and parts of a Sequential can be picked', () => {
+  const r = run('import copy, torch\nfrom torch import nn\nm = nn.Sequential(nn.Linear(2, 3), nn.ReLU(), nn.Linear(3, 1))\nc = copy.deepcopy(m)\nwith torch.no_grad():\n    c[0].weight += 1\nprint(bool((m[0].weight == c[0].weight).all()), len(list(c.parameters())), c[0].weight.requires_grad, len(m[:2]))\nc(torch.ones(1, 2)).sum().backward()\nprint(c[2].weight.grad is None, m[2].weight.grad is None)\nprint(isinstance(m[0].weight, nn.Parameter), isinstance(torch.ones(1), nn.Parameter), nn.Parameter(torch.ones(2)).requires_grad)\nprint(round(float(torch.nn.functional.logsigmoid(torch.tensor(-1.0))), 4))');
+  assert.equal(r.err, undefined); assert.equal(r.out, 'False 4 True 2\nFalse True\nTrue False True\n-1.3133\n');
+});

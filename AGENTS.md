@@ -24,7 +24,7 @@ An Expo SDK 58 / React Native app that teaches machine learning from zero to exp
 | `src/play/` | Hand-made lessons: one small game per lesson, registered in `src/play/index.ts`. `kit.tsx` has the shared hands (drag, swipe, burst…), `host.tsx` runs a game |
 | `src/py/` | A Python interpreter with small versions of NumPy, pandas, matplotlib, scikit-learn and PyTorch. `kernel.ts` is the memory of a notebook |
 | `src/editor/`, `src/notebook/`, `src/shell/` | The real code editor, notebook and terminal (with git). Each has a `tasks.ts` with the guided lessons and a `Lab.tsx`/`Coder.tsx` that runs them after a game; `src/play/code.ts` joins them to lessons |
-| `src/studio/` | The guide shown above a real tool, and the window for one file |
+| `src/studio/` | Files, builds (`quests.ts`), guided AI systems (`systems/`) and the master tests (`masters1.ts`, `masters2.ts`: three programs per world, empty page, hidden tests) |
 | `src/engine/help.ts`, `src/labs/coach.tsx` | What happens after repeated misses; hints and demos for hands-on activities |
 | `src/visuals/` | Pictures (`index.tsx`), animated scenes (`scenes.tsx`), shared drawing tools (`base.tsx`) |
 | `src/store/` | All saved state, XP, streaks, hearts, quests |

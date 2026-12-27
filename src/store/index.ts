@@ -15,7 +15,7 @@ export type Result = { kind: SessionKind; key: string; answers: Answer[]; learne
 export type Reward = { xp: number; parts: [string, number][]; gems: number; streakUp: boolean; streak: number; level?: number; title?: string; quests: Quest[]; badges: { id: string; tier: number }[]; acc: number; perfect: boolean; goalHit: boolean; stronger: number };
 export type Mistake = { id: string; c?: string; at: number };
 
-const zero: Stats = { lessons: 0, xp: 0, streak: 0, perfect: 0, flash: 0, reviews: 0, bosses: 0, exams: 0, labs: 0, combo: 0, concepts: 0, solid: 0, projects: 0, papers: 0, night: 0, early: 0, comeback: 0, correct: 0, sprint: 0, digit: 0, built: 0 };
+const zero: Stats = { lessons: 0, xp: 0, streak: 0, perfect: 0, flash: 0, reviews: 0, bosses: 0, exams: 0, labs: 0, combo: 0, concepts: 0, solid: 0, projects: 0, papers: 0, night: 0, early: 0, comeback: 0, correct: 0, sprint: 0, digit: 0, built: 0, masters: 0 };
 
 type Data = {
   ready: boolean; onboarded: boolean; name: string; why: string; goal: number; joined: string;
@@ -148,7 +148,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     Object.assign(st, { xp: s.xp + xp, streak: Math.max(st.streak, streak), combo: Math.max(st.combo, r.best), concepts: Object.keys(mem).length, solid: Math.max(st.solid, solid) });
     st.correct += right; st.flash += fl + (r.kind === 'review' ? right : 0); st.labs += labs; st.comeback += comeback;
     if (r.passed) { if (isNew) st.lessons++; if (r.kind === 'lesson' && perfect) st.perfect++; if (r.kind === 'review') st.reviews++; if (r.kind === 'boss' && !s.bosses[r.key]) st.bosses++; if (r.kind === 'exam' && !s.exams[r.key]) st.exams++; }
-    if (built) st.built++;
+    if (built) { st.built++; const c = Object.keys(p.chests!), n = new Map<string, number>(); for (const k of c) { const m = /^quest:master:(\w+):/.exec(k); if (m) n.set(m[1], (n.get(m[1]) ?? 0) + 1); } st.masters = Math.max(st.masters, [...n.values()].filter(x => x >= 3).length); if (st.masters > s.stats.masters) { gems += 60; p.gems += 60; } }
     if (r.kind === 'sprint') st.sprint = Math.max(st.sprint, r.score ?? 0);
     if (hour >= 22) st.night++; if (hour < 8 && hour >= 4) st.early++;
     p.stats = st;

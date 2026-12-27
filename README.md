@@ -9,16 +9,17 @@ A playful mobile app that starts with “what is a program?” and ends with tra
 
 ## What’s inside
 
-- **18 worlds, 82 units, 377 lessons, 1,318 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
-- **Lessons that are little games.** You bounce guests at a cat party, sling cannonballs to learn what training is, teach a puppy with treats, lasso aliens into clusters. The first nine worlds are hand-made this way: 198 games, one per lesson, no two alike. In the Python world you write real code that really runs. More worlds are on their way.
+- **18 worlds, 91 units, 542 lessons, 1,731 ideas.** All the maths, all the code, all the models. The whole list is in [docs/CURRICULUM.md](docs/CURRICULUM.md).
+- **Lessons that are little games.** You bounce guests at a cat party, sling cannonballs to learn what training is, teach a puppy with treats, lasso aliens into clusters. The first twelve worlds are hand-made this way: 343 games, one per lesson. More worlds are on their way.
 - **The real tools, not toys.** You write Python in a real code editor, explore data in a real notebook (cells, shared memory, tables, plots, `.ipynb`), and type real commands into a real terminal: files, pipes, `python train.py`, `pip`, environments, and git with branches and merge conflicts. NumPy, pandas, matplotlib, scikit-learn and PyTorch are re-created inside the app, offline, and compared with the originals in tests.
 - **You can’t get stuck.** Miss something and you see why. Miss it again and the idea is taught once more, then asked in an easier way. A third miss shows the answer and moves on; the idea returns another day. Hands-on activities give hints, can show you how, and never cost a heart.
-- **2,167 hand-written exercises**, plus generators that make new numbers every time.
+- **An expert exit, not just quizzes.** 266 lessons end with real work in a real tool. Each of the 16 worlds with code closes with a **master test**: three whole programs from an empty page, checked by hidden tests, from an interview classic to backpropagation, a Transformer block, diffusion, PPO, ring all-reduce and a doubly robust estimate. 48 programs earn 16 seals and a certificate.
+- **2,714 hand-written exercises**, plus generators that make new numbers every time.
 - **144 hands-on labs of 59 different kinds.** Fit a line, roll down a loss valley, run k-means and backprop by hand, slide a convolution kernel, tune a decision threshold, train a robot.
 - **Animated pictures** drawn for the idea they explain, in light and dark mode.
 - **Playgrounds** with real algorithms running on your phone: a neural net builder, a digit reader (97% accurate, trained on real handwriting), Q-learning, a tiny language model and more.
 - **Become employable:** 14 portfolio projects, 30 key papers with reading guides, 40 interview questions and a formula vault.
-- **XP, levels, streaks, gems, hearts, quests, leagues, 18 achievements, outfits**, a sticker to win in every single lesson, original sound effects and Axi, an axolotl who turns up for the big moments.
+- **XP, levels, streaks, gems, hearts, quests, leagues, 19 achievements, outfits**, a sticker to win in every single lesson, original sound effects and Axi, an axolotl who turns up for the big moments.
 - **Yours:** no account, no ads, no tracking, no purchases. Works offline. Hearts can be switched off.
 
 ## How it makes you remember
@@ -32,6 +33,7 @@ Computey keeps a memory model of every single idea (based on [FSRS](https://gith
 | Every 4 lessons | A surprise **pop quiz** mixing old and new |
 | End of every unit | A **boss fight**: 75% to pass |
 | End of every world | A **world exam**: 80% to pass, including older worlds |
+| After the world exam | The **master test**: three programs from an empty page |
 | Any time | **Memory workouts**, a mistake notebook and a 60-second lightning round |
 | When too much has faded | The **rust gate**: new lessons wait until you have refreshed |
 

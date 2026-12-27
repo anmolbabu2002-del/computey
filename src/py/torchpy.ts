@@ -14,8 +14,7 @@ class no_grad:
     def __exit__(self, *a):
         torch._grad(self.was)
 
-def Parameter(data, requires_grad=True):
-    return torch._param(data, requires_grad)
+Parameter = torch._Parameter
 
 class Module:
     def __init__(self):
@@ -326,6 +325,8 @@ def sigmoid(x):
     return x.sigmoid()
 def softplus(x):
     return x.softplus()
+def logsigmoid(x):
+    return -(-x).softplus()
 def leaky_relu(x, negative_slope=0.01):
     return torch._leaky(x, negative_slope)
 def softmax(x, dim=-1):
@@ -674,6 +675,6 @@ class DataLoader:
 const LOSS = 'mse_loss l1_loss smooth_l1_loss nll_loss cross_entropy binary_cross_entropy binary_cross_entropy_with_logits kl_div';
 export const NNP: Record<string, string> = {
   'nn': 'Module Parameter Linear Identity ReLU Sigmoid Tanh GELU SiLU LeakyReLU Softmax LogSoftmax Flatten Dropout Sequential ModuleList Embedding LayerNorm RMSNorm BatchNorm1d BatchNorm2d Conv2d MaxPool2d AvgPool2d AdaptiveAvgPool2d MSELoss L1Loss SmoothL1Loss CrossEntropyLoss NLLLoss BCELoss BCEWithLogitsLoss',
-  'nn.functional': `relu gelu silu tanh sigmoid softplus leaky_relu softmax log_softmax linear dropout embedding one_hot cosine_similarity normalize conv2d max_pool2d avg_pool2d scaled_dot_product_attention ${LOSS}`,
+  'nn.functional': `relu gelu silu tanh sigmoid softplus logsigmoid leaky_relu softmax log_softmax linear dropout embedding one_hot cosine_similarity normalize conv2d max_pool2d avg_pool2d scaled_dot_product_attention ${LOSS}`,
   'nn.init': 'xavier_uniform_ xavier_normal_ kaiming_uniform_ kaiming_normal_ zeros_ ones_ constant_ normal_ uniform_', 'nn.utils': 'clip_grad_norm_', 'optim': 'Optimizer SGD Adam AdamW RMSprop Adagrad', 'optim.lr_scheduler': 'StepLR ExponentialLR CosineAnnealingLR LambdaLR', 'utils.data': 'Dataset TensorDataset Subset DataLoader random_split',
 };

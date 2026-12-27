@@ -38,7 +38,7 @@ export const PROMOTE = 5, DEMOTE = 4;
 export { dayKey, weekKey };
 
 // ------------------------------------------------------------------ achievements
-export type Stats = { lessons: number; xp: number; streak: number; perfect: number; flash: number; reviews: number; bosses: number; exams: number; labs: number; combo: number; concepts: number; solid: number; projects: number; papers: number; night: number; early: number; comeback: number; correct: number; sprint: number; digit: number; built: number };
+export type Stats = { lessons: number; xp: number; streak: number; perfect: number; flash: number; reviews: number; bosses: number; exams: number; labs: number; combo: number; concepts: number; solid: number; projects: number; papers: number; night: number; early: number; comeback: number; correct: number; sprint: number; digit: number; built: number; masters: number };
 export const ACHIEVEMENTS: { id: string; name: string; icon: IconName; color: string; stat: keyof Stats; steps: number[]; text: (n: number) => string }[] = [
   { id: 'first', name: 'Hello, World', icon: 'power', color: '#12A862', stat: 'lessons', steps: [1], text: () => 'Finish your very first lesson' },
   { id: 'lessons', name: 'One Percent Club', icon: 'slope', color: '#1B93E6', stat: 'lessons', steps: [5, 25, 75, 150, 250, 360], text: n => `Finish ${n} lessons` },
@@ -50,6 +50,7 @@ export const ACHIEVEMENTS: { id: string; name: string; icon: IconName; color: st
   { id: 'built', name: 'Maker', icon: 'code', color: '#2F6FE8', stat: 'built', steps: [1, 5, 12, 25, 42], text: n => `Finish ${n} build${n > 1 ? 's' : ''} in the Studio` },
   { id: 'bosses', name: 'Bug Squasher', icon: 'swords', color: '#F0529C', stat: 'bosses', steps: [1, 10, 30, 60, 80], text: n => `Defeat ${n} boss${n > 1 ? 'es' : ''}` },
   { id: 'exams', name: 'World Champion', icon: 'crown', color: '#D99700', stat: 'exams', steps: [1, 5, 10, 18], text: n => `Pass ${n} world exam${n > 1 ? 's' : ''}` },
+  { id: 'masters', name: 'Empty Page Hero', icon: 'code', color: '#6236C6', stat: 'masters', steps: [1, 4, 8, 16], text: n => `Earn ${n} master seal${n > 1 ? 's' : ''}` },
   { id: 'labs', name: 'Lab Rat', icon: 'flask', color: '#1B93E6', stat: 'labs', steps: [5, 40, 120, 250], text: n => `Solve ${n} hands-on labs` },
   { id: 'combo', name: 'Chain Rule', icon: 'infinity', color: '#8656F0', stat: 'combo', steps: [5, 10, 20, 30], text: n => `Answer ${n} in a row correctly` },
   { id: 'reviews', name: 'Regular Regulariser', icon: 'refresh', color: '#12A862', stat: 'reviews', steps: [1, 10, 50, 150], text: n => `Finish ${n} memory workout${n > 1 ? 's' : ''}` },

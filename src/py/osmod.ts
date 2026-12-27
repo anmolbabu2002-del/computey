@@ -1,7 +1,7 @@
 /** The part of Python that talks to the computer: files, folders, arguments and saved objects. */
 import { HOME, at, base, isDir, list, up } from './path';
 import type { Py } from './run';
-import { md5, sha1, sha256 } from './hash';
+import { md5, sha1, sha256, sha512 } from './hash';
 import { Tree } from './fast';
 import { Ten } from './torch';
 import { EXC, Nd, PyBuiltin, PyClass, PyDict, PyFunc, PyList, PyModule, PyObj, PySet, PyTuple, type V, err } from './values';
@@ -87,6 +87,6 @@ export const OS: Record<string, Mk> = {
   pickle: py => mk({ dump: (a: V[]) => saveObj(py, a[0], a[1]), load: (a: V[]) => loadObj(py, a[0]), dumps: (a: V[]) => PK + pack(py, a[0]), loads: (a: V[]) => unpack(py, a[0].slice(PK.length)) }), joblib: py => mk({ dump: (a: V[]) => { saveObj(py, a[0], S(py, a[1])); return new PyList([S(py, a[1])]); }, load: (a: V[]) => loadObj(py, S(py, a[0])), __version__: '1.5.2' }),
   string: () => mk({ ascii_lowercase: 'abcdefghijklmnopqrstuvwxyz', ascii_uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ascii_letters: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', digits: '0123456789', punctuation: '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~' }),
   datetime: () => mk({ datetime: dtClass(), date: dtClass(), timedelta: (a: V[], k: any) => span(Number(a[0] ?? k.days ?? 0) * 86400 + Number(k.hours ?? 0) * 3600 + Number(k.minutes ?? 0) * 60 + Number(k.seconds ?? a[1] ?? 0) + Number(k.weeks ?? 0) * 604800) }), uuid: () => mk({ uuid4: () => uid() }), warnings: () => mk({ filterwarnings: () => null, warn: () => null, simplefilter: () => null }),
-  hashlib: () => mk(Object.fromEntries((['md5', 'sha1', 'sha256'] as const).map(n => [n, (a: V[]) => { let s = a.length ? text(a[0]) : ''; return { pyType: n, getattr: (q: string) => (q === 'hexdigest' ? new PyBuiltin(q, () => ({ md5, sha1, sha256 }[n])(s)) : q === 'update' ? new PyBuiltin(q, b => { s += text(b[0]); return null; }) : undefined) }; }]))), platform: () => mk({ system: () => 'Linux', python_version: () => '3.13.0', machine: () => 'aarch64' }), 'collections.abc': () => mk({ Iterable: null, Callable: null, Sequence: null }), __future__: () => mk({ annotations: null }), 'IPython.display': py => new Map([['display', py.top.v.get('display') ?? new PyBuiltin('display', a => { a.forEach(x => py.write(py.str(x) + '\n')); return null; })]]),
+  hashlib: () => mk(Object.fromEntries((['md5', 'sha1', 'sha256', 'sha512'] as const).map(n => [n, (a: V[]) => { let s = a.length ? text(a[0]) : ''; return { pyType: n, getattr: (q: string) => (q === 'hexdigest' ? new PyBuiltin(q, () => ({ md5, sha1, sha256, sha512 }[n])(s)) : q === 'update' ? new PyBuiltin(q, b => { s += text(b[0]); return null; }) : undefined) }; }]))), platform: () => mk({ system: () => 'Linux', python_version: () => '3.13.0', machine: () => 'aarch64' }), 'collections.abc': () => mk({ Iterable: null, Callable: null, Sequence: null }), __future__: () => mk({ annotations: null }), 'IPython.display': py => new Map([['display', py.top.v.get('display') ?? new PyBuiltin('display', a => { a.forEach(x => py.write(py.str(x) + '\n')); return null; })]]),
 };
 

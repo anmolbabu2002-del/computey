@@ -20,6 +20,8 @@ import { Btn, IconBtn, MAXW, Page, Pill, Pop, Pulse, Row, Sheet, T, Tag, Bar } f
 import { Rich } from '../ui/Rich';
 import { useNav } from '../nav';
 import { PLAY } from '../play';
+import { MASTER, sealOf } from '../studio/masters';
+import { Seal } from '../ui/Seal';
 
 /** What grows beside each world's path. */
 const SCENE: Record<string, string> = { boot: '🎪 🌴 🛸 🪁 🎈 🍄 🐿️', nums: '🏝️ 🌴 ⛵ 🐚 🦀 🗼', code: '🌵 🏜️ 🐪 🌞 🦎 🏺', linalg: '🏙️ 🌉 🚏 🛵 🏢 🚦', calc: '🏔️ 🌲 ⛷️ 🏕️ 🦅 🌋', prob: '🎡 🎪 🎠 🍭 🎯 🎈', data: '🚜 🌾 🐄 🏡 🌻 🐓', classic: '🏛️ 🏺 🕊️ 🫒 🌿 🌞', forest: '🌲 🍄 🦌 🌳 🦉 🐿️', neuron: '🌌 🪐 🌠 🔭 🛰️ 🌙', vision: '🌈 🦋 🌷 🐠 🎨 🌺', lang: '📚 🏰 ✒️ 🕯️ 🦜 🗝️', llm: '🚀 🛰️ 🌍 ☄️ 🌌 🛸', dream: '☁️ 🌙 🦄 🎠 🫧 🌟', reward: '🕹️ 🏆 🍒 👾 🎳 🧸', ship: '⚓ 🚢 🏗️ 🐳 🌊 🗼', trust: '🏞️ 🕊️ 🌳 ⛲ 🦢 🌼', frontier: '🌋 🧊 🏔️ 🐧 🌌 🗿' };
@@ -59,6 +61,7 @@ export function Learn() {
           <View style={{ paddingHorizontal: 18, height: 96, justifyContent: 'center', gap: 7 }}><T w="h" s={19} n={1}>{gate === 'rust' ? `${rust.size} ideas are getting rusty!` : gate === 'quiz' ? 'Something is hiding on the path…' : s.name ? `${s.name}! ${hello}` : hello}</T><Row g={10}><Icon n={today >= s.goal ? 'check' : 'bolt'} s={21} c={today >= s.goal ? th.primary : th.gold} /><Bar v={Math.min(1, today / s.goal)} color={today >= s.goal ? th.primary : th.gold} h={15} style={{ flex: 1 }} /><T w="h" s={14.5} c={th.sub}>{today >= s.goal ? 'Goal done!' : `${today} / ${s.goal} XP today`}</T></Row></View>
           {w.units.map(u => <UnitPath key={u.idx} u={u} w={w} W={W} up={up} rust={rust} gate={gate} onNode={n => { sfx('tap'); buzz('light'); setSel({ n, u }); }} />)}
           <View style={{ padding: 20, gap: 14, alignItems: 'center' }}><View style={{ width: '100%', borderRadius: 24, backgroundColor: '#14252F', padding: 20, alignItems: 'center', gap: 10 }}><Row g={0} style={{ alignItems: 'flex-end' }}><Boss seed={w.seed + 7} color={w.color} size={104} down={!!s.exams[w.id]} />{s.exams[w.id] && <Icon n="crown" s={54} c={th.gold} />}</Row><T w="h" s={22} c="#fff" a="center">{s.exams[w.id] ? `${w.name}: conquered!` : `${w.name} exam`}</T><T w="b" s={15} c="#B8CCD5" a="center">{examReady ? 'The whole world in one test. Win the crown!' : 'Beat every boss in this world to unlock it.'}</T><Btn label={s.exams[w.id] ? 'Take it again' : examReady ? 'Enter the arena' : 'Locked'} color={th.gold} ink="#4A3300" disabled={!examReady} style={{ alignSelf: 'stretch' }} onPress={() => nav.navigate('Player', { kind: 'exam', id: w.id })} /></View>
+            {MASTER[w.id] && <MasterCard w={w} open={!!s.exams[w.id]} />}
             {WORLDS.indexOf(w) < WORLDS.length - 1 && <Btn ghost style={{ alignSelf: 'stretch' }} label={`Next world: ${WORLDS[WORLDS.indexOf(w) + 1].name}`} icon="next" onPress={() => { s.set({ world: WORLDS[WORLDS.indexOf(w) + 1].id }); scroll.current?.scrollTo({ y: 0, animated: false }); }} />}</View>
         </View>
       </ScrollView>
@@ -66,6 +69,11 @@ export function Learn() {
       <News />
     </View>
   );
+}
+/** The very last step of a world: three programs, all alone. */
+function MasterCard({ w, open }: { w: World; open: boolean }) {
+  const nav = useNav(), chests = useStore(s => s.chests), m = MASTER[w.id], { done, seal } = sealOf(m, chests), on = open || done > 0;
+  return <View testID="master-card" style={{ width: '100%', borderRadius: 24, backgroundColor: '#1B2338', padding: 20, alignItems: 'center', gap: 9 }}><Seal w={w} seal={seal} done={done} size={104} dark /><T w="h" s={22} c="#fff" a="center">{seal ? `${m.name}!` : `Become a ${m.name}`}</T><T w="b" s={15} c="#B8CCD5" a="center">{seal ? 'You wrote all three programs from an empty page.' : on ? 'Three programs from an empty page. This is what experts do.' : 'Win the crown first. Then prove it with real code.'}</T><Btn testID="open-master" label={seal ? 'See your seal' : done ? `Go on: ${done} of 3 done` : on ? 'Start the master test' : 'Take a look'} color={on ? '#17B26A' : '#3B4A6B'} ink="#fff" style={{ alignSelf: 'stretch' }} onPress={() => nav.navigate('Master', { id: w.id })} /></View>;
 }
 function UnitPath({ u, w, W, up, rust, gate, onNode }: { u: Unit; w: World; W: number; up: ReturnType<typeof nextUp>; rust: Set<string>; gate: string | null; onNode: (n: Node) => void }) {
   const s = useStore(), th = useTheme(), nav = useNav(), ns = nodesOf(u), open = unitOpen(s, u), done = unitDone(s, u), amp = Math.min(98, W * .235), X = (i: number) => W / 2 + OFF[(i + u.idx * 2) % 8] * amp, Y = (i: number) => i * STEP + 50, col = open || done ? w.color : th.faint;
