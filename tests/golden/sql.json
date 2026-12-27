@@ -1,0 +1,4495 @@
+{
+"setup": "\nCREATE TABLE cats (id INTEGER PRIMARY KEY, name TEXT NOT NULL, mood TEXT, age INTEGER, kg REAL, home INTEGER);\nINSERT INTO cats VALUES (1,'Milo','sleepy',3,4.5,1),(2,'Luna','playful',1,3.2,2),(3,'Tiger','sleepy',9,6.1,1),(4,'Coco','hungry',4,NULL,3),(5,'Bella','sleepy',12,3.9,NULL),(6,'Simba','playful',2,5.0,2),(7,'Leo',NULL,4,7.25,9);\nCREATE TABLE homes (id INTEGER PRIMARY KEY, city TEXT, rooms INTEGER);\nINSERT INTO homes VALUES (1,'Rome',3),(2,'Paris',5),(3,'Oslo',2),(4,'Lima',7);\nCREATE TABLE sales (day TEXT, shop TEXT, item TEXT, n INTEGER, price REAL);\nINSERT INTO sales VALUES ('2026-01-01','A','tea',3,2.5),('2026-01-01','B','cake',1,4.0),('2026-01-02','A','cake',2,4.0),('2026-01-02','A','tea',5,2.5),('2026-01-03','B','tea',4,2.75),('2026-01-03','B','cake',NULL,4.2),('2026-01-05','A','jam',1,NULL),('2026-02-01','B','jam',7,1.1);\n",
+"cases": [
+{
+"q": "SELECT * FROM cats",
+"cols": [
+"id",
+"name",
+"mood",
+"age",
+"kg",
+"home"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"Milo",
+"sleepy",
+{
+"i": "3"
+},
+{
+"r": 4.5
+},
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+},
+"Luna",
+"playful",
+{
+"i": "1"
+},
+{
+"r": 3.2
+},
+{
+"i": "2"
+}
+],
+[
+{
+"i": "3"
+},
+"Tiger",
+"sleepy",
+{
+"i": "9"
+},
+{
+"r": 6.1
+},
+{
+"i": "1"
+}
+],
+[
+{
+"i": "4"
+},
+"Coco",
+"hungry",
+{
+"i": "4"
+},
+null,
+{
+"i": "3"
+}
+],
+[
+{
+"i": "5"
+},
+"Bella",
+"sleepy",
+{
+"i": "12"
+},
+{
+"r": 3.9
+},
+null
+],
+[
+{
+"i": "6"
+},
+"Simba",
+"playful",
+{
+"i": "2"
+},
+{
+"r": 5.0
+},
+{
+"i": "2"
+}
+],
+[
+{
+"i": "7"
+},
+"Leo",
+null,
+{
+"i": "4"
+},
+{
+"r": 7.25
+},
+{
+"i": "9"
+}
+]
+]
+},
+{
+"q": "SELECT name, age FROM cats WHERE age > 3",
+"cols": [
+"name",
+"age"
+],
+"rows": [
+[
+"Tiger",
+{
+"i": "9"
+}
+],
+[
+"Coco",
+{
+"i": "4"
+}
+],
+[
+"Bella",
+{
+"i": "12"
+}
+],
+[
+"Leo",
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE mood = 'sleepy' AND age >= 9 OR name = 'Luna'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Tiger"
+],
+[
+"Bella"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE NOT mood = 'sleepy'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Coco"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE mood <> 'sleepy' ORDER BY name DESC",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Simba"
+],
+[
+"Luna"
+],
+[
+"Coco"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE mood IS NULL",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE kg IS NOT NULL ORDER BY kg DESC LIMIT 2",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Leo"
+],
+[
+"Tiger"
+]
+]
+},
+{
+"q": "SELECT name FROM cats ORDER BY age, name LIMIT 3 OFFSET 2",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Coco"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats ORDER BY kg",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Coco"
+],
+[
+"Luna"
+],
+[
+"Bella"
+],
+[
+"Milo"
+],
+[
+"Simba"
+],
+[
+"Tiger"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats ORDER BY kg DESC",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Leo"
+],
+[
+"Tiger"
+],
+[
+"Simba"
+],
+[
+"Milo"
+],
+[
+"Bella"
+],
+[
+"Luna"
+],
+[
+"Coco"
+]
+]
+},
+{
+"q": "SELECT name FROM cats ORDER BY kg NULLS LAST",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Bella"
+],
+[
+"Milo"
+],
+[
+"Simba"
+],
+[
+"Tiger"
+],
+[
+"Leo"
+],
+[
+"Coco"
+]
+]
+},
+{
+"q": "SELECT DISTINCT mood FROM cats",
+"cols": [
+"mood"
+],
+"rows": [
+[
+"sleepy"
+],
+[
+"playful"
+],
+[
+"hungry"
+],
+[
+null
+]
+]
+},
+{
+"q": "SELECT COUNT(*), COUNT(kg), COUNT(DISTINCT mood) FROM cats",
+"cols": [
+"COUNT(*)",
+"COUNT(kg)",
+"COUNT(DISTINCT mood)"
+],
+"rows": [
+[
+{
+"i": "7"
+},
+{
+"i": "6"
+},
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT AVG(age), SUM(age), MIN(kg), MAX(name), TOTAL(kg) FROM cats",
+"cols": [
+"AVG(age)",
+"SUM(age)",
+"MIN(kg)",
+"MAX(name)",
+"TOTAL(kg)"
+],
+"rows": [
+[
+{
+"r": 5.0
+},
+{
+"i": "35"
+},
+{
+"r": 3.2
+},
+"Tiger",
+{
+"r": 29.95
+}
+]
+]
+},
+{
+"q": "SELECT mood, COUNT(*) AS n FROM cats GROUP BY mood",
+"cols": [
+"mood",
+"n"
+],
+"rows": [
+[
+null,
+{
+"i": "1"
+}
+],
+[
+"hungry",
+{
+"i": "1"
+}
+],
+[
+"playful",
+{
+"i": "2"
+}
+],
+[
+"sleepy",
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT mood, COUNT(*) AS n FROM cats GROUP BY mood HAVING n > 1 ORDER BY n DESC",
+"cols": [
+"mood",
+"n"
+],
+"rows": [
+[
+"sleepy",
+{
+"i": "3"
+}
+],
+[
+"playful",
+{
+"i": "2"
+}
+]
+]
+},
+{
+"q": "SELECT mood, AVG(age) a FROM cats GROUP BY mood HAVING AVG(age) > 2 ORDER BY a",
+"cols": [
+"mood",
+"a"
+],
+"rows": [
+[
+null,
+{
+"r": 4.0
+}
+],
+[
+"hungry",
+{
+"r": 4.0
+}
+],
+[
+"sleepy",
+{
+"r": 8.0
+}
+]
+]
+},
+{
+"q": "SELECT mood, MAX(age), name FROM cats GROUP BY mood",
+"cols": [
+"mood",
+"MAX(age)",
+"name"
+],
+"rows": [
+[
+null,
+{
+"i": "4"
+},
+"Leo"
+],
+[
+"hungry",
+{
+"i": "4"
+},
+"Coco"
+],
+[
+"playful",
+{
+"i": "2"
+},
+"Simba"
+],
+[
+"sleepy",
+{
+"i": "12"
+},
+"Bella"
+]
+]
+},
+{
+"q": "SELECT age % 2 AS odd, COUNT(*) FROM cats GROUP BY odd",
+"cols": [
+"odd",
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "0"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "1"
+},
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT age / 2, age / 2.0, age * 1.5, -age, age + kg FROM cats",
+"cols": [
+"age / 2",
+"age / 2.0",
+"age * 1.5",
+"-age",
+"age + kg"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"r": 1.5
+},
+{
+"r": 4.5
+},
+{
+"i": "-3"
+},
+{
+"r": 7.5
+}
+],
+[
+{
+"i": "0"
+},
+{
+"r": 0.5
+},
+{
+"r": 1.5
+},
+{
+"i": "-1"
+},
+{
+"r": 4.2
+}
+],
+[
+{
+"i": "4"
+},
+{
+"r": 4.5
+},
+{
+"r": 13.5
+},
+{
+"i": "-9"
+},
+{
+"r": 15.1
+}
+],
+[
+{
+"i": "2"
+},
+{
+"r": 2.0
+},
+{
+"r": 6.0
+},
+{
+"i": "-4"
+},
+null
+],
+[
+{
+"i": "6"
+},
+{
+"r": 6.0
+},
+{
+"r": 18.0
+},
+{
+"i": "-12"
+},
+{
+"r": 15.9
+}
+],
+[
+{
+"i": "1"
+},
+{
+"r": 1.0
+},
+{
+"r": 3.0
+},
+{
+"i": "-2"
+},
+{
+"r": 7.0
+}
+],
+[
+{
+"i": "2"
+},
+{
+"r": 2.0
+},
+{
+"r": 6.0
+},
+{
+"i": "-4"
+},
+{
+"r": 11.25
+}
+]
+]
+},
+{
+"q": "SELECT 7 / 2, 7 / 2.0, 7 % 3, -7 / 2, -7 % 3, 1 / 0, 2 * 3 + 4, (2 + 3) * 4",
+"cols": [
+"7 / 2",
+"7 / 2.0",
+"7 % 3",
+"-7 / 2",
+"-7 % 3",
+"1 / 0",
+"2 * 3 + 4",
+"(2 + 3) * 4"
+],
+"rows": [
+[
+{
+"i": "3"
+},
+{
+"r": 3.5
+},
+{
+"i": "1"
+},
+{
+"i": "-3"
+},
+{
+"i": "-1"
+},
+null,
+{
+"i": "10"
+},
+{
+"i": "20"
+}
+]
+]
+},
+{
+"q": "SELECT 'a' || 'b' || 1, 'x' || NULL, 1 + '2', '3' * '4', 'abc' + 1",
+"cols": [
+"'a' || 'b' || 1",
+"'x' || NULL",
+"1 + '2'",
+"'3' * '4'",
+"'abc' + 1"
+],
+"rows": [
+[
+"ab1",
+null,
+{
+"i": "3"
+},
+{
+"i": "12"
+},
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "SELECT 1 = 1, 1 = '1', 1 < 2, 'a' < 'b', NULL = NULL, NULL IS NULL, 1 IN (1, 2), 3 NOT IN (1, 2), 3 IN (1, NULL)",
+"cols": [
+"1 = 1",
+"1 = '1'",
+"1 < 2",
+"'a' < 'b'",
+"NULL = NULL",
+"NULL IS NULL",
+"1 IN (1, 2)",
+"3 NOT IN (1, 2)",
+"3 IN (1, NULL)"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "0"
+},
+{
+"i": "1"
+},
+{
+"i": "1"
+},
+null,
+{
+"i": "1"
+},
+{
+"i": "1"
+},
+{
+"i": "1"
+},
+null
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name LIKE '%a'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Bella"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name LIKE '_e%'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Bella"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name LIKE 'l%'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name NOT LIKE '%i%'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Coco"
+],
+[
+"Bella"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name GLOB 'L*'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age BETWEEN 2 AND 4",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Coco"
+],
+[
+"Simba"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age NOT BETWEEN 2 AND 4",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Tiger"
+],
+[
+"Bella"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE mood IN ('hungry', 'playful')",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Luna"
+],
+[
+"Coco"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT name, CASE WHEN age < 3 THEN 'baby' WHEN age < 10 THEN 'adult' ELSE 'grandma' END AS kind FROM cats",
+"cols": [
+"name",
+"kind"
+],
+"rows": [
+[
+"Milo",
+"adult"
+],
+[
+"Luna",
+"baby"
+],
+[
+"Tiger",
+"adult"
+],
+[
+"Coco",
+"adult"
+],
+[
+"Bella",
+"grandma"
+],
+[
+"Simba",
+"baby"
+],
+[
+"Leo",
+"adult"
+]
+]
+},
+{
+"q": "SELECT CASE mood WHEN 'sleepy' THEN 1 WHEN 'hungry' THEN 2 END FROM cats",
+"cols": [
+"CASE mood WHEN 'sleepy' THEN 1 WHEN 'hungry' THEN 2 END"
+],
+"rows": [
+[
+{
+"i": "1"
+}
+],
+[
+null
+],
+[
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+}
+],
+[
+{
+"i": "1"
+}
+],
+[
+null
+],
+[
+null
+]
+]
+},
+{
+"q": "SELECT COALESCE(kg, 0), IFNULL(mood, 'none'), NULLIF(age, 4) FROM cats",
+"cols": [
+"COALESCE(kg, 0)",
+"IFNULL(mood, 'none')",
+"NULLIF(age, 4)"
+],
+"rows": [
+[
+{
+"r": 4.5
+},
+"sleepy",
+{
+"i": "3"
+}
+],
+[
+{
+"r": 3.2
+},
+"playful",
+{
+"i": "1"
+}
+],
+[
+{
+"r": 6.1
+},
+"sleepy",
+{
+"i": "9"
+}
+],
+[
+{
+"i": "0"
+},
+"hungry",
+null
+],
+[
+{
+"r": 3.9
+},
+"sleepy",
+{
+"i": "12"
+}
+],
+[
+{
+"r": 5.0
+},
+"playful",
+{
+"i": "2"
+}
+],
+[
+{
+"r": 7.25
+},
+"none",
+null
+]
+]
+},
+{
+"q": "SELECT UPPER(name), LOWER(name), LENGTH(name), SUBSTR(name, 2, 2), SUBSTR(name, -2), REPLACE(name, 'a', 'o') FROM cats",
+"cols": [
+"UPPER(name)",
+"LOWER(name)",
+"LENGTH(name)",
+"SUBSTR(name, 2, 2)",
+"SUBSTR(name, -2)",
+"REPLACE(name, 'a', 'o')"
+],
+"rows": [
+[
+"MILO",
+"milo",
+{
+"i": "4"
+},
+"il",
+"lo",
+"Milo"
+],
+[
+"LUNA",
+"luna",
+{
+"i": "4"
+},
+"un",
+"na",
+"Luno"
+],
+[
+"TIGER",
+"tiger",
+{
+"i": "5"
+},
+"ig",
+"er",
+"Tiger"
+],
+[
+"COCO",
+"coco",
+{
+"i": "4"
+},
+"oc",
+"co",
+"Coco"
+],
+[
+"BELLA",
+"bella",
+{
+"i": "5"
+},
+"el",
+"la",
+"Bello"
+],
+[
+"SIMBA",
+"simba",
+{
+"i": "5"
+},
+"im",
+"ba",
+"Simbo"
+],
+[
+"LEO",
+"leo",
+{
+"i": "3"
+},
+"eo",
+"eo",
+"Leo"
+]
+]
+},
+{
+"q": "SELECT TRIM('  hi  '), LTRIM('xxhi', 'x'), RTRIM('hi!!', '!'), INSTR('hello', 'l'), ABS(-3), ABS(-2.5), ROUND(2.567, 1), ROUND(2.5), ROUND(-2.5)",
+"cols": [
+"TRIM('  hi  ')",
+"LTRIM('xxhi', 'x')",
+"RTRIM('hi!!', '!')",
+"INSTR('hello', 'l')",
+"ABS(-3)",
+"ABS(-2.5)",
+"ROUND(2.567, 1)",
+"ROUND(2.5)",
+"ROUND(-2.5)"
+],
+"rows": [
+[
+"hi",
+"hi",
+"hi",
+{
+"i": "3"
+},
+{
+"i": "3"
+},
+{
+"r": 2.5
+},
+{
+"r": 2.6
+},
+{
+"r": 3.0
+},
+{
+"r": -3.0
+}
+]
+]
+},
+{
+"q": "SELECT TYPEOF(1), TYPEOF(1.0), TYPEOF('a'), TYPEOF(NULL), CAST('12abc' AS INTEGER), CAST(3.9 AS INTEGER), CAST(3 AS REAL), CAST(5 AS TEXT) || '!'",
+"cols": [
+"TYPEOF(1)",
+"TYPEOF(1.0)",
+"TYPEOF('a')",
+"TYPEOF(NULL)",
+"CAST('12abc' AS INTEGER)",
+"CAST(3.9 AS INTEGER)",
+"CAST(3 AS REAL)",
+"CAST(5 AS TEXT) || '!'"
+],
+"rows": [
+[
+"integer",
+"real",
+"text",
+"null",
+{
+"i": "12"
+},
+{
+"i": "3"
+},
+{
+"r": 3.0
+},
+"5!"
+]
+]
+},
+{
+"q": "SELECT cats.name, homes.city FROM cats JOIN homes ON cats.home = homes.id",
+"cols": [
+"name",
+"city"
+],
+"rows": [
+[
+"Milo",
+"Rome"
+],
+[
+"Luna",
+"Paris"
+],
+[
+"Tiger",
+"Rome"
+],
+[
+"Coco",
+"Oslo"
+],
+[
+"Simba",
+"Paris"
+]
+]
+},
+{
+"q": "SELECT c.name, h.city FROM cats AS c LEFT JOIN homes AS h ON c.home = h.id",
+"cols": [
+"name",
+"city"
+],
+"rows": [
+[
+"Milo",
+"Rome"
+],
+[
+"Luna",
+"Paris"
+],
+[
+"Tiger",
+"Rome"
+],
+[
+"Coco",
+"Oslo"
+],
+[
+"Bella",
+null
+],
+[
+"Simba",
+"Paris"
+],
+[
+"Leo",
+null
+]
+]
+},
+{
+"q": "SELECT c.name, h.city FROM cats c RIGHT JOIN homes h ON c.home = h.id ORDER BY h.id, c.id",
+"cols": [
+"name",
+"city"
+],
+"rows": [
+[
+"Milo",
+"Rome"
+],
+[
+"Tiger",
+"Rome"
+],
+[
+"Luna",
+"Paris"
+],
+[
+"Simba",
+"Paris"
+],
+[
+"Coco",
+"Oslo"
+],
+[
+null,
+"Lima"
+]
+]
+},
+{
+"q": "SELECT c.name, h.city FROM cats c FULL JOIN homes h ON c.home = h.id ORDER BY c.id, h.id",
+"cols": [
+"name",
+"city"
+],
+"rows": [
+[
+null,
+"Lima"
+],
+[
+"Milo",
+"Rome"
+],
+[
+"Luna",
+"Paris"
+],
+[
+"Tiger",
+"Rome"
+],
+[
+"Coco",
+"Oslo"
+],
+[
+"Bella",
+null
+],
+[
+"Simba",
+"Paris"
+],
+[
+"Leo",
+null
+]
+]
+},
+{
+"q": "SELECT COUNT(*) FROM cats, homes",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "28"
+}
+]
+]
+},
+{
+"q": "SELECT COUNT(*) FROM cats CROSS JOIN homes",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "28"
+}
+]
+]
+},
+{
+"q": "SELECT c.name, h.city FROM cats c, homes h WHERE c.home = h.id AND h.rooms > 2",
+"cols": [
+"name",
+"city"
+],
+"rows": [
+[
+"Milo",
+"Rome"
+],
+[
+"Luna",
+"Paris"
+],
+[
+"Tiger",
+"Rome"
+],
+[
+"Simba",
+"Paris"
+]
+]
+},
+{
+"q": "SELECT h.city, COUNT(c.id) AS n FROM homes h LEFT JOIN cats c ON c.home = h.id GROUP BY h.id ORDER BY n DESC, h.city",
+"cols": [
+"city",
+"n"
+],
+"rows": [
+[
+"Paris",
+{
+"i": "2"
+}
+],
+[
+"Rome",
+{
+"i": "2"
+}
+],
+[
+"Oslo",
+{
+"i": "1"
+}
+],
+[
+"Lima",
+{
+"i": "0"
+}
+]
+]
+},
+{
+"q": "SELECT h.city, COUNT(*) FROM homes h LEFT JOIN cats c ON c.home = h.id AND c.age > 2 GROUP BY h.city",
+"cols": [
+"city",
+"COUNT(*)"
+],
+"rows": [
+[
+"Lima",
+{
+"i": "1"
+}
+],
+[
+"Oslo",
+{
+"i": "1"
+}
+],
+[
+"Paris",
+{
+"i": "1"
+}
+],
+[
+"Rome",
+{
+"i": "2"
+}
+]
+]
+},
+{
+"q": "SELECT a.name, b.name FROM cats a JOIN cats b ON a.age = b.age AND a.id < b.id",
+"cols": [
+"name",
+"name"
+],
+"rows": [
+[
+"Coco",
+"Leo"
+]
+]
+},
+{
+"q": "SELECT a.name, b.name FROM cats a JOIN cats b ON a.age < b.age WHERE a.id < 3 ORDER BY a.id, b.id",
+"cols": [
+"name",
+"name"
+],
+"rows": [
+[
+"Milo",
+"Tiger"
+],
+[
+"Milo",
+"Coco"
+],
+[
+"Milo",
+"Bella"
+],
+[
+"Milo",
+"Leo"
+],
+[
+"Luna",
+"Milo"
+],
+[
+"Luna",
+"Tiger"
+],
+[
+"Luna",
+"Coco"
+],
+[
+"Luna",
+"Bella"
+],
+[
+"Luna",
+"Simba"
+],
+[
+"Luna",
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age > (SELECT AVG(age) FROM cats)",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Tiger"
+],
+[
+"Bella"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE home IN (SELECT id FROM homes WHERE rooms > 2)",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Luna"
+],
+[
+"Tiger"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE home NOT IN (SELECT id FROM homes)",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT city FROM homes h WHERE NOT EXISTS (SELECT 1 FROM cats c WHERE c.home = h.id)",
+"cols": [
+"city"
+],
+"rows": [
+[
+"Lima"
+]
+]
+},
+{
+"q": "SELECT city, (SELECT COUNT(*) FROM cats c WHERE c.home = h.id) AS n FROM homes h",
+"cols": [
+"city",
+"n"
+],
+"rows": [
+[
+"Rome",
+{
+"i": "2"
+}
+],
+[
+"Paris",
+{
+"i": "2"
+}
+],
+[
+"Oslo",
+{
+"i": "1"
+}
+],
+[
+"Lima",
+{
+"i": "0"
+}
+]
+]
+},
+{
+"q": "SELECT name FROM cats c WHERE age = (SELECT MAX(age) FROM cats d WHERE d.mood = c.mood)",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Coco"
+],
+[
+"Bella"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT mood, n FROM (SELECT mood, COUNT(*) AS n FROM cats GROUP BY mood) WHERE n > 1",
+"cols": [
+"mood",
+"n"
+],
+"rows": [
+[
+"playful",
+{
+"i": "2"
+}
+],
+[
+"sleepy",
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "WITH old AS (SELECT * FROM cats WHERE age > 3) SELECT COUNT(*), MIN(name) FROM old",
+"cols": [
+"COUNT(*)",
+"MIN(name)"
+],
+"rows": [
+[
+{
+"i": "4"
+},
+"Bella"
+]
+]
+},
+{
+"q": "WITH a AS (SELECT mood, AVG(age) AS m FROM cats GROUP BY mood), b AS (SELECT * FROM a WHERE m > 2) SELECT * FROM b ORDER BY m",
+"cols": [
+"mood",
+"m"
+],
+"rows": [
+[
+null,
+{
+"r": 4.0
+}
+],
+[
+"hungry",
+{
+"r": 4.0
+}
+],
+[
+"sleepy",
+{
+"r": 8.0
+}
+]
+]
+},
+{
+"q": "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 6) SELECT x, x * x FROM n",
+"cols": [
+"x",
+"x * x"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "9"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "16"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "25"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "36"
+}
+]
+]
+},
+{
+"q": "WITH RECURSIVE f(a, b) AS (VALUES (0, 1) UNION ALL SELECT b, a + b FROM f LIMIT 10) SELECT a FROM f",
+"cols": [
+"a"
+],
+"rows": [
+[
+{
+"i": "0"
+}
+],
+[
+{
+"i": "1"
+}
+],
+[
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+}
+],
+[
+{
+"i": "3"
+}
+],
+[
+{
+"i": "5"
+}
+],
+[
+{
+"i": "8"
+}
+],
+[
+{
+"i": "13"
+}
+],
+[
+{
+"i": "21"
+}
+],
+[
+{
+"i": "34"
+}
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age < 3 UNION SELECT city FROM homes",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Lima"
+],
+[
+"Luna"
+],
+[
+"Oslo"
+],
+[
+"Paris"
+],
+[
+"Rome"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT mood FROM cats UNION ALL SELECT mood FROM cats WHERE age > 9",
+"cols": [
+"mood"
+],
+"rows": [
+[
+"sleepy"
+],
+[
+"playful"
+],
+[
+"sleepy"
+],
+[
+"hungry"
+],
+[
+"sleepy"
+],
+[
+"playful"
+],
+[
+null
+],
+[
+"sleepy"
+]
+]
+},
+{
+"q": "SELECT home FROM cats INTERSECT SELECT id FROM homes",
+"cols": [
+"home"
+],
+"rows": [
+[
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+}
+],
+[
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT id FROM homes EXCEPT SELECT home FROM cats",
+"cols": [
+"id"
+],
+"rows": [
+[
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT name AS x FROM cats WHERE age < 3 UNION SELECT city FROM homes ORDER BY x DESC LIMIT 3",
+"cols": [
+"x"
+],
+"rows": [
+[
+"Simba"
+],
+[
+"Rome"
+],
+[
+"Paris"
+]
+]
+},
+{
+"q": "SELECT name, ROW_NUMBER() OVER (ORDER BY age DESC, id) AS r FROM cats ORDER BY r",
+"cols": [
+"name",
+"r"
+],
+"rows": [
+[
+"Bella",
+{
+"i": "1"
+}
+],
+[
+"Tiger",
+{
+"i": "2"
+}
+],
+[
+"Coco",
+{
+"i": "3"
+}
+],
+[
+"Leo",
+{
+"i": "4"
+}
+],
+[
+"Milo",
+{
+"i": "5"
+}
+],
+[
+"Simba",
+{
+"i": "6"
+}
+],
+[
+"Luna",
+{
+"i": "7"
+}
+]
+]
+},
+{
+"q": "SELECT name, RANK() OVER (ORDER BY age) r, DENSE_RANK() OVER (ORDER BY age) d FROM cats ORDER BY age, id",
+"cols": [
+"name",
+"r",
+"d"
+],
+"rows": [
+[
+"Luna",
+{
+"i": "1"
+},
+{
+"i": "1"
+}
+],
+[
+"Simba",
+{
+"i": "2"
+},
+{
+"i": "2"
+}
+],
+[
+"Milo",
+{
+"i": "3"
+},
+{
+"i": "3"
+}
+],
+[
+"Coco",
+{
+"i": "4"
+},
+{
+"i": "4"
+}
+],
+[
+"Leo",
+{
+"i": "4"
+},
+{
+"i": "4"
+}
+],
+[
+"Tiger",
+{
+"i": "6"
+},
+{
+"i": "5"
+}
+],
+[
+"Bella",
+{
+"i": "7"
+},
+{
+"i": "6"
+}
+]
+]
+},
+{
+"q": "SELECT name, mood, ROW_NUMBER() OVER (PARTITION BY mood ORDER BY age) r FROM cats ORDER BY mood, r",
+"cols": [
+"name",
+"mood",
+"r"
+],
+"rows": [
+[
+"Leo",
+null,
+{
+"i": "1"
+}
+],
+[
+"Coco",
+"hungry",
+{
+"i": "1"
+}
+],
+[
+"Luna",
+"playful",
+{
+"i": "1"
+}
+],
+[
+"Simba",
+"playful",
+{
+"i": "2"
+}
+],
+[
+"Milo",
+"sleepy",
+{
+"i": "1"
+}
+],
+[
+"Tiger",
+"sleepy",
+{
+"i": "2"
+}
+],
+[
+"Bella",
+"sleepy",
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT name, AVG(age) OVER (PARTITION BY mood) FROM cats ORDER BY id",
+"cols": [
+"name",
+"AVG(age) OVER (PARTITION BY mood)"
+],
+"rows": [
+[
+"Milo",
+{
+"r": 8.0
+}
+],
+[
+"Luna",
+{
+"r": 1.5
+}
+],
+[
+"Tiger",
+{
+"r": 8.0
+}
+],
+[
+"Coco",
+{
+"r": 4.0
+}
+],
+[
+"Bella",
+{
+"r": 8.0
+}
+],
+[
+"Simba",
+{
+"r": 1.5
+}
+],
+[
+"Leo",
+{
+"r": 4.0
+}
+]
+]
+},
+{
+"q": "SELECT day, shop, n, SUM(n) OVER (ORDER BY day) s FROM sales ORDER BY day, shop, item",
+"cols": [
+"day",
+"shop",
+"n",
+"s"
+],
+"rows": [
+[
+"2026-01-01",
+"A",
+{
+"i": "3"
+},
+{
+"i": "4"
+}
+],
+[
+"2026-01-01",
+"B",
+{
+"i": "1"
+},
+{
+"i": "4"
+}
+],
+[
+"2026-01-02",
+"A",
+{
+"i": "2"
+},
+{
+"i": "11"
+}
+],
+[
+"2026-01-02",
+"A",
+{
+"i": "5"
+},
+{
+"i": "11"
+}
+],
+[
+"2026-01-03",
+"B",
+null,
+{
+"i": "15"
+}
+],
+[
+"2026-01-03",
+"B",
+{
+"i": "4"
+},
+{
+"i": "15"
+}
+],
+[
+"2026-01-05",
+"A",
+{
+"i": "1"
+},
+{
+"i": "16"
+}
+],
+[
+"2026-02-01",
+"B",
+{
+"i": "7"
+},
+{
+"i": "23"
+}
+]
+]
+},
+{
+"q": "SELECT day, item, SUM(n) OVER (PARTITION BY shop ORDER BY day, item) s FROM sales ORDER BY shop, day, item",
+"cols": [
+"day",
+"item",
+"s"
+],
+"rows": [
+[
+"2026-01-01",
+"tea",
+{
+"i": "3"
+}
+],
+[
+"2026-01-02",
+"cake",
+{
+"i": "5"
+}
+],
+[
+"2026-01-02",
+"tea",
+{
+"i": "10"
+}
+],
+[
+"2026-01-05",
+"jam",
+{
+"i": "11"
+}
+],
+[
+"2026-01-01",
+"cake",
+{
+"i": "1"
+}
+],
+[
+"2026-01-03",
+"cake",
+{
+"i": "1"
+}
+],
+[
+"2026-01-03",
+"tea",
+{
+"i": "5"
+}
+],
+[
+"2026-02-01",
+"jam",
+{
+"i": "12"
+}
+]
+]
+},
+{
+"q": "SELECT id, AVG(age) OVER (ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) m FROM cats",
+"cols": [
+"id",
+"m"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"r": 3.0
+}
+],
+[
+{
+"i": "2"
+},
+{
+"r": 2.0
+}
+],
+[
+{
+"i": "3"
+},
+{
+"r": 4.333333333333333
+}
+],
+[
+{
+"i": "4"
+},
+{
+"r": 4.666666666666667
+}
+],
+[
+{
+"i": "5"
+},
+{
+"r": 8.333333333333334
+}
+],
+[
+{
+"i": "6"
+},
+{
+"r": 6.0
+}
+],
+[
+{
+"i": "7"
+},
+{
+"r": 6.0
+}
+]
+]
+},
+{
+"q": "SELECT id, SUM(age) OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) m FROM cats",
+"cols": [
+"id",
+"m"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "13"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "14"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "25"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "18"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "18"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "6"
+}
+]
+]
+},
+{
+"q": "SELECT id, SUM(age) OVER (ORDER BY id ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) m FROM cats",
+"cols": [
+"id",
+"m"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "35"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "32"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "31"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "22"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "18"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "6"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT id, age, LAG(age) OVER (ORDER BY id) p, LEAD(age, 2, -1) OVER (ORDER BY id) q FROM cats",
+"cols": [
+"id",
+"age",
+"p",
+"q"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "3"
+},
+null,
+{
+"i": "9"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "1"
+},
+{
+"i": "3"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "9"
+},
+{
+"i": "1"
+},
+{
+"i": "12"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "4"
+},
+{
+"i": "9"
+},
+{
+"i": "2"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "12"
+},
+{
+"i": "4"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "2"
+},
+{
+"i": "12"
+},
+{
+"i": "-1"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "4"
+},
+{
+"i": "2"
+},
+{
+"i": "-1"
+}
+]
+]
+},
+{
+"q": "SELECT id, age - LAG(age) OVER (ORDER BY id) d FROM cats",
+"cols": [
+"id",
+"d"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+null
+],
+[
+{
+"i": "2"
+},
+{
+"i": "-2"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "8"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "-5"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "8"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "-10"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "2"
+}
+]
+]
+},
+{
+"q": "SELECT id, NTILE(3) OVER (ORDER BY id) t, FIRST_VALUE(name) OVER (ORDER BY id) f, LAST_VALUE(name) OVER (ORDER BY id) l FROM cats",
+"cols": [
+"id",
+"t",
+"f",
+"l"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "1"
+},
+"Milo",
+"Milo"
+],
+[
+{
+"i": "2"
+},
+{
+"i": "1"
+},
+"Milo",
+"Luna"
+],
+[
+{
+"i": "3"
+},
+{
+"i": "1"
+},
+"Milo",
+"Tiger"
+],
+[
+{
+"i": "4"
+},
+{
+"i": "2"
+},
+"Milo",
+"Coco"
+],
+[
+{
+"i": "5"
+},
+{
+"i": "2"
+},
+"Milo",
+"Bella"
+],
+[
+{
+"i": "6"
+},
+{
+"i": "3"
+},
+"Milo",
+"Simba"
+],
+[
+{
+"i": "7"
+},
+{
+"i": "3"
+},
+"Milo",
+"Leo"
+]
+]
+},
+{
+"q": "SELECT id, PERCENT_RANK() OVER (ORDER BY age) p, CUME_DIST() OVER (ORDER BY age) c FROM cats ORDER BY age, id",
+"cols": [
+"id",
+"p",
+"c"
+],
+"rows": [
+[
+{
+"i": "2"
+},
+{
+"r": 0.0
+},
+{
+"r": 0.14285714285714285
+}
+],
+[
+{
+"i": "6"
+},
+{
+"r": 0.16666666666666666
+},
+{
+"r": 0.2857142857142857
+}
+],
+[
+{
+"i": "1"
+},
+{
+"r": 0.3333333333333333
+},
+{
+"r": 0.42857142857142855
+}
+],
+[
+{
+"i": "4"
+},
+{
+"r": 0.5
+},
+{
+"r": 0.7142857142857143
+}
+],
+[
+{
+"i": "7"
+},
+{
+"r": 0.5
+},
+{
+"r": 0.7142857142857143
+}
+],
+[
+{
+"i": "3"
+},
+{
+"r": 0.8333333333333334
+},
+{
+"r": 0.8571428571428571
+}
+],
+[
+{
+"i": "5"
+},
+{
+"r": 1.0
+},
+{
+"r": 1.0
+}
+]
+]
+},
+{
+"q": "SELECT id, COUNT(*) OVER () n, SUM(age) OVER w s FROM cats WINDOW w AS (ORDER BY id) ORDER BY id",
+"cols": [
+"id",
+"n",
+"s"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "7"
+},
+{
+"i": "3"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "7"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "7"
+},
+{
+"i": "13"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "7"
+},
+{
+"i": "17"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "7"
+},
+{
+"i": "29"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "7"
+},
+{
+"i": "31"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "7"
+},
+{
+"i": "35"
+}
+]
+]
+},
+{
+"q": "SELECT * FROM (SELECT name, mood, ROW_NUMBER() OVER (PARTITION BY mood ORDER BY age DESC) r FROM cats) WHERE r = 1 ORDER BY name",
+"cols": [
+"name",
+"mood",
+"r"
+],
+"rows": [
+[
+"Bella",
+"sleepy",
+{
+"i": "1"
+}
+],
+[
+"Coco",
+"hungry",
+{
+"i": "1"
+}
+],
+[
+"Leo",
+null,
+{
+"i": "1"
+}
+],
+[
+"Simba",
+"playful",
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "SELECT mood, SUM(age), SUM(SUM(age)) OVER (ORDER BY mood) FROM cats GROUP BY mood",
+"cols": [
+"mood",
+"SUM(age)",
+"SUM(SUM(age)) OVER (ORDER BY mood)"
+],
+"rows": [
+[
+null,
+{
+"i": "4"
+},
+{
+"i": "4"
+}
+],
+[
+"hungry",
+{
+"i": "4"
+},
+{
+"i": "8"
+}
+],
+[
+"playful",
+{
+"i": "3"
+},
+{
+"i": "11"
+}
+],
+[
+"sleepy",
+{
+"i": "24"
+},
+{
+"i": "35"
+}
+]
+]
+},
+{
+"q": "SELECT item, SUM(n * price) AS money FROM sales GROUP BY item ORDER BY money DESC",
+"cols": [
+"item",
+"money"
+],
+"rows": [
+[
+"tea",
+{
+"r": 31.0
+}
+],
+[
+"cake",
+{
+"r": 12.0
+}
+],
+[
+"jam",
+{
+"r": 7.700000000000001
+}
+]
+]
+},
+{
+"q": "SELECT shop, item, SUM(n) FROM sales GROUP BY shop, item",
+"cols": [
+"shop",
+"item",
+"SUM(n)"
+],
+"rows": [
+[
+"A",
+"cake",
+{
+"i": "2"
+}
+],
+[
+"A",
+"jam",
+{
+"i": "1"
+}
+],
+[
+"A",
+"tea",
+{
+"i": "8"
+}
+],
+[
+"B",
+"cake",
+{
+"i": "1"
+}
+],
+[
+"B",
+"jam",
+{
+"i": "7"
+}
+],
+[
+"B",
+"tea",
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT strftime('%Y-%m', day) AS m, SUM(n) FROM sales GROUP BY m",
+"cols": [
+"m",
+"SUM(n)"
+],
+"rows": [
+[
+"2026-01",
+{
+"i": "16"
+}
+],
+[
+"2026-02",
+{
+"i": "7"
+}
+]
+]
+},
+{
+"q": "SELECT day, date(day, '+1 day'), date(day, 'start of month'), strftime('%w', day), julianday(day) FROM sales WHERE shop = 'A'",
+"cols": [
+"day",
+"date(day, '+1 day')",
+"date(day, 'start of month')",
+"strftime('%w', day)",
+"julianday(day)"
+],
+"rows": [
+[
+"2026-01-01",
+"2026-01-02",
+"2026-01-01",
+"4",
+{
+"r": 2461041.5
+}
+],
+[
+"2026-01-02",
+"2026-01-03",
+"2026-01-01",
+"5",
+{
+"r": 2461042.5
+}
+],
+[
+"2026-01-02",
+"2026-01-03",
+"2026-01-01",
+"5",
+{
+"r": 2461042.5
+}
+],
+[
+"2026-01-05",
+"2026-01-06",
+"2026-01-01",
+"1",
+{
+"r": 2461045.5
+}
+]
+]
+},
+{
+"q": "SELECT date('2026-01-31', '+1 month'), datetime('2026-03-01 10:20:30', '-90 minutes'), time('12:00') IS NULL, strftime('%s', '2026-01-01')",
+"cols": [
+"date('2026-01-31', '+1 month')",
+"datetime('2026-03-01 10:20:30', '-90 minutes')",
+"time('12:00') IS NULL",
+"strftime('%s', '2026-01-01')"
+],
+"rows": [
+[
+"2026-03-03",
+"2026-03-01 08:50:30",
+{
+"i": "0"
+},
+"1767225600"
+]
+]
+},
+{
+"q": "SELECT SUM(CASE WHEN mood = 'sleepy' THEN 1 ELSE 0 END), AVG(mood = 'sleepy') FROM cats",
+"cols": [
+"SUM(CASE WHEN mood = 'sleepy' THEN 1 ELSE 0 END)",
+"AVG(mood = 'sleepy')"
+],
+"rows": [
+[
+{
+"i": "3"
+},
+{
+"r": 0.5
+}
+]
+]
+},
+{
+"q": "SELECT COUNT(*) FILTER (WHERE age > 3), SUM(age) FILTER (WHERE mood = 'sleepy') FROM cats",
+"cols": [
+"COUNT(*) FILTER (WHERE age > 3)",
+"SUM(age) FILTER (WHERE mood = 'sleepy')"
+],
+"rows": [
+[
+{
+"i": "4"
+},
+{
+"i": "24"
+}
+]
+]
+},
+{
+"q": "SELECT GROUP_CONCAT(name), GROUP_CONCAT(name, ' + ') FROM cats WHERE age < 4",
+"cols": [
+"GROUP_CONCAT(name)",
+"GROUP_CONCAT(name, ' + ')"
+],
+"rows": [
+[
+"Milo,Luna,Simba",
+"Milo + Luna + Simba"
+]
+]
+},
+{
+"q": "SELECT SUM(age), AVG(age), COUNT(*), MAX(age) FROM cats WHERE age > 100",
+"cols": [
+"SUM(age)",
+"AVG(age)",
+"COUNT(*)",
+"MAX(age)"
+],
+"rows": [
+[
+null,
+null,
+{
+"i": "0"
+},
+null
+]
+]
+},
+{
+"q": "SELECT mood, SUM(age) FROM cats WHERE age > 100 GROUP BY mood",
+"cols": [
+"mood",
+"SUM(age)"
+],
+"rows": []
+},
+{
+"q": "SELECT * FROM homes NATURAL JOIN (SELECT id, name FROM cats)",
+"cols": [
+"id",
+"city",
+"rooms",
+"name"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"Rome",
+{
+"i": "3"
+},
+"Milo"
+],
+[
+{
+"i": "2"
+},
+"Paris",
+{
+"i": "5"
+},
+"Luna"
+],
+[
+{
+"i": "3"
+},
+"Oslo",
+{
+"i": "2"
+},
+"Tiger"
+],
+[
+{
+"i": "4"
+},
+"Lima",
+{
+"i": "7"
+},
+"Coco"
+]
+]
+},
+{
+"q": "SELECT * FROM homes JOIN (SELECT id, name FROM cats) USING (id)",
+"cols": [
+"id",
+"city",
+"rooms",
+"name"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"Rome",
+{
+"i": "3"
+},
+"Milo"
+],
+[
+{
+"i": "2"
+},
+"Paris",
+{
+"i": "5"
+},
+"Luna"
+],
+[
+{
+"i": "3"
+},
+"Oslo",
+{
+"i": "2"
+},
+"Tiger"
+],
+[
+{
+"i": "4"
+},
+"Lima",
+{
+"i": "7"
+},
+"Coco"
+]
+]
+},
+{
+"q": "SELECT homes.*, name FROM homes JOIN cats ON cats.home = homes.id ORDER BY name",
+"cols": [
+"id",
+"city",
+"rooms",
+"name"
+],
+"rows": [
+[
+{
+"i": "3"
+},
+"Oslo",
+{
+"i": "2"
+},
+"Coco"
+],
+[
+{
+"i": "2"
+},
+"Paris",
+{
+"i": "5"
+},
+"Luna"
+],
+[
+{
+"i": "1"
+},
+"Rome",
+{
+"i": "3"
+},
+"Milo"
+],
+[
+{
+"i": "2"
+},
+"Paris",
+{
+"i": "5"
+},
+"Simba"
+],
+[
+{
+"i": "1"
+},
+"Rome",
+{
+"i": "3"
+},
+"Tiger"
+]
+]
+},
+{
+"q": "SELECT name n, age + 1 FROM cats WHERE n = 'Milo'",
+"cols": [
+"n",
+"age + 1"
+],
+"rows": [
+[
+"Milo",
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT 1, 'two', 3.0, NULL, 1e3, .5, 1e20, 123456789012",
+"cols": [
+"1",
+"'two'",
+"3.0",
+"NULL",
+"1e3",
+".5",
+"1e20",
+"123456789012"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"two",
+{
+"r": 3.0
+},
+null,
+{
+"r": 1000.0
+},
+{
+"r": 0.5
+},
+{
+"r": 1e+20
+},
+{
+"i": "123456789012"
+}
+]
+]
+},
+{
+"q": "SELECT MIN(3, 1, 2), MAX('a', 'b'), SQRT(16), POWER(2, 10), FLOOR(2.7), CEIL(2.1), SIGN(-3), IIF(1 > 2, 'y', 'n')",
+"cols": [
+"MIN(3, 1, 2)",
+"MAX('a', 'b')",
+"SQRT(16)",
+"POWER(2, 10)",
+"FLOOR(2.7)",
+"CEIL(2.1)",
+"SIGN(-3)",
+"IIF(1 > 2, 'y', 'n')"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"b",
+{
+"r": 4.0
+},
+{
+"r": 1024.0
+},
+{
+"r": 2.0
+},
+{
+"r": 3.0
+},
+{
+"i": "-1"
+},
+"n"
+]
+]
+},
+{
+"q": "SELECT EXP(0), LN(1), LOG10(1000), LOG(100), LOG(2, 8), LOG2(8)",
+"cols": [
+"EXP(0)",
+"LN(1)",
+"LOG10(1000)",
+"LOG(100)",
+"LOG(2, 8)",
+"LOG2(8)"
+],
+"rows": [
+[
+{
+"r": 1.0
+},
+{
+"r": 0.0
+},
+{
+"r": 3.0
+},
+{
+"r": 2.0
+},
+{
+"r": 3.0
+},
+{
+"r": 3.0
+}
+]
+]
+},
+{
+"q": "VALUES (1, 'a'), (2, 'b')",
+"cols": [
+"column1",
+"column2"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"a"
+],
+[
+{
+"i": "2"
+},
+"b"
+]
+]
+},
+{
+"q": "SELECT name FROM cats ORDER BY LENGTH(name), name",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Leo"
+],
+[
+"Coco"
+],
+[
+"Luna"
+],
+[
+"Milo"
+],
+[
+"Bella"
+],
+[
+"Simba"
+],
+[
+"Tiger"
+]
+]
+},
+{
+"q": "SELECT name, age FROM cats ORDER BY 2 DESC, 1",
+"cols": [
+"name",
+"age"
+],
+"rows": [
+[
+"Bella",
+{
+"i": "12"
+}
+],
+[
+"Tiger",
+{
+"i": "9"
+}
+],
+[
+"Coco",
+{
+"i": "4"
+}
+],
+[
+"Leo",
+{
+"i": "4"
+}
+],
+[
+"Milo",
+{
+"i": "3"
+}
+],
+[
+"Simba",
+{
+"i": "2"
+}
+],
+[
+"Luna",
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "SELECT mood, age FROM cats ORDER BY mood DESC, age DESC",
+"cols": [
+"mood",
+"age"
+],
+"rows": [
+[
+"sleepy",
+{
+"i": "12"
+}
+],
+[
+"sleepy",
+{
+"i": "9"
+}
+],
+[
+"sleepy",
+{
+"i": "3"
+}
+],
+[
+"playful",
+{
+"i": "2"
+}
+],
+[
+"playful",
+{
+"i": "1"
+}
+],
+[
+"hungry",
+{
+"i": "4"
+}
+],
+[
+null,
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE (age, mood) IN (SELECT MAX(age), mood FROM cats GROUP BY mood)",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Coco"
+],
+[
+"Bella"
+],
+[
+"Simba"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age = '4'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Coco"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE name = 4",
+"cols": [
+"name"
+],
+"rows": []
+},
+{
+"q": "SELECT name FROM cats WHERE name = 'milo' COLLATE NOCASE",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+]
+]
+},
+{
+"q": "SELECT name FROM cats WHERE age > 2 AND age < 10 AND mood LIKE '%e%'",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Tiger"
+]
+]
+},
+{
+"q": "SELECT 5 & 3, 5 | 3, 1 << 4, 16 >> 2, ~5",
+"cols": [
+"5 & 3",
+"5 | 3",
+"1 << 4",
+"16 >> 2",
+"~5"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "7"
+},
+{
+"i": "16"
+},
+{
+"i": "4"
+},
+{
+"i": "-6"
+}
+]
+]
+},
+{
+"q": "SELECT printf('%.2f %5d %s', 3.14159, 42, 'ok'), QUOTE('it''s'), HEX('AB'), UNICODE('A'), CHAR(72, 105)",
+"cols": [
+"printf('%.2f %5d %s', 3.14159, 42, 'ok')",
+"QUOTE('it''s')",
+"HEX('AB')",
+"UNICODE('A')",
+"CHAR(72, 105)"
+],
+"rows": [
+[
+"3.14    42 ok",
+"'it''s'",
+"4142",
+{
+"i": "65"
+},
+"Hi"
+]
+]
+},
+{
+"q": "SELECT 9223372036854775807 + 1, 0.1 + 0.2, 1.0 * 3",
+"cols": [
+"9223372036854775807 + 1",
+"0.1 + 0.2",
+"1.0 * 3"
+],
+"rows": [
+[
+{
+"r": 9.223372036854776e+18
+},
+{
+"r": 0.30000000000000004
+},
+{
+"r": 3.0
+}
+]
+]
+},
+{
+"q": "SELECT x FROM (SELECT 1 AS x UNION SELECT 2 UNION SELECT 3) WHERE x > 1",
+"cols": [
+"x"
+],
+"rows": [
+[
+{
+"i": "2"
+}
+],
+[
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT COUNT(*) FROM cats c JOIN homes h ON c.home = h.id JOIN sales s ON s.n = h.rooms",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "5"
+}
+]
+]
+},
+{
+"q": "SELECT c.name, s.item FROM cats c LEFT JOIN homes h ON c.home = h.id LEFT JOIN sales s ON s.n = h.rooms ORDER BY c.id, s.item",
+"cols": [
+"name",
+"item"
+],
+"rows": [
+[
+"Milo",
+"tea"
+],
+[
+"Luna",
+"tea"
+],
+[
+"Tiger",
+"tea"
+],
+[
+"Coco",
+"cake"
+],
+[
+"Bella",
+null
+],
+[
+"Simba",
+"tea"
+],
+[
+"Leo",
+null
+]
+]
+},
+{
+"q": "SELECT name FROM cats GROUP BY mood HAVING COUNT(*) = 1 ORDER BY name",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Coco"
+],
+[
+"Leo"
+]
+]
+},
+{
+"q": "SELECT COUNT(DISTINCT home), COUNT(DISTINCT age) FROM cats",
+"cols": [
+"COUNT(DISTINCT home)",
+"COUNT(DISTINCT age)"
+],
+"rows": [
+[
+{
+"i": "4"
+},
+{
+"i": "6"
+}
+]
+]
+},
+{
+"q": "SELECT * FROM nope",
+"err": "no such table: nope"
+},
+{
+"q": "SELECT nme FROM cats",
+"err": "no such column: nme"
+},
+{
+"q": "SELECT id FROM cats JOIN homes ON cats.home = homes.id",
+"err": "ambiguous column name: id"
+},
+{
+"q": "SELEC name FROM cats",
+"err": "near \"SELEC\": syntax error"
+},
+{
+"q": "SELECT name FORM cats",
+"err": "near \"cats\": syntax error"
+},
+{
+"q": "SELECT name, FROM cats",
+"err": "near \"FROM\": syntax error"
+},
+{
+"q": "SELECT name FROM cats WHERE",
+"err": "incomplete input"
+},
+{
+"q": "SELECT name FROM cats WHERE COUNT(*) > 1",
+"err": "misuse of aggregate function COUNT()"
+},
+{
+"q": "SELECT name FROM cats WHERE name = Milo",
+"err": "no such column: Milo"
+},
+{
+"q": "SELECT 'abc",
+"err": "unrecognized token: \"'abc\""
+},
+{
+"q": "SELECT foo(1)",
+"err": "no such function: foo"
+},
+{
+"q": "SELECT (SELECT id, name FROM cats)",
+"err": "sub-select returns 2 columns - expected 1"
+},
+{
+"q": "SELECT name FROM cats UNION SELECT id, city FROM homes",
+"err": "SELECTs to the left and right of UNION do not have the same number of result columns"
+},
+{
+"q": "SELECT SUM(AVG(age)) FROM cats",
+"err": "misuse of aggregate function AVG()"
+},
+{
+"q": "SELECT ROW_NUMBER() FROM cats",
+"err": "misuse of window function ROW_NUMBER()"
+},
+{
+"q": "SELECT 1; SELECT 2",
+"cols": [
+"2"
+],
+"rows": [
+[
+{
+"i": "2"
+}
+]
+]
+},
+{
+"q": "CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT UNIQUE, c REAL DEFAULT 1.5); INSERT INTO t (b) VALUES ('x'), ('y'); INSERT INTO t VALUES (10, 'z', 2); INSERT INTO t (b, c) VALUES ('w', '3'); SELECT * FROM t",
+"cols": [
+"a",
+"b",
+"c"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"x",
+{
+"r": 1.5
+}
+],
+[
+{
+"i": "2"
+},
+"y",
+{
+"r": 1.5
+}
+],
+[
+{
+"i": "10"
+},
+"z",
+{
+"r": 2.0
+}
+],
+[
+{
+"i": "11"
+},
+"w",
+{
+"r": 3.0
+}
+]
+]
+},
+{
+"q": "CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT UNIQUE); INSERT INTO t (b) VALUES ('x'), ('x')",
+"err": "UNIQUE constraint failed: t.b"
+},
+{
+"q": "CREATE TABLE t (a INT NOT NULL); INSERT INTO t VALUES (NULL)",
+"err": "NOT NULL constraint failed: t.a"
+},
+{
+"q": "CREATE TABLE t (a INT CHECK (a > 0)); INSERT INTO t VALUES (1); INSERT INTO t VALUES (-1)",
+"err": "CHECK constraint failed: a > 0"
+},
+{
+"q": "CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT); INSERT INTO t VALUES (1, 'x'); INSERT OR REPLACE INTO t VALUES (1, 'y'); INSERT OR IGNORE INTO t VALUES (1, 'z'); SELECT * FROM t",
+"cols": [
+"a",
+"b"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+"y"
+]
+]
+},
+{
+"q": "UPDATE cats SET age = age + 1, mood = 'old' WHERE age > 8; SELECT name, age, mood FROM cats WHERE mood = 'old'",
+"cols": [
+"name",
+"age",
+"mood"
+],
+"rows": [
+[
+"Tiger",
+{
+"i": "10"
+},
+"old"
+],
+[
+"Bella",
+{
+"i": "13"
+},
+"old"
+]
+]
+},
+{
+"q": "DELETE FROM cats WHERE mood = 'sleepy'; SELECT COUNT(*) FROM cats",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "CREATE TABLE old AS SELECT name, age FROM cats WHERE age > 3; SELECT * FROM old",
+"cols": [
+"name",
+"age"
+],
+"rows": [
+[
+"Tiger",
+{
+"i": "9"
+}
+],
+[
+"Coco",
+{
+"i": "4"
+}
+],
+[
+"Bella",
+{
+"i": "12"
+}
+],
+[
+"Leo",
+{
+"i": "4"
+}
+]
+]
+},
+{
+"q": "CREATE VIEW v AS SELECT mood, COUNT(*) AS n FROM cats GROUP BY mood; SELECT * FROM v WHERE n > 1; DROP VIEW v",
+"cols": [
+"mood",
+"n"
+],
+"rows": [
+[
+"playful",
+{
+"i": "2"
+}
+],
+[
+"sleepy",
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "BEGIN; DELETE FROM cats; ROLLBACK; SELECT COUNT(*) FROM cats",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "7"
+}
+]
+]
+},
+{
+"q": "BEGIN; DELETE FROM cats; COMMIT; SELECT COUNT(*) FROM cats",
+"cols": [
+"COUNT(*)"
+],
+"rows": [
+[
+{
+"i": "0"
+}
+]
+]
+},
+{
+"q": "ALTER TABLE cats ADD COLUMN toy TEXT DEFAULT 'ball'; SELECT name, toy FROM cats LIMIT 1",
+"cols": [
+"name",
+"toy"
+],
+"rows": [
+[
+"Milo",
+"ball"
+]
+]
+},
+{
+"q": "ALTER TABLE cats RENAME COLUMN kg TO weight; SELECT weight FROM cats LIMIT 1",
+"cols": [
+"weight"
+],
+"rows": [
+[
+{
+"r": 4.5
+}
+]
+]
+},
+{
+"q": "INSERT INTO cats VALUES (8, 'Kit'); SELECT 1",
+"err": "table cats has 6 columns but 2 values were supplied"
+},
+{
+"q": "INSERT INTO cats (name, tail) VALUES ('Kit', 3)",
+"err": "table cats has no column named tail"
+},
+{
+"q": "INSERT INTO homes (city) SELECT name FROM cats WHERE age > 8; SELECT * FROM homes WHERE id > 4",
+"cols": [
+"id",
+"city",
+"rooms"
+],
+"rows": [
+[
+{
+"i": "5"
+},
+"Tiger",
+null
+],
+[
+{
+"i": "6"
+},
+"Bella",
+null
+]
+]
+},
+{
+"q": "CREATE INDEX ix ON cats (mood); SELECT name FROM cats WHERE mood = 'sleepy'; DROP INDEX ix",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Tiger"
+],
+[
+"Bella"
+]
+]
+},
+{
+"q": "DROP TABLE nope",
+"err": "no such table: nope"
+},
+{
+"q": "DROP TABLE IF EXISTS nope; SELECT 1",
+"cols": [
+"1"
+],
+"rows": [
+[
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "CREATE TABLE cats (a INT)",
+"err": "table cats already exists"
+},
+{
+"q": "SELECT max(age), min(age) FROM cats WHERE mood = 'sleepy' AND home = 1",
+"cols": [
+"max(age)",
+"min(age)"
+],
+"rows": [
+[
+{
+"i": "9"
+},
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT c.mood, h.city, COUNT(*) n FROM cats c JOIN homes h ON c.home = h.id GROUP BY c.mood, h.city ORDER BY n DESC, c.mood",
+"cols": [
+"mood",
+"city",
+"n"
+],
+"rows": [
+[
+"playful",
+"Paris",
+{
+"i": "2"
+}
+],
+[
+"sleepy",
+"Rome",
+{
+"i": "2"
+}
+],
+[
+"hungry",
+"Oslo",
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "SELECT item, n, n * 100.0 / SUM(n) OVER () pct FROM sales WHERE n IS NOT NULL ORDER BY n, item",
+"cols": [
+"item",
+"n",
+"pct"
+],
+"rows": [
+[
+"cake",
+{
+"i": "1"
+},
+{
+"r": 4.3478260869565215
+}
+],
+[
+"jam",
+{
+"i": "1"
+},
+{
+"r": 4.3478260869565215
+}
+],
+[
+"cake",
+{
+"i": "2"
+},
+{
+"r": 8.695652173913043
+}
+],
+[
+"tea",
+{
+"i": "3"
+},
+{
+"r": 13.043478260869565
+}
+],
+[
+"tea",
+{
+"i": "4"
+},
+{
+"r": 17.391304347826086
+}
+],
+[
+"tea",
+{
+"i": "5"
+},
+{
+"r": 21.73913043478261
+}
+],
+[
+"jam",
+{
+"i": "7"
+},
+{
+"r": 30.434782608695652
+}
+]
+]
+},
+{
+"q": "SELECT name AS \"the name\", age AS 'how old' FROM cats LIMIT 1",
+"cols": [
+"the name",
+"how old"
+],
+"rows": [
+[
+"Milo",
+{
+"i": "3"
+}
+]
+]
+},
+{
+"q": "SELECT \"name\" FROM cats WHERE id = 1",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+]
+]
+},
+{
+"q": "SELECT [name] FROM cats WHERE id = 1",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+]
+]
+},
+{
+"q": "SELECT COUNT(*) AS \"n\" FROM cats WHERE kg > 4 AND kg < 6.1",
+"cols": [
+"n"
+],
+"rows": [
+[
+{
+"i": "2"
+}
+]
+]
+},
+{
+"q": "SELECT -- a comment",
+"err": "incomplete input"
+},
+{
+"q": "SELECT name /* why */ FROM cats -- yes",
+"cols": [
+"name"
+],
+"rows": [
+[
+"Milo"
+],
+[
+"Luna"
+],
+[
+"Tiger"
+],
+[
+"Coco"
+],
+[
+"Bella"
+],
+[
+"Simba"
+],
+[
+"Leo"
+]
+]
+}
+]
+}

@@ -377,3 +377,139 @@ o = pd.DataFrame({"city": ["Rome", "Oslo", "Bern"], "land": ["Italy", "Norway", 
 m = pd.DataFrame({"a": [1.0, np.nan, 3.0], "b": ["x", "y", "z"]}); print(m); print(m.isna().sum()); print(m.dropna()); print(m["a"].fillna(m["a"].mean())); print(m.fillna(0)); print(df["age"].describe()); print(df["name"].str.upper().tolist(), df["name"].apply(len).tolist(), df["city"].unique().tolist(), df["city"].nunique()); print(df.groupby("city")["age"].agg(["mean", "max"])); print(df[["age", "score"]].mean()); print(df[df["age"] > 99]); print(pd.Series([1, 2, 3])); print(pd.Series([0.1, 0.25, 100.0])); print(df["age"] * 2 + 1); print(df[["age", "score"]].describe())
 try: df["nope"]
 except KeyError as e: print("KeyError", e)
+#@ with
+from contextlib import contextmanager, suppress
+class Door:
+    def __init__(self, n, eat=False): self.n, self.eat = n, eat
+    def __enter__(self): print("open", self.n); return self
+    def __exit__(self, t, v, tb): print("close", self.n, t.__name__ if t else None, v); return self.eat
+with Door(1) as a, Door(2) as b: print(a.n + b.n)
+with Door(3, True): raise ValueError("oops")
+print("still here")
+try:
+    with Door(4): 1 / 0
+except ZeroDivisionError as e: print("caught", e)
+def f():
+    with Door(5): return "back"
+print(f())
+for i in range(3):
+    with Door(i):
+        if i == 1: continue
+        if i == 2: break
+@contextmanager
+def tag(n):
+    print(f"<{n}>")
+    try: yield n.upper()
+    finally: print(f"</{n}>")
+with tag("b") as t: print(t)
+try:
+    with tag("i"): raise KeyError("x")
+except KeyError as e: print("KeyError", e)
+@contextmanager
+def calm():
+    try: yield
+    except ValueError as e: print("swallowed", e)
+with calm(): raise ValueError("big fish")
+with suppress(ZeroDivisionError): 1 / 0
+print("end")
+def talk():
+    x = yield "hi"
+    while True: x = yield f"you said {x}"
+g = talk(); print(next(g), g.send("tea"), g.send(3))
+def two():
+    r = yield from one()
+    print("got", r); yield 9
+def one(): yield 1; yield 2; return "done"
+print(list(two()))
+#@ threads
+import threading, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+def nap(n): time.sleep(n); return n * 10
+t = time.perf_counter(); r = [nap(.02) for _ in range(3)]; print(r, round(time.perf_counter() - t, 1) >= 0)
+def clock(f): t = time.perf_counter(); f(); return time.perf_counter() - t
+def pool():
+    with ThreadPoolExecutor(max_workers=5) as ex: print(list(ex.map(nap, [.2] * 5)))
+print(clock(pool) < .5, clock(lambda: [nap(.05) for _ in range(4)]) >= .2)
+box = []; lock = threading.Lock()
+def add(n):
+    with lock: box.append(n)
+ts = [threading.Thread(target=add, args=(i,)) for i in range(4)]
+for t in ts: t.start()
+for t in ts: t.join()
+print(sorted(box), ts[0].is_alive())
+with ThreadPoolExecutor(3) as ex:
+    fs = {ex.submit(nap, n): n for n in (.12, .02, .07)}
+    print([fs[f] for f in as_completed(fs)])
+    bad = ex.submit(lambda: 1 / 0)
+try: bad.result()
+except ZeroDivisionError as e: print("late", e)
+#@ async
+import asyncio, time
+async def egg(n, s):
+    print("start", n); await asyncio.sleep(s); print("ready", n); return n * 2
+async def main():
+    t = time.perf_counter()
+    print(await asyncio.gather(egg(1, .1), egg(2, .02), egg(3, .06)))
+    print(time.perf_counter() - t < .3)
+    x = await egg(4, 0); print(x + await egg(5, 0))
+    job = asyncio.create_task(egg(6, .01)); print("busy"); await asyncio.sleep(0); print(job.done()); print(await job, job.done())
+    try: await asyncio.wait_for(egg(7, 5), timeout=.02)
+    except asyncio.TimeoutError: print("too slow")
+    gate = asyncio.Semaphore(2)
+    async def shy(i):
+        async with gate:
+            print("in", i); await asyncio.sleep(.02)
+        return i
+    print(await asyncio.gather(*[shy(i) for i in range(5)]))
+    q = asyncio.Queue()
+    async def cook():
+        for d in "abc": await asyncio.sleep(.01); await q.put(d)
+        await q.put(None)
+    async def eat():
+        out = []
+        while True:
+            d = await q.get()
+            if d is None: break
+            out.append(d)
+        return out
+    r = await asyncio.gather(cook(), eat()); print(r)
+    async def boom(): raise ValueError("no eggs")
+    try: await asyncio.gather(egg(8, 0), boom())
+    except ValueError as e: print("oh", e)
+    print(await asyncio.gather(boom(), egg(9, 0), return_exceptions=True))
+    return "bye"
+print(asyncio.run(main()))
+class Pan:
+    async def __aenter__(self): print("hot"); return self
+    async def __aexit__(self, *a): print("cold")
+async def fry():
+    async with Pan(): print("fry")
+asyncio.run(fry())
+#@ small-floats
+import numpy as np
+a = np.array([0.1, 0.2, 0.3], dtype=np.float32)
+print(a, a.dtype, a[0], a.sum(), a + a, a * 2, a.astype(np.float64), a.nbytes, float(a[0]))
+print(np.float32(0.1) + np.float32(0.2), np.float32(16777216) + np.float32(1), np.float16(2049), np.float16(0.1), float(np.float16(0.1)))
+print(np.finfo(np.float32).eps, np.finfo(np.float16).max, np.finfo(np.float32).max, np.finfo(np.float16).eps, np.iinfo(np.int8).max, np.iinfo("uint8").min)
+print(np.float16(60000) * 2, np.array([1e-8, 70000.0], np.float16), np.array([1.0, 2.0], np.float32) / 3, np.float32(0.1) == 0.1, type(a[0]).__name__, type(a.mean()).__name__)
+print(f"{np.float32(0.1):.12f}", f"{0.1:.20f}", 0.1 + 0.2 == 0.3, np.isclose(0.1 + 0.2, 0.3), max(a), sum(a), round(a[1], 2), {a[0]: 1}, repr(a), repr(a[0]))
+print(np.log(np.array([1e-30], np.float32)), np.prod(np.full(100, 0.01)), np.prod(np.full(200, 0.01)), np.sum(np.log(np.full(200, 0.01))), np.linspace(0, 1, 4, dtype=np.float32))
+#@ sqlite
+import sqlite3
+con = sqlite3.connect("shop.db"); cur = con.cursor()
+cur.execute("CREATE TABLE cats (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, kg REAL)")
+cur.execute("INSERT INTO cats (name, age, kg) VALUES (?, ?, ?)", ("Milo", 3, 4.5)); print(cur.lastrowid, cur.rowcount, con.in_transaction)
+cur.executemany("INSERT INTO cats (name, age, kg) VALUES (:n, :a, :k)", [{"n": "Luna", "a": 1, "k": None}, {"n": "Tiger", "a": 9, "k": 6.1}]); print(cur.rowcount); con.commit(); print(con.in_transaction)
+for row in cur.execute("SELECT * FROM cats ORDER BY age"): print(row)
+print(cur.execute("SELECT name FROM cats WHERE age > ?", (2,)).fetchall(), cur.fetchone(), [d[0] for d in con.execute("SELECT name, COUNT(*) AS n FROM cats").description])
+print(con.execute("SELECT AVG(kg), SUM(age) FROM cats").fetchone(), con.execute("SELECT * FROM cats").fetchmany(2))
+for q in ["SELECT * FROM dogs", "SELEC 1", "INSERT INTO cats VALUES (1, 'x', 1, 1)", "SELECT ?", "SELECT 1; SELECT 2"]:
+    try: con.execute(q)
+    except sqlite3.Error as e: print(type(e).__name__)
+con.execute("DELETE FROM cats"); print(con.execute("SELECT COUNT(*) FROM cats").fetchone()); con.rollback(); print(con.execute("SELECT COUNT(*) FROM cats").fetchone())
+try:
+    with con: con.execute("DELETE FROM cats"); raise ValueError("stop")
+except ValueError as e: print(e, con.execute("SELECT COUNT(*) FROM cats").fetchone()[0])
+con.execute("UPDATE cats SET age = age + 1 WHERE name = 'Milo'"); con.close()
+con = sqlite3.connect("shop.db"); print(con.execute("SELECT age FROM cats WHERE name = 'Milo'").fetchone())
+con.row_factory = sqlite3.Row; r = con.execute("SELECT * FROM cats").fetchone(); print(r["name"], r[2], r.keys(), len(r), tuple(r)[1:])

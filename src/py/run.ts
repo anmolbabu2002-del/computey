@@ -3,6 +3,7 @@ import { type Node, PyErr, parse } from './parse';
 import { type Kw, MODS } from './lib';
 import { EXC, Nd, TYPES, PyBound, PyBuiltin, PyClass, PyDict, PyFunc, PyIter, PyList, PyModule, PyObj, PyProp, PyRange, PySet, PyTuple, Raw, Scope, type V, big, err, fl, hk, idOf, idx, isInt, isNum, qs, setHash, tname, toFixed } from './values';
 import { BUILT, METH } from './builtins';
+import { wait } from './aio';
 import type { Fig } from './plt';
 import { at } from './path';
 import { ndBin, ndCmp, ndGet, ndIter, ndSet, ndStr, ndUn, ndAttr } from './np';
@@ -14,6 +15,9 @@ type Opt = { trace?: number; limit?: number; ms?: number; files?: Record<string,
 const BRK = { brk: 1 }, CNT = { cnt: 1 }; const TREES: Record<string, ReturnType<typeof parse>> = {}; type Sig = null | { brk?: 1; cnt?: 1; ret?: V };
 
 export class Py {
+  /** Seconds that were slept, but never waited for. */
+  skew = 0;
+  cpu() { return (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; }
   out: string[] = []; len = 0; n = 0; line = 0; depth = 0; stack: [string, number][] = []; steps: Step[] = []; top = new Scope(null, null); t0 = Date.now(); mods = new Map<string, PyModule>(); libs = new Map<string, Map<string, V>>(); inp: string[]; figs: Fig[] = []; limit: number; files: Record<string, string>; dirs: Set<string>; cwd: string; argv: string[]; env: Record<string, string>;
   /** Where each block of 100,000 line numbers comes from: the program, a cell, or one of your own modules. */
   srcs: { name: string; src: string }[] = [];
@@ -124,7 +128,7 @@ export class Py {
     if (a instanceof PyRange && b instanceof PyRange) return a.a === b.a && a.b === b.b && a.c === b.c;
     for (const [x, y] of [[a, b], [b, a]]) if (x instanceof PyObj) { const f = x.cls.find('__eq__'); if (f) return this.truth(this.call(new PyBound(x, f), [y])); } else if (x?.order !== undefined) { const o = x.like?.(y); if (o) return x.order === o.order; } return false;
   }
-  lt(a: V, b: V, sym = '<'): boolean {
+  lt(a: V, b: V, sym = '<'): boolean { if (a instanceof Nd && a.sc) a = a.d[0]; if (b instanceof Nd && b.sc) b = b.d[0];
     if (isNum(a) && isNum(b)) return a < b; if (typeof a === 'string' && typeof b === 'string') return a < b; if ((a instanceof PyList && b instanceof PyList) || (a instanceof PyTuple && b instanceof PyTuple)) { for (let i = 0; i < Math.min(a.a.length, b.a.length); i++) if (!this.eq(a.a[i], b.a[i])) return this.lt(a.a[i], b.a[i], sym); return a.a.length < b.a.length; }
     if (a?.order !== undefined) { const o = a.like(b); if (o) return a.order < o.order; } else if (b?.order !== undefined) { const o = b.like(a); if (o) return o.order < b.order; }
     if (a instanceof PyObj) { const f = a.cls.find('__lt__'); if (f) return this.truth(this.call(new PyBound(a, f), [b])); } if (b instanceof PyObj) { const f = b.cls.find('__gt__'); if (f) return this.truth(this.call(new PyBound(b, f), [a])); } throw err('TypeError', `'${sym}' not supported between instances of '${tname(a)}' and '${tname(b)}'`);
@@ -171,7 +175,7 @@ export class Py {
   // ---------------------------------------------------------------- attributes and calls
   attr(o: V, n: string): V {
     if (o instanceof PyObj) { if (n === '__class__') return o.cls; if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); d.set = (k, v) => { o.attrs.set(k, v); return PyDict.prototype.set.call(d, k, v) as PyDict; }; return d; } const c = o.cls.find(n); if (c instanceof PyProp && c.kind === 'property') return this.call(c.f, [o]); if (o.attrs.has(n)) return o.attrs.get(n); if (c !== undefined) return this.bound(o, c, o.cls); if (n === 'args' && o.attrs.has('$args')) return o.attrs.get('$args'); const ga = o.cls.find('__getattr__'); if (ga) return this.call(new PyBound(o, ga), [n]); throw err('AttributeError', `'${o.cls.name}' object has no attribute '${n}'`); }
-    if (o instanceof PyClass) { if (n === '__name__' || n === '__qualname__') return o.name; if (n === '__mro__') { const m: PyClass[] = [], go = (c: PyClass) => { if (!m.includes(c)) m.push(c); c.bases.forEach(go); }; go(o); return new PyTuple(m); } if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); return d; } const c = o.find(n); if (c !== undefined) return c instanceof PyProp ? (c.kind === 'classmethod' ? new PyBound(o, c.f) : c.kind === 'staticmethod' ? c.f : c) : c; const m = this.typeMethod(o, n); if (m) return m; throw err('AttributeError', `type object '${o.name}' has no attribute '${n}'`); }
+    if (o instanceof PyClass) { if (n === '__name__' || n === '__qualname__') return o.name.startsWith('numpy.') ? o.name.slice(6) : o.name; if (n === '__mro__') { const m: PyClass[] = [], go = (c: PyClass) => { if (!m.includes(c)) m.push(c); c.bases.forEach(go); }; go(o); return new PyTuple(m); } if (n === '__dict__') { const d = new PyDict(); o.attrs.forEach((v, k) => d.set(k, v)); return d; } const c = o.find(n); if (c !== undefined) return c instanceof PyProp ? (c.kind === 'classmethod' ? new PyBound(o, c.f) : c.kind === 'staticmethod' ? c.f : c) : c; const m = this.typeMethod(o, n); if (m) return m; throw err('AttributeError', `type object '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyModule) { if (o.attrs.has(n)) return o.attrs.get(n); throw err('AttributeError', `module '${o.name}' has no attribute '${n}'`); }
     if (o instanceof PyFunc) { if (n === '__name__') return o.name; if (n === '__doc__') { const s = o.b?.[0]; return s?.k === 'expr' && s.e.k === 'const' && typeof s.e.v === 'string' ? s.e.v : null; } if (o.attrs.has(n)) return o.attrs.get(n); }
     if (o instanceof Nd) { const r = ndAttr(this, o, n); if (r !== undefined) return r; throw err('AttributeError', `'numpy.ndarray' object has no attribute '${n}'`); }
@@ -204,25 +208,26 @@ export class Py {
     for (const q in k) { const p = ps.find(x => x.n === q && x.s !== '*' && x.s !== '**'); if (p) { env.v.set(q, k[q]); used.add(q); } else if (dst) extra.set(q, k[q]); else throw err('TypeError', `${name}() got an unexpected keyword argument '${q}'`); } if (dst) env.v.set(dst.n, extra);
     const miss: string[] = []; ps.forEach(p => { if (p.s === '*' || p.s === '**' || env.v.has(p.n)) return; if (p.has) env.v.set(p.n, p.d); else miss.push(p.n); }); if (miss.length) { const q = miss.map(m => `'${m}'`); throw err('TypeError', `${name}() missing ${miss.length} required positional argument${miss.length > 1 ? 's' : ''}: ${q.length > 1 ? (q.length > 2 ? q.slice(0, -1).join(', ') + ',' : q[0]) + ' and ' + q[q.length - 1] : q[0]}`); }
     if (f.cls) { env.v.set('$cls', f.cls); env.v.set('$self', a[0]); }
-    if (f.gen) { const it = new PyIter(null as any, 'generator'); it.it = this.genIter(f, env, it); return it; }
+    if (f.gen || f.co) { const it = new PyIter(null as any, f.co ? 'coroutine' : 'generator'); it.it = this.genIter(f, env, it); return it; }
     if (this.depth >= MAXD) throw err('RecursionError', 'maximum recursion depth exceeded'); this.depth++; const l = this.line; this.stack.push([f.name, l]);
     try { if (f.e) return this.ev(f.e, env); const r = this.exec(f.b!, env).next().value as Sig; const v = r && 'ret' in r ? r.ret : null; this.line = l; return v; } catch (e) { if (e instanceof PyErr) { if (f.env.g.lib) e.line = l; else if (!e.line) e.line = this.line; } throw e; } finally { this.depth--; this.stack.pop(); }
   }
-  *genIter(f: PyFunc, env: Scope, _it: PyIter): Generator<V> { yield* this.exec(f.b!, env) as Generator<V>; }
-  next(i: V, d?: V): V { if (i instanceof PyIter) { const r = i.it.next(); if (!r.done) return r.value; } else if (i instanceof PyObj) { const f = i.cls.find('__next__'); if (!f) throw err('TypeError', `'${tname(i)}' object is not an iterator`); try { return this.call(new PyBound(i, f), []); } catch (e) { if (d === undefined || !(e instanceof PyErr) || e.type !== 'StopIteration') throw e; } } else if (i?.pyType === 'TextIOWrapper') { const r = i.pyIter().next(); if (!r.done) return r.value; } else throw err('TypeError', `'${tname(i)}' object is not an iterator`); if (d !== undefined) return d; throw err('StopIteration', ''); }
+  *genIter(f: PyFunc, env: Scope, _it: PyIter): Generator<V> { const r = (yield* this.exec(f.b!, env)) as Sig; return r && 'ret' in r ? r.ret : null; }
+  *from_(v: V): Generator<V, V> { if (v instanceof PyIter) return (yield* { [Symbol.iterator]: () => v.it } as Iterable<V> as Generator<V, V>) ?? null; yield* this.iter(v); return null; }
+  next(i: V, d?: V, sent: V = null): V { if (i instanceof PyIter) { const r = i.it.next(sent); if (!r.done) return r.value; if (d === undefined && r.value !== undefined && r.value !== null) { const o = new PyObj(EXC.StopIteration); o.attrs.set('$args', new PyTuple([r.value])); o.attrs.set('value', r.value); throw this.toErr(o); } } else if (i instanceof PyObj) { const f = i.cls.find('__next__'); if (!f) throw err('TypeError', `'${tname(i)}' object is not an iterator`); try { return this.call(new PyBound(i, f), []); } catch (e) { if (d === undefined || !(e instanceof PyErr) || e.type !== 'StopIteration') throw e; } } else if (i?.pyType === 'TextIOWrapper') { const r = i.pyIter().next(); if (!r.done) return r.value; } else throw err('TypeError', `'${tname(i)}' object is not an iterator`); if (d !== undefined) return d; throw err('StopIteration', ''); }
 
   // ---------------------------------------------------------------- statements
   *exec(b: Node[], env: Scope): Generator<V, Sig> {
     for (const n of b) {
       this.tick(n.line, env);
       switch (n.k) {
-        case 'expr': if (n.e.k === 'yield') yield n.e.e ? this.ev(n.e.e, env) : null; else if (n.e.k === 'yieldfrom') yield* this.iter(this.ev(n.e.e, env)); else this.ev(n.e, env); break;
-        case 'assign': { let v: V; if (n.e.k === 'yield') { yield n.e.e ? this.ev(n.e.e, env) : null; v = null; } else v = this.ev(n.e, env); for (const t of n.vs) this.bind(t, v, env); break; }
+        case 'expr': if (n.e.k === 'yield') yield n.e.e ? this.ev(n.e.e, env) : null; else if (n.e.k === 'yieldfrom') yield* this.from_(this.ev(n.e.e, env)); else this.ev(n.e, env); break;
+        case 'assign': { let v: V; if (n.e.k === 'yield') v = (yield n.e.e ? this.ev(n.e.e, env) : null) ?? null; else if (n.e.k === 'yieldfrom') v = yield* this.from_(this.ev(n.e.e, env)); else if (n.e.k === 'await') v = (yield* wait(this, this.ev(n.e.e, env))) ?? null; else v = this.ev(n.e, env); for (const t of n.vs) this.bind(t, v, env); break; }
         case 'aug': { const t = n.v; if (t.k === 'name') { const a = this.look(t.v, env), v = this.ev(n.e, env); this.put(t.v, this.aug(n.op, a, v), env); } else if (t.k === 'attr') { const o = this.ev(t.a, env); this.setAttr(o, t.n, this.aug(n.op, this.attr(o, t.n), this.ev(n.e, env))); } else { const o = this.ev(t.a, env), i = this.ev(t.i, env); this.setItem(o, i, this.aug(n.op, this.get(o, i), this.ev(n.e, env))); } break; }
         case 'if': { const s = yield* this.exec(this.truth(this.ev(n.c, env)) ? n.b : n.e, env); if (s) return s; break; }
         case 'while': { let br = false; while (this.truth(this.ev(n.c, env))) { const s = yield* this.exec(n.b, env); if (s === BRK) { br = true; break; } if (s && s !== CNT) return s; this.tick(n.line, env); } if (!br) { const s = yield* this.exec(n.e, env); if (s) return s; } break; }
         case 'for': { let br = false; for (const x of this.iter(this.ev(n.it, env))) { this.bind(n.v, x, env); const s = yield* this.exec(n.b, env); if (s === BRK) { br = true; break; } if (s && s !== CNT) return s; this.tick(n.line, env); } if (!br) { const s = yield* this.exec(n.e, env); if (s) return s; } break; }
-        case 'def': { const f = new PyFunc(n.name, this.defs(n.ps, env), n.b, null, env, n.gen, n.loc); this.put(n.name, this.deco(n, f, env), env); break; }
+        case 'def': { const f = new PyFunc(n.name, this.defs(n.ps, env), n.b, null, env, n.gen, n.loc); f.co = !!n.co; this.put(n.name, this.deco(n, f, env), env); break; }
         case 'class': { const bs = n.bases.map((x: Node) => this.ev(x, env)).filter((x: V) => x !== TYPES.object); bs.forEach((x: V) => { if (!(x instanceof PyClass)) throw err('TypeError', 'a class can only inherit from another class'); }); const c = new PyClass(n.name, bs), sc = new Scope(env, env.top ?? env), notes = n.b.filter((x: Node) => typeof x.note === 'string').map((x: Node) => x.note); if (notes.length) c.attrs.set('__annotations__', new PyList(notes)); this.exec(n.b, sc).next(); sc.v.forEach((v, k) => { if (v instanceof PyFunc) v.cls = c; if (v instanceof PyProp && v.f instanceof PyFunc) { v.f.cls = c; if (v.set instanceof PyFunc) v.set.cls = c; } c.attrs.set(k, v); }); const wrap = c.attrs; wrap.forEach(v => { const f = v instanceof PyProp ? v.f : v; if (f instanceof PyFunc) f.env = env; if (v instanceof PyProp && v.set instanceof PyFunc) v.set.env = env; }); this.put(n.name, this.deco(n, c, env), env); break; }
         case 'return': return { ret: n.e ? this.ev(n.e, env) : null };
         case 'break': return BRK as Sig; case 'continue': return CNT as Sig; case 'pass': break;
@@ -232,11 +237,19 @@ export class Py {
         case 'del': { const go = (t: Node) => { if (t.k === 'tuple') t.a.forEach(go); else if (t.k === 'name') { if (!env.v.delete(t.v)) throw err('NameError', `name '${t.v}' is not defined`); } else if (t.k === 'idx') this.delItem(this.ev(t.a, env), this.ev(t.i, env)); else { const o = this.ev(t.a, env); if (!o.attrs?.delete(t.n)) throw err('AttributeError', `'${tname(o)}' object has no attribute '${t.n}'`); } }; go(n.v); break; }
         case 'assert': if (!this.truth(this.ev(n.c, env))) throw err('AssertionError', n.m ? this.str(this.ev(n.m, env)) : ''); break;
         case 'raise': { if (!n.e) { if (this.cur) throw this.cur; throw err('RuntimeError', 'No active exception to reraise'); } throw this.toErr(this.ev(n.e, env)); }
-        case 'with': { const outs: V[] = []; for (const [e, as] of n.it) { const o = this.ev(e, env); outs.push(o); const f = o instanceof PyObj ? o.cls.find('__enter__') : null; const v = f ? this.call(new PyBound(o, f), []) : o; if (as) this.bind(as, v, env); } try { const s = yield* this.exec(n.b, env); if (s) return s; } finally { for (const o of outs.reverse()) { if (o instanceof PyObj) { const f = o.cls.find('__exit__'); if (f) this.call(new PyBound(o, f), [null, null, null]); } else o?.close?.(); } } break; }
+        case 'with': { const s = yield* this.with_(n, 0, env); if (s) return s; break; }
         case 'try': { const s = yield* this.try_(n, env); if (s) return s; break; }
       }
     }
     return null;
+  }
+  *with_(n: Node, i: number, env: Scope): Generator<V, Sig> {
+    if (i === n.it.length) return yield* this.exec(n.b, env); const [e, as] = n.it[i], o = this.ev(e, env), my = o instanceof PyObj ? o.cls : null, [enter, exit] = n.co ? ['__aenter__', '__aexit__'] : ['__enter__', '__exit__'], f = my?.find(enter);
+    if (my && !f) throw err('TypeError', `'${my.name}' object does not support the ${n.co ? 'asynchronous ' : ''}context manager protocol`); if (n.co && !my && !o?.in) throw err('TypeError', `'${tname(o)}' object does not support the asynchronous context manager protocol`);
+    let v: V = f ? this.call(new PyBound(o, f), []) : n.co ? yield* o.in() : o?.enter ? o.enter() : o; if (f && n.co) v = yield* wait(this, v); if (as) this.bind(as, v, env);
+    const out = my?.find(exit), leave = function* (this: Py, a: V[]): Generator<V, V> { if (!my) { if (o?.out) o.out(); else if (o?.leave) o.leave(a[1]); else o?.close?.(); return false; } const r = this.call(new PyBound(o, out), a); return n.co ? yield* wait(this, r) : r; }.bind(this); let r: Sig = null, x: PyErr | null = null; const d = this.depth, st = this.stack.length;
+    try { r = yield* this.with_(n, i + 1, env); } catch (e0) { x = this.wrap(e0); if (x.fatal) throw x; this.depth = d; this.stack.length = st; }
+    if (!x) { yield* leave([null, null, null]); return r; } const c0 = this.cur; this.cur = x; try { const ok = yield* leave([this.clsOf(x), this.toObj(x), null]); if (my && this.truth(ok)) return null; } finally { this.cur = c0; } throw x;
   }
   cur: PyErr | null = null;
   *try_(n: Node, env: Scope): Generator<V, Sig> {
@@ -286,7 +299,7 @@ export class Py {
   }
   /** format(): the part after the colon in an f-string. */
   fmt(v: V, sp: string): string {
-    if (v?.scalar && !v.sh.length) v = v.scalar();
+    if (v?.scalar && !v.sh.length) v = v.scalar(); if (v instanceof Nd && !v.sh.length && sp) v = v.ty === 'int64' ? BigInt(v.d[0]) : v.d[0];
     if (!sp) return this.str(v); const m = /^(?:(.)?([<>^=]))?([+\- ])?(#)?(0)?(\d+)?([,_])?(?:\.(\d+))?([bcdeEfFgGnosxX%])?$/.exec(sp); if (!m) throw err('ValueError', `Invalid format specifier '${sp}' for object of type '${tname(v)}'`);
     let [, fill, al, sign, alt, zero, wid, com, pre, ty] = m, s: string, neg = '';
     if (v instanceof PyList || v instanceof PyTuple || v instanceof PyDict || v === null || v instanceof Nd) throw err('TypeError', `unsupported format string passed to ${v === null ? 'NoneType' : tname(v)}.__format__`);

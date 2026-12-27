@@ -77,14 +77,23 @@ class Parser {
     this.i++; const nx: Tok['t'] = (this.t as Tok).t; if (nx !== 'in') throw new PyErr('IndentationError', `expected an indented block after ${what} on line ${l0}`, nx === 'end' ? this.ts[this.i - 1].line + this.off : this.line);
     this.i++; const b: Node[] = []; while (this.t.t !== 'de' && this.t.t !== 'end') { if (this.t.t === 'in') throw new PyErr('IndentationError', 'unexpected indent', this.line); b.push(...this.stmt()); } if (this.t.t === 'de') this.i++; return b;
   }
+  /** `await` inside a bigger expression is pulled out in front of the statement. */
+  co = false; isCo = false; aw: Node[] = [];
   stmt(): Node[] {
+    const was = this.aw; this.aw = []; try { const r = this.stmt1(); return this.aw.length ? [...this.aw, ...r] : r; } finally { this.aw = was; }
+  }
+  noAwait<T>(what: string, f: () => T): T { const n = this.aw.length, r = f(); if (this.aw.length > n) throw syn(`await inside ${what} is not built into Computey. Put it on its own line`, this.line); return r; }
+  stmt1(): Node[] {
     const t = this.t, line = this.line;
+    if (t.t === 'name' && t.v === 'async' && this.ts[this.i + 1].t === 'kw') {
+      const k = this.ts[this.i + 1].v; if (k !== 'def' && !this.co) throw syn(`'async ${k}' outside async function`, line); this.i++; if (k === 'def') { this.isCo = true; const [d] = this.stmt1(); d.co = true; return [d]; } if (k === 'with') { const [w] = this.stmt1(); w.co = true; return [w]; } throw syn(`'async ${k}' is not built into Computey`, line);
+    }
     if (t.t === 'op' && t.v === '@') { const ds: Node[] = []; while (this.eat('@')) { ds.push(this.expr()); this.nl(); } const [d] = this.stmt(); if (d.k !== 'def' && d.k !== 'class') this.bad(); d.dec = ds; return [d]; }
     if (t.t === 'kw') switch (t.v) {
-      case 'if': { this.i++; const c = this.test(), b = this.block("'if' statement", line), n: Node = { k: 'if', line, c, b, e: [] }; let cur = n; while (this.is('elif')) { const l = this.line; this.i++; const c2 = this.test(), b2 = this.block("'elif' statement", l), m: Node = { k: 'if', line: l, c: c2, b: b2, e: [] }; cur.e = [m]; cur = m; } if (this.is('else')) { const l = this.line; this.i++; cur.e = this.block("'else' statement", l); } return [n]; }
-      case 'while': { this.i++; const c = this.test(); this.loop++; const b = this.block("'while' statement", line); this.loop--; return [{ k: 'while', line, c, b, e: this.els() }]; }
+      case 'if': { this.i++; const c = this.test(), b = this.block("'if' statement", line), n: Node = { k: 'if', line, c, b, e: [] }; let cur = n; while (this.is('elif')) { const l = this.line; this.i++; const c2 = this.noAwait("'elif'", () => this.test()), b2 = this.block("'elif' statement", l), m: Node = { k: 'if', line: l, c: c2, b: b2, e: [] }; cur.e = [m]; cur = m; } if (this.is('else')) { const l = this.line; this.i++; cur.e = this.block("'else' statement", l); } return [n]; }
+      case 'while': { this.i++; const c = this.noAwait("a 'while' condition", () => this.test()); this.loop++; const b = this.block("'while' statement", line); this.loop--; return [{ k: 'while', line, c, b, e: this.els() }]; }
       case 'for': { this.i++; const v = this.targets(); this.need('in'); const it = this.tuple(); this.loop++; const b = this.block("'for' statement", line); this.loop--; return [{ k: 'for', line, v, it, b, e: this.els() }]; }
-      case 'def': { this.i++; const name = this.name(); this.need('('); const ps = this.params(')'); this.need(')'); if (this.eat('->')) this.expr(); const f0 = this.fn, l0 = this.loop; this.fn = 1; this.loop = 0; const b = this.block('function definition', line); this.fn = f0; this.loop = l0; return [{ k: 'def', line, name, ps, b, gen: hasYield(b), loc: locals(ps, b) }]; }
+      case 'def': { this.i++; const name = this.name(); this.need('('); const ps = this.params(')'); this.need(')'); if (this.eat('->')) this.expr(); const f0 = this.fn, l0 = this.loop; this.fn = 1; this.loop = 0; const c0 = this.co; this.co = !!this.isCo; this.isCo = false; const b = this.block('function definition', line); this.co = c0; this.fn = f0; this.loop = l0; return [{ k: 'def', line, name, ps, b, gen: hasYield(b), loc: locals(ps, b) }]; }
       case 'class': { this.i++; const name = this.name(), bases: Node[] = []; if (this.eat('(')) { while (!this.is(')')) { bases.push(this.expr()); if (!this.eat(',')) break; } this.need(')'); } const f0 = this.fn; this.fn = 0; const b = this.block('class definition', line); this.fn = f0; return [{ k: 'class', line, name, bases, b }]; }
       case 'try': { this.i++; const b = this.block("'try' statement", line), hs: Node[] = []; let e: Node[] = [], f: Node[] = []; while (this.is('except')) { const l = this.line; this.i++; let ty: Node | null = null, as = ''; if (!this.is(':')) { ty = this.expr(); if (this.eat('as')) as = this.name(); } hs.push({ k: 'h', line: l, ty, as, b: this.block("'except' statement", l) }); } if (this.is('else') && hs.length) { const l = this.line; this.i++; e = this.block("'else' statement", l); } const fin = this.is('finally'); if (fin) { const l = this.line; this.i++; f = this.block("'finally' statement", l); } if (!hs.length && !fin) throw syn("expected 'except' or 'finally' block", this.line); return [{ k: 'try', line, b, hs, e, f }]; }
       case 'with': { this.i++; const it: [Node, Node | null][] = []; do { const e = this.expr(); it.push([e, this.eat('as') ? this.target() : null]); } while (this.eat(',')); return [{ k: 'with', line, it, b: this.block("'with' statement", line) }]; }
@@ -93,7 +102,9 @@ class Parser {
     return this.simple();
   }
   els(): Node[] { if (!this.is('else')) return []; const l = this.line; this.i++; return this.block("'else' statement", l); }
-  simple(): Node[] { const out = [this.small()]; while (this.eat(';')) { if (this.t.t === 'nl' || this.t.t === 'end') break; out.push(this.small()); } if (this.t.t === 'nl') this.i++; else if (this.t.t !== 'end') this.after(out[out.length - 1]); return out; }
+  /** One small statement, with its `await`s in front of it. */
+  one(): Node[] { const was = this.aw; this.aw = []; try { const n = this.small(); return [...this.aw, n]; } finally { this.aw = was; } }
+  simple(): Node[] { const out = this.one(); while (this.eat(';')) { if (this.t.t === 'nl' || this.t.t === 'end') break; out.push(...this.one()); } if (this.t.t === 'nl') this.i++; else if (this.t.t !== 'end') this.after(out[out.length - 1]); return out; }
   after(n: Node): never { if (this.is('=') && n.k === 'expr') throw syn("cannot assign to expression here. Maybe you meant '==' instead of '='?", this.line); if (n.k === 'expr' && n.e.k === 'name' && n.e.v === 'print') throw syn("Missing parentheses in call to 'print'. Did you mean print(...)?", this.line); return this.bad(); }
   small(): Node {
     const t = this.t, line = this.line;
@@ -133,7 +144,7 @@ class Parser {
   not(): Node { if (this.is('not')) { const line = this.line; this.i++; return { k: 'not', line, a: this.not() }; } return this.cmp(); }
   cmp(): Node { const a = this.bin(0), line = this.line, ops: string[] = [], bs: Node[] = []; for (;;) { const t = this.t; let o = ''; if (t.t === 'op' && ['<', '>', '<=', '>=', '==', '!='].includes(t.v)) o = t.v; else if (this.is('in')) o = 'in'; else if (this.is('is')) o = 'is'; else if (this.is('not') && this.ts[this.i + 1].v === 'in') { this.i++; o = 'not in'; } if (!o) break; this.i++; if (o === 'is' && this.eat('not')) o = 'is not'; if (o[0] === '=' && this.is('=')) this.bad(); ops.push(o); bs.push(this.bin(0)); } return ops.length ? { k: 'cmp', line, a, ops, bs } : a; }
   bin(p: number): Node { const L = [['|'], ['^'], ['&'], ['<<', '>>'], ['+', '-'], ['*', '/', '//', '%', '@']]; if (p === L.length) return this.un(); let a = this.bin(p + 1); while (this.t.t === 'op' && L[p].includes(this.t.v)) { const line = this.line, op = this.ts[this.i++].v; a = { k: 'bin', line, op, a, b: this.bin(p + 1) }; } return a; }
-  un(): Node { const line = this.line; for (const o of ['-', '+', '~']) if (this.t.t === 'op' && this.t.v === o) { this.i++; return { k: 'un', line, op: o, a: this.un() }; } return this.pow(); }
+  un(): Node { const line = this.line; if (this.co && this.t.t === 'name' && this.t.v === 'await') { this.i++; const e = this.post(this.atom()), v = `$w${this.i}`; this.aw.push({ k: 'assign', line, vs: [{ k: 'name', line, v }], e: { k: 'await', line, e } }); return { k: 'name', line, v }; } if (this.t.t === 'name' && this.t.v === 'await' && ['name', 'str', 'f'].includes(this.ts[this.i + 1].t)) throw syn("'await' outside async function", line); for (const o of ['-', '+', '~']) if (this.t.t === 'op' && this.t.v === o) { this.i++; return { k: 'un', line, op: o, a: this.un() }; } return this.pow(); }
   pow(): Node { const a = this.post(this.atom()); if (this.is('**')) { const line = this.line; this.i++; return { k: 'bin', line, op: '**', a, b: this.un() }; } return a; }
   post(e: Node): Node {
     for (;;) {
@@ -145,7 +156,7 @@ class Parser {
     }
   }
   sub(): Node { const line = this.line; let a: Node | null = null, b: Node | null = null, c: Node | null = null; if (!this.is(':')) { a = this.named(); if (!this.is(':')) return a; } this.need(':'); if (!this.is(':') && !this.is(']') && !this.is(',')) b = this.expr(); if (this.eat(':')) if (!this.is(']') && !this.is(',')) c = this.expr(); return { k: 'slice', line, a, b, c }; }
-  comp(kind: string, e: Node, line: number, v?: Node): Node { const fs: { v: Node; it: Node; c: Node[] }[] = []; while (this.is('for')) { this.i++; const t = this.targets(); this.need('in'); const it = this.or(), c: Node[] = []; while (this.is('if')) { this.i++; c.push(this.or()); } fs.push({ v: t, it, c }); } return { k: 'comp', kind, line, e, v, fs }; }
+  comp(kind: string, e: Node, line: number, v?: Node): Node { if (this.aw.some(x => JSON.stringify(e).includes(`"${x.vs[0].v}"`))) throw syn('await inside a comprehension is not built into Computey. Use asyncio.gather', line); const fs: { v: Node; it: Node; c: Node[] }[] = []; while (this.is('for')) { this.i++; const t = this.targets(); this.need('in'); const it = this.or(), c: Node[] = []; while (this.is('if')) { this.i++; c.push(this.or()); } fs.push({ v: t, it, c }); } return { k: 'comp', kind, line, e, v, fs }; }
   atom(): Node {
     const t = this.t, line = this.line;
     switch (t.t) {

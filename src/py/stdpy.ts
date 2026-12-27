@@ -235,5 +235,274 @@ def basicConfig(level=30, format=None, **k):
     _L['level'] = level
     if format:
         _L['fmt'] = format
+
+class _GenCM:
+    def __init__(self, g):
+        self._g = g
+    def __enter__(self):
+        try:
+            return next(self._g)
+        except StopIteration:
+            raise RuntimeError("generator didn't yield")
+    def __exit__(self, t, v, tb):
+        if t is None:
+            try:
+                next(self._g)
+            except StopIteration:
+                return False
+            raise RuntimeError("generator didn't stop")
+        try:
+            self._g.throw(v)
+        except StopIteration:
+            return True
+        except BaseException as e:
+            if e is v:
+                return False
+            raise
+        raise RuntimeError("generator didn't stop after throw()")
+def contextmanager(f):
+    def helper(*a, **k):
+        return _GenCM(f(*a, **k))
+    helper.__name__ = f.__name__
+    return helper
+class suppress:
+    def __init__(self, *kinds):
+        self._k = kinds
+    def __enter__(self):
+        pass
+    def __exit__(self, t, v, tb):
+        return t is not None and isinstance(v, self._k)
+class closing:
+    def __init__(self, x):
+        self._x = x
+    def __enter__(self):
+        return self._x
+    def __exit__(self, *a):
+        self._x.close()
+class nullcontext:
+    def __init__(self, x=None):
+        self._x = x
+    def __enter__(self):
+        return self._x
+    def __exit__(self, *a):
+        pass
+
+import _clock
+class Lock:
+    def __init__(self):
+        self._on = False
+    def acquire(self, blocking=True, timeout=-1):
+        self._on = True
+        return True
+    def release(self):
+        self._on = False
+    def locked(self):
+        return self._on
+    def __enter__(self):
+        return self.acquire()
+    def __exit__(self, *a):
+        self.release()
+RLock = Lock
+class Thread:
+    # Runs at once, then turns the clock back: whoever joins later waits until its end.
+    _cores = False
+    _n = 0
+    def __init__(self, group=None, target=None, name=None, args=(), kwargs=None, daemon=None):
+        type(self)._n += 1
+        self._t, self._a, self._k, self.name, self.daemon, self._end, self._on = target, args, kwargs or {}, name or f"{'Process' if self._cores else 'Thread'}-{type(self)._n}" + (f" ({target.__name__})" if target and not self._cores else ''), daemon, 0, False
+    def run(self):
+        if self._t:
+            self._t(*self._a, **self._k)
+    def start(self):
+        if self._on:
+            raise RuntimeError('threads can only be started once')
+        self._on, t0, c0 = True, _clock.skew(), _clock.cpu()
+        try:
+            self.run()
+        except Exception as e:
+            print(f'Exception in thread {self.name}: {type(e).__name__}: {e}')
+        c = _clock.cpu() - c0 if self._cores else 0
+        self._end = _clock.skew()
+        _clock.put(t0 - c)
+    def join(self, timeout=None):
+        if not self._on:
+            raise RuntimeError('cannot join thread before it is started')
+        _clock.put(max(_clock.skew(), self._end))
+    def is_alive(self):
+        return self._on and self._end > _clock.skew()
+class Process(Thread):
+    _cores = True
+class Future:
+    def __init__(self):
+        self._v, self._e, self._end = None, None, 0
+    def result(self, timeout=None):
+        _clock.put(max(_clock.skew(), self._end))
+        if self._e:
+            raise self._e
+        return self._v
+    def exception(self, timeout=None):
+        _clock.put(max(_clock.skew(), self._end))
+        return self._e
+    def done(self):
+        return self._end <= _clock.skew()
+class ThreadPoolExecutor:
+    _cores = False
+    def __init__(self, max_workers=None, **k):
+        self._free = [_clock.skew()] * (max_workers or 8)
+        self._off = False
+    def submit(self, f, *a, **k):
+        if self._off:
+            raise RuntimeError('cannot schedule new futures after shutdown')
+        r, t0, c0 = Future(), _clock.skew(), _clock.cpu()
+        i = self._free.index(min(self._free))
+        _clock.put(max(t0, self._free[i]))
+        try:
+            r._v = f(*a, **k)
+        except Exception as e:
+            r._e = e
+        c = _clock.cpu() - c0 if self._cores else 0
+        r._end = self._free[i] = _clock.skew()
+        _clock.put(t0 - c)
+        return r
+    def map(self, f, *its, timeout=None, chunksize=1):
+        fs = [self.submit(f, *a) for a in zip(*its)]
+        return (x.result() for x in fs)
+    def shutdown(self, wait=True, cancel_futures=False):
+        self._off = True
+        if wait:
+            _clock.put(max([_clock.skew()] + self._free))
+    def __enter__(self):
+        return self
+    def __exit__(self, *a):
+        self.shutdown()
+class ProcessPoolExecutor(ThreadPoolExecutor):
+    _cores = True
+def as_completed(fs, timeout=None):
+    for f in sorted(fs, key=lambda x: x._end):
+        _clock.put(max(_clock.skew(), f._end))
+        yield f
+class Pool(ProcessPoolExecutor):
+    def map(self, f, xs, chunksize=None):
+        return list(ProcessPoolExecutor.map(self, f, xs))
+    def starmap(self, f, xs):
+        return [x.result() for x in [self.submit(f, *a) for a in xs]]
+    def close(self):
+        pass
+    def join(self):
+        self.shutdown()
+def cpu_count():
+    return 8
+
+import _sqlite
+class Error(Exception):
+    pass
+class DatabaseError(Error):
+    pass
+class OperationalError(DatabaseError):
+    pass
+class IntegrityError(DatabaseError):
+    pass
+class ProgrammingError(DatabaseError):
+    pass
+_ERR = {'Operational': OperationalError, 'Integrity': IntegrityError, 'Programming': ProgrammingError}
+class Row:
+    def __init__(self, cur, vals):
+        self._k, self._v = [d[0] for d in cur.description], vals
+    def keys(self):
+        return list(self._k)
+    def __getitem__(self, i):
+        if isinstance(i, str):
+            low = [k.lower() for k in self._k]
+            if i.lower() not in low:
+                raise IndexError('No item with that key')
+            return self._v[low.index(i.lower())]
+        return self._v[i]
+    def __iter__(self):
+        return iter(self._v)
+    def __len__(self):
+        return len(self._v)
+class Cursor:
+    arraysize = 1
+    def __init__(self, con):
+        self.connection, self.description, self.rowcount, self.lastrowid, self._r = con, None, -1, None, []
+    def execute(self, sql, params=()):
+        con = self.connection
+        if con._h is None:
+            raise ProgrammingError('Cannot operate on a closed database.')
+        out = _sqlite.run(con._h, sql, params, True)
+        if out[0] == 'err':
+            raise _ERR[out[1]](out[2])
+        _, cols, rows, n, last, writes = out
+        self.description = tuple([(c, None, None, None, None, None, None) for c in cols]) if cols else None
+        self._r, self.rowcount = rows, n
+        self.lastrowid = last if last is not None else self.lastrowid
+        if con.row_factory:
+            self._r = [con.row_factory(self, r) for r in rows]
+        if writes:
+            con.in_transaction = con.isolation_level is not None
+            if not con.in_transaction:
+                con.commit()
+        return self
+    def executemany(self, sql, many):
+        n = 0
+        for p in many:
+            self.execute(sql, p)
+            n += max(0, self.rowcount)
+        self.rowcount = n
+        return self
+    def executescript(self, sql):
+        self.connection.commit()
+        out = _sqlite.run(self.connection._h, sql, (), False)
+        if out[0] == 'err':
+            raise _ERR[out[1]](out[2])
+        self.connection.commit()
+        return self
+    def fetchone(self):
+        return self._r.pop(0) if self._r else None
+    def fetchmany(self, size=1):
+        return [self._r.pop(0) for _ in range(min(size, len(self._r)))]
+    def fetchall(self):
+        r, self._r = self._r, []
+        return r
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if not self._r:
+            raise StopIteration
+        return self._r.pop(0)
+    def close(self):
+        self._r = []
+class Connection:
+    def __init__(self, path, isolation_level=''):
+        self._h, self.row_factory, self.isolation_level, self.in_transaction = _sqlite.open(str(path)), None, isolation_level, False
+    def cursor(self):
+        return Cursor(self)
+    def execute(self, sql, params=()):
+        return Cursor(self).execute(sql, params)
+    def executemany(self, sql, many):
+        return Cursor(self).executemany(sql, many)
+    def executescript(self, sql):
+        return Cursor(self).executescript(sql)
+    def commit(self):
+        if self._h is None:
+            raise ProgrammingError('Cannot operate on a closed database.')
+        _sqlite.save(self._h)
+        self.in_transaction = False
+    def rollback(self):
+        _sqlite.back(self._h)
+        self.in_transaction = False
+    def close(self):
+        self._h = None
+    def __enter__(self):
+        return self
+    def __exit__(self, t, v, tb):
+        if t is None:
+            self.commit()
+        else:
+            self.rollback()
+        return False
+def connect(database, timeout=5.0, isolation_level='', **k):
+    return Connection(database, isolation_level)
+sqlite_version = '3.55.0'
 `;
-export const STDP: Record<string, string> = { argparse: 'ArgumentParser Namespace', dataclasses: 'dataclass field asdict', tqdm: 'tqdm trange', 'tqdm.auto': 'tqdm trange', logging: 'DEBUG INFO WARNING ERROR CRITICAL Logger getLogger basicConfig debug info warning error critical' };
+export const STDP: Record<string, string> = { argparse: 'ArgumentParser Namespace', dataclasses: 'dataclass field asdict', tqdm: 'tqdm trange', 'tqdm.auto': 'tqdm trange', contextlib: 'contextmanager suppress closing nullcontext', threading: 'Thread Lock RLock', 'concurrent.futures': 'ThreadPoolExecutor ProcessPoolExecutor Future as_completed', multiprocessing: 'Process Pool cpu_count Lock', sqlite3: 'connect Connection Cursor Row Error DatabaseError OperationalError IntegrityError ProgrammingError sqlite_version', logging: 'DEBUG INFO WARNING ERROR CRITICAL Logger getLogger basicConfig debug info warning error critical' };

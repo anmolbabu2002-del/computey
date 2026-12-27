@@ -1,0 +1,36 @@
+/** Waiting without waiting: asyncio, threads and pools on a clock that jumps. `sleep` costs no real time, but overlaps exactly like on a real machine. */
+import type { Py } from './run';
+import { EXC, PyBuiltin, PyIter, PyList, PySet, type V, err, tname } from './values';
+
+type Ask = { at?: number; t?: Task };
+class Task {
+  pyType = '_asyncio.Task'; done = false; val: V = null; bad: any = null; name: string; constructor(public it: Iterator<V>, n: number, name?: string) { this.name = name ?? `Task-${n}`; }
+  *aw(): Generator<Ask, V> { while (!this.done) yield { t: this }; if (this.bad) throw this.bad; return this.val; }
+  getattr(n: string): V { const M: Record<string, (a: V[]) => V> = { done: () => this.done, result: () => { if (!this.done) throw err('InvalidStateError', 'Result is not set.'); if (this.bad) throw this.bad; return this.val; }, get_name: () => this.name, set_name: a => { this.name = String(a[0]); return null; }, cancel: () => { if (this.done) return false; this.it.return?.(null); this.done = true; this.bad = err('CancelledError', ''); return true; } }; return M[n] ? new PyBuiltin(n, M[n]) : undefined; }
+}
+const isCo = (v: V): v is PyIter => v instanceof PyIter && v.name === 'coroutine';
+/** What `await x` does. */
+export function* wait(py: Py, v: V): Generator<V, V> { if (isCo(v)) return yield* v.it as Generator<V, V>; if (v?.aw) return yield* v.aw(); throw err('TypeError', `'${tname(v)}' object can't be awaited`); }
+
+export function aio(py: Py): Map<string, V> {
+  let count = 0, ready: [Task, any?][] = [], later: { at: number; n: number; t: Task }[] = [], wait4: { on: Task; t: Task; at?: number }[] = [], seq = 0, on = false; const all: Task[] = [];
+  const task = (v: V, name?: string): Task => { if (v instanceof Task) return v; if (!isCo(v) && !v?.aw) throw err('TypeError', `a coroutine was expected, got ${py.repr(v)}`); const t = new Task(isCo(v) ? v.it : v.aw(), ++count, name); all.push(t); ready.push([t]); return t; };
+  const wake = (t: Task) => { ready.push([t]); wait4 = wait4.filter(w => w.t !== t); later = later.filter(w => w.t !== t); };
+  const step = (t: Task) => { if (t.done) return; try { const r = t.it.next(null); if (r.done) { t.done = true; t.val = r.value ?? null; } else { const q = r.value as Ask; if (q?.t && !q.t.done) wait4.push({ on: q.t, t }); if (q?.at !== undefined) later.push({ at: q.at, n: seq++, t }); if (q?.t?.done || (!q?.t && q?.at === undefined)) ready.push([t]); return; } } catch (e) { t.done = true; t.bad = e; } for (const w of wait4.filter(x => x.on === t)) wake(w.t); };
+  const loop = (main: Task) => { on = true; try { while (!main.done) { py.tick(py.line, py.top); if (ready.length) { step(ready.shift()![0]); continue; } if (!later.length) throw err('RuntimeError', 'everybody waits for somebody else: this program is stuck'); later.sort((a, b) => a.at - b.at || a.n - b.n); const x = later[0]; py.skew = Math.max(py.skew, x.at); wake(x.t); } } finally { on = false; ready = []; later = []; wait4 = []; } if (main.bad) throw main.bad; return main.val; };
+  const need = () => { if (!on) throw err('RuntimeError', 'no running event loop'); }, A = (n: string, f: (a: V[], k: any) => V): [string, V] => [n, new PyBuiltin(n, f)], aw = (f: () => Generator<V, V>) => ({ pyType: 'coroutine', aw: f });
+  const lock = (size: number) => { let free = size; const line: Task[] = []; const o: any = { pyType: size === 1 ? 'asyncio.Lock' : 'asyncio.Semaphore', *in(): Generator<V, V> { while (free < 1) { const gate = new Task([][Symbol.iterator]() as any, 0); line.push(gate); yield { t: gate }; } free--; return true; }, out() { free++; const g = line.shift(); if (g) { g.done = true; for (const w of wait4.filter(x => x.on === g)) wake(w.t); } }, getattr: (n: string) => (n === 'acquire' ? new PyBuiltin(n, () => aw(() => o.in())) : n === 'release' ? new PyBuiltin(n, () => { o.out(); return null; }) : n === 'locked' ? new PyBuiltin(n, () => free < 1) : undefined) }; return o; };
+  const queue = () => { const q: V[] = [], line: Task[] = [], o: any = { pyType: 'asyncio.Queue', getattr: (n: string) => (n === 'put' ? new PyBuiltin(n, a => aw(function* () { o.put(a[0]); return null; })) : n === 'put_nowait' ? new PyBuiltin(n, a => { o.put(a[0]); return null; }) : n === 'get' ? new PyBuiltin(n, () => aw(function* () { while (!q.length) { const g = new Task([][Symbol.iterator]() as any, 0); line.push(g); yield { t: g }; } return q.shift(); })) : n === 'empty' ? new PyBuiltin(n, () => !q.length) : n === 'qsize' ? new PyBuiltin(n, () => BigInt(q.length)) : n === 'task_done' ? new PyBuiltin(n, () => null) : undefined), put: (v: V) => { q.push(v); const g = line.shift(); if (g) { g.done = true; for (const w of wait4.filter(x => x.on === g)) wake(w.t); } } }; return o; };
+  const both = function* (ts: Task[], soft: boolean): Generator<V, V> { const out: V[] = []; for (const t of ts) { while (!t.done) { const b = !soft && ts.find(x => x.done && x.bad); if (b) throw b.bad; yield { t: soft || ts.every(x => x === t || x.done) ? t : ts.find(x => !x.done) }; } if (t.bad && !soft) throw t.bad; out.push(t.bad ? py.toObj(py.wrap(t.bad)) : t.val); } return new PyList(out); };
+  return new Map<string, V>([
+    ['TimeoutError', EXC.TimeoutError],
+    A('run', a => { if (on) throw err('RuntimeError', 'asyncio.run() cannot be called from a running event loop'); if (!isCo(a[0])) throw err('ValueError', `a coroutine was expected, got ${py.repr(a[0])}`); return loop(task(a[0])); }),
+    A('sleep', (a, k) => { const n = Number(a[0] ?? k.delay ?? 0), v = a[1] ?? k.result ?? null; return aw(function* () { yield { at: py.skew + Math.max(0, n) }; return v; }); }),
+    A('create_task', (a, k) => { need(); return task(a[0], k.name); }), A('ensure_future', a => { need(); return task(a[0]); }),
+    A('gather', (a, k) => { need(); const ts = a.map(x => task(x)); return aw(() => both(ts, py.truth(k.return_exceptions ?? false))); }),
+    A('wait_for', (a, k) => { const t = task(a[0]), lim = a[1] ?? k.timeout ?? null; return aw(function* () { if (lim === null) return yield* t.aw(); const end = py.skew + Number(lim); while (!t.done) { if (py.skew >= end) { t.it.return?.(null); t.done = true; throw err('TimeoutError', ''); } yield { t, at: end }; } if (t.bad) throw t.bad; return t.val; }); }),
+    A('as_completed', a => { const ts = [...py.iter(a[0])].map(x => task(x)), left = new Set(ts); return new PyIter((function* () { while (left.size) yield aw(function* () { for (;;) { const d = [...left].filter(t => t.done); if (d.length) { left.delete(d[0]); if (d[0].bad) throw d[0].bad; return d[0].val; } const gate = new Task([][Symbol.iterator]() as any, 0); for (const t of left) wait4.push({ on: t, t: gate }); let i = 0; const l = [...left]; while (!l.some(t => t.done)) { yield { at: py.skew + Math.min(.001, i++) }; } } }); })(), 'generator'); }),
+    A('to_thread', (a, k) => { need(); const t0 = py.skew, v = py.call(a[0], a.slice(1), k), end = py.skew; py.skew = t0; return aw(function* () { yield { at: end }; return v; }); }),
+    A('Lock', () => lock(1)), A('Semaphore', a => lock(Number(a[0] ?? 1))), A('BoundedSemaphore', a => lock(Number(a[0] ?? 1))), A('Queue', () => queue()), A('iscoroutine', a => isCo(a[0])), A('current_task', () => all[0] ?? null), A('all_tasks', () => new PySet([])),
+  ]);
+}
