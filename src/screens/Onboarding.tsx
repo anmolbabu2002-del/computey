@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, TextInput, View, useWindowDimensions } from 'react-native';
 import { CONCEPTS, LESSONS, WORLDS } from '../content';
 import { sfx } from '../audio';
 import { useStore } from '../store';
@@ -26,6 +26,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   useEffect(() => { fade.setValue(0); Animated.timing(fade, { toValue: 1, duration: 280, useNativeDriver: ND }).start(); }, [i]);
   const [note, setNote] = useState(''), back = async () => { const f = await pick(12e6); if (!f) return; const c = 'why' in f ? null : readCopy(f.text); if (!c) { setNote('why' in f ? f.why : 'That file is not a Computey copy.'); return; } await bringBack(c); sfx('levelup'); };
   const end = () => { s.set({ onboarded: true, name: name.trim(), why: why >= 0 ? WHY[why][0] : '', goal }); s.tick(); sfx('unlock'); onDone(); };
+  const small = useWindowDimensions().height < 640;
   const steps: { say: string; mood: Mood; ok: boolean; cta: string; body?: React.ReactNode; big?: boolean }[] = [
     { big: true, mood: 'happy', say: '', ok: true, cta: 'Let’s go!', body: <View style={{ gap: 10, alignItems: 'center' }}><T w="h" s={40} c={th.primary} a="center">Computey</T><T w="h" s={21} a="center">Learn machine learning from absolute zero. 1% at a time.</T><T w="b" s={16} c={th.sub} a="center">{WORLDS.length} worlds · {LESSONS.length} tiny lessons · {CONCEPTS.length} big ideas</T><Btn testID="ob-back" ghost label="I have a saved copy" color={th.sub} onPress={() => void back()} />{!!note && <T w="b" s={14.5} c={th.sub} a="center">{note}</T>}</View> },
     { mood: 'excited', say: 'Hi! I’m **Axi**. I’m an axolotl: I can grow new brain cells. Want to grow some too? What’s your name?', ok: true, cta: name.trim() ? `I’m ${name.trim()}!` : 'Stay mysterious', body: <TextInput testID="name" accessibilityLabel="Your name" value={name} onChangeText={t => setName(t.slice(0, 18))} placeholder="Your name" placeholderTextColor={th.faint} returnKeyType="done" onSubmitEditing={() => go(2)} style={{ height: 60, borderRadius: 18, borderWidth: 2, borderColor: th.line, backgroundColor: th.soft, paddingHorizontal: 18, fontFamily: F.h, fontSize: 22, color: th.ink, ...({ outlineStyle: 'none' } as any) }} /> },
@@ -41,7 +42,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <Page scroll foot={<Btn testID="ob-next" label={x.cta} disabled={!x.ok} sound={null} onPress={() => (i === steps.length - 1 ? end() : go(i + 1))} />}>
         {i > 0 && <Row g={10}><IconBtn n="back" label="Back" onPress={() => go(i - 1)} /><Bar v={i / (steps.length - 1)} style={{ flex: 1 }} h={16} /></Row>}
         <Animated.View style={{ flexGrow: 1, gap: 18, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }], justifyContent: x.big ? 'center' : undefined }}>
-          {x.big ? <View style={{ alignItems: 'center', gap: 22 }}><Mascot mood={x.mood} size={210} jump={i} /></View> : <Row g={12} style={{ alignItems: 'flex-end' }}><Mascot mood={x.mood} size={108} jump={i * 10 + why + from} /><Bubble style={{ flex: 1, marginBottom: 16 }}><Rich s={x.say} size={17} /></Bubble></Row>}
+          {x.big ? <View style={{ alignItems: 'center', gap: 22 }}><Mascot mood={x.mood} size={small ? 140 : 210} jump={i} /></View> : <Row g={12} style={{ alignItems: 'flex-end' }}><Mascot mood={x.mood} size={108} jump={i * 10 + why + from} /><Bubble style={{ flex: 1, marginBottom: 16 }}><Rich s={x.say} size={17} /></Bubble></Row>}
           {x.body}
         </Animated.View>
       </Page>

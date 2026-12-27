@@ -44,7 +44,7 @@ export function Player() {
       case 'quiz': return buildQuiz(s);
       case 'boss': return buildBoss(unit!, s);
       case 'exam': return buildExam(id, s);
-      case 'jump': return buildJump(unit!, s);
+      case 'jump': return unit ? buildJump(unit, s) : [];
       case 'mistakes': return buildMistakes(s);
       case 'sprint': return buildSprint(s);
       case 'concept': return buildConcept(id, s);
