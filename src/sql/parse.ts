@@ -49,10 +49,7 @@ export class Parser {
   all(): Ex[] { const o: Ex[] = []; for (;;) { while (this.eat(';')); if (this.end) return o; const at = this.t.at; const x = this.stmt(); x.src = this.s.slice(at, this.t.at).trim(); o.push(x); if (!this.end && !this.is(';')) this.bad(); } }
   stmt(): Ex {
     if (this.eat('EXPLAIN')) { this.need('QUERY', 'PLAN'); return { k: 'explain', q: this.stmt() }; }
-    if (this.is('SELECT', 'WITH', 'VALUES')) return this.select();
-    if (this.eat('INSERT') || (this.is('REPLACE') && !!this.i++) || false) { let or = this.ts[this.i - 1].u === 'REPLACE' ? 'REPLACE' : ''; if (this.eat('OR')) { or = this.t.u; this.i++; } this.need('INTO'); const name = this.name(); let cols: string[] | undefined; if (this.eat('(')) { cols = this.list(() => this.name()); this.need(')'); } if (this.eat('DEFAULT', 'VALUES')) return { k: 'insert', name, cols: [], or, sel: null }; if (!this.is('SELECT', 'VALUES', 'WITH')) this.bad(); return { k: 'insert', name, cols, or, sel: this.select() }; }
-    if (this.eat('UPDATE')) { const name = this.name(); this.need('SET'); const set = this.list(() => { const c = this.name(); if (!this.eat('=') && !this.eat('==')) this.bad(); return [c, this.expr()] as [string, Ex]; }); return { k: 'update', name, set, where: this.eat('WHERE') ? this.expr() : undefined }; }
-    if (this.eat('DELETE')) { this.need('FROM'); const name = this.name(); return { k: 'delete', name, where: this.eat('WHERE') ? this.expr() : undefined }; }
+    if (this.is('WITH')) { const ctes = this.withs(); if (!this.is('INSERT', 'REPLACE', 'UPDATE', 'DELETE')) return this.select(ctes); return { ...this.change(), ctes }; } if (this.is('SELECT', 'VALUES')) return this.select(); if (this.is('INSERT', 'REPLACE', 'UPDATE', 'DELETE')) return this.change();
     if (this.eat('CREATE')) return this.create();
     if (this.eat('DROP')) { const what = this.t.u; if (!this.is('TABLE', 'INDEX', 'VIEW')) this.bad(); this.i++; const soft = this.eat('IF', 'EXISTS'); return { k: 'drop', what, soft, name: this.name() }; }
     if (this.eat('ALTER')) { this.need('TABLE'); const name = this.name(); if (this.eat('ADD')) { this.eat('COLUMN'); return { k: 'alter', name, add: this.coldef() }; } if (this.eat('RENAME')) { if (this.eat('TO')) return { k: 'alter', name, to: this.name() }; this.eat('COLUMN'); const from = this.name(); this.need('TO'); return { k: 'alter', name, from, col: this.name() }; } if (this.eat('DROP')) { this.eat('COLUMN'); return { k: 'alter', name, del: this.name() }; } this.bad(); }
@@ -77,13 +74,22 @@ export class Parser {
   /** A CHECK keeps its own words, for the error message. */
   rule(): Ex { this.need('('); const at = this.t.at, e = this.expr(), text = this.s.slice(at, this.t.at).trim(); this.need(')'); return { ...e, text }; }
   refs() { this.need('REFERENCES'); const t = this.name(); if (this.eat('(')) { this.list(() => this.name()); this.need(')'); } while (this.eat('ON')) { this.i++; if (!this.eat('CASCADE') && !this.eat('RESTRICT') && !this.eat('NO', 'ACTION')) this.need('SET', this.is('SET') ? 'NULL' : ''); } return t; }
+  /** INSERT, UPDATE and DELETE. */
+  change(): Ex {
+    if (this.eat('INSERT') || (this.is('REPLACE') && !!this.i++) || false) { let or = this.ts[this.i - 1].u === 'REPLACE' ? 'REPLACE' : ''; if (this.eat('OR')) { or = this.t.u; this.i++; } this.need('INTO'); const name = this.name(); let cols: string[] | undefined; if (this.eat('(')) { cols = this.list(() => this.name()); this.need(')'); } if (this.eat('DEFAULT', 'VALUES')) return { k: 'insert', name, cols: [], or, sel: null }; if (!this.is('SELECT', 'VALUES', 'WITH')) this.bad(); return { k: 'insert', name, cols, or, sel: this.select() }; }
+    if (this.eat('UPDATE')) { const name = this.name(); this.need('SET'); const set = this.list(() => { const c = this.name(); if (!this.eat('=') && !this.eat('==')) this.bad(); return [c, this.expr()] as [string, Ex]; }); return { k: 'update', name, set, where: this.eat('WHERE') ? this.expr() : undefined }; }
+    if (this.eat('DELETE')) { this.need('FROM'); const name = this.name(); return { k: 'delete', name, where: this.eat('WHERE') ? this.expr() : undefined }; }
+    return this.bad();
+  }
   coldef(): Ex {
     const n = this.name(); let ty = ''; while (this.t.t === 'id' && !this.is('PRIMARY', 'NOT', 'NULL', 'UNIQUE', 'DEFAULT', 'CHECK', 'REFERENCES', 'CONSTRAINT', 'COLLATE', 'GENERATED')) { ty += (ty ? ' ' : '') + this.t.v; this.i++; } if (this.eat('(')) { let q = this.t.v; this.i++; if (this.eat(',')) { q += ',' + this.t.v; this.i++; } this.need(')'); ty += `(${q})`; }
     const c: Ex = { k: 'col', n, ty };
     for (;;) { if (this.eat('CONSTRAINT')) this.name(); if (this.eat('PRIMARY')) { this.need('KEY'); this.eat('ASC') || this.eat('DESC'); this.eat('AUTOINCREMENT'); c.pk = true; } else if (this.eat('NOT')) { this.need('NULL'); c.nn = true; } else if (this.eat('NULL')) continue; else if (this.eat('UNIQUE')) c.uniq = true; else if (this.eat('DEFAULT')) c.def = this.eat('(') ? ((e: Ex) => { this.need(')'); return e; })(this.expr()) : this.unary(); else if (this.eat('CHECK')) c.check = this.rule(); else if (this.is('REFERENCES')) c.ref = this.refs(); else if (this.eat('COLLATE')) this.name(); else return c; }
   }
-  select(): Sel {
-    const ctes: Sel['ctes'] = []; if (this.eat('WITH')) { this.eat('RECURSIVE'); do { const n = this.name(); let cols: string[] | undefined; if (this.eat('(')) { cols = this.list(() => this.name()); this.need(')'); } this.need('AS', '('); ctes.push({ n, cols, sel: this.select() }); this.need(')'); } while (this.eat(',')); }
+  withs(): Sel['ctes'] {
+    const ctes: Sel['ctes'] = []; if (this.eat('WITH')) { this.eat('RECURSIVE'); do { const n = this.name(); let cols: string[] | undefined; if (this.eat('(')) { cols = this.list(() => this.name()); this.need(')'); } this.need('AS', '('); ctes.push({ n, cols, sel: this.select() }); this.need(')'); } while (this.eat(',')); } return ctes;
+  }
+  select(ctes = this.withs()): Sel {
     const core = this.core(), more: Sel['more'] = [];
     for (;;) { const op = this.eat('UNION', 'ALL') ? 'all' : this.eat('UNION') ? 'union' : this.eat('INTERSECT') ? 'intersect' : this.eat('EXCEPT') ? 'except' : ''; if (!op) break; more.push([op, this.core()]); }
     const s: Sel = { k: 'select', ctes, core, more, order: this.eat('ORDER') ? (this.need('BY'), this.orders()) : [] };

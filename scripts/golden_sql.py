@@ -168,6 +168,10 @@ SELECT [name] FROM cats WHERE id = 1
 SELECT COUNT(*) AS "n" FROM cats WHERE kg > 4 AND kg < 6.1
 SELECT -- a comment
 SELECT name /* why */ FROM cats -- yes
+CREATE TABLE z (a, b); WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 9) INSERT INTO z (a, b) SELECT i, i * i FROM n; SELECT * FROM z
+CREATE TABLE z (a); INSERT INTO z VALUES (1), (2), (3); WITH big AS (SELECT 2 AS q) DELETE FROM z WHERE a >= (SELECT q FROM big); SELECT * FROM z
+CREATE TABLE z (a); INSERT INTO z VALUES (1), (2); WITH k(v) AS (VALUES (10)) UPDATE z SET a = a + (SELECT v FROM k); SELECT * FROM z
+WITH x AS (SELECT 1) INSERT
 """
 def plain(v): return {"i": str(v)} if isinstance(v, int) else {"r": v if v not in (float("inf"),) else "inf"} if isinstance(v, float) else v
 out = []

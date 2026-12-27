@@ -9,7 +9,7 @@ export type Res = { cols: string[]; rows: Val[][]; kind: string; /** rows added,
 type Src = { n: string; cols: string[]; ty: string[]; hide: Set<number> };
 type Env = { src: Src[]; row: (Val[] | null)[]; up?: Env; group?: Env[]; win?: Map<Ex, Val>; als?: Map<string, Ex>; /** guards against an alias that names itself */ dep?: number };
 
-const lc = (s: string) => s.toLowerCase(), MAX = 4_000_000;
+const lc = (s: string) => s.toLowerCase(), MAX = 2_000_000, MS = 2500;
 export const isNum = (v: Val): v is bigint | number => typeof v === 'bigint' || typeof v === 'number';
 export const real = (x: number) => { if (x === 0) return '0.0'; if (!Number.isFinite(x)) return x > 0 ? 'Inf' : x < 0 ? '-Inf' : ''; const s = Number(x.toPrecision(15)), a = Math.abs(s); if (a >= 1e15 || a < 1e-4) { const [m, e] = s.toExponential().split('e'), n = Number(e); return `${m.includes('.') ? m : m + '.0'}e${n < 0 ? '-' : '+'}${String(Math.abs(n)).padStart(2, '0')}`; } const t = String(s); return t.includes('.') ? t : t + '.0'; };
 export const text = (v: Val) => (v === null ? '' : typeof v === 'number' ? real(v) : String(v));
@@ -35,10 +35,13 @@ export class Db {
   /** Runs all statements and gives one result for each. */
   exec(sql: string, params: Val[] | Record<string, Val> = []): Res[] { this.params = params; return new Parser(sql).all().map(s => this.run(s)); }
   one(sql: string, params: Val[] | Record<string, Val> = []): Res { const r = this.exec(sql, params); return r[r.length - 1] ?? { cols: [], rows: [], kind: '', n: 0, looked: 0, plan: [] }; }
-  tick(n = 1) { this.work += n; if (this.work > MAX) throw new SqlErr('interrupted: this query is far too much work'); }
+  private since = 0; private next = 0;
+  /** Counts the work and looks at the clock now and then, so that no question can freeze the app. */
+  tick(n = 1) { this.work += n; if (this.work < this.next) return; this.next = this.work + 2000; if (this.work > MAX || Date.now() - this.since > MS) throw new SqlErr('interrupted: this query is far too much work'); }
   tab(n: string): Tab { const t = this.tabs.get(lc(n)); if (!t) throw new SqlErr(`no such table: ${n}`); return t; }
   run(s: Ex): Res {
-    this.looked = 0; this.plan = []; this.work = 0; this.ctes = []; const res = (cols: string[], rows: Val[][], n = 0): Res => ({ cols, rows, kind: s.k, n, looked: this.looked, plan: this.plan }), done = (n = 0) => { this.changes = n; return res([], [], n); };
+    this.looked = 0; this.plan = []; this.work = 0; this.next = 0; this.since = Date.now(); this.ctes = []; const res = (cols: string[], rows: Val[][], n = 0): Res => ({ cols, rows, kind: s.k, n, looked: this.looked, plan: this.plan }), done = (n = 0) => { this.changes = n; return res([], [], n); };
+    if (s.k !== 'select' && s.ctes) { const m = new Map<string, { cols: string[]; rows: Val[][] }>(); this.ctes.push(m); for (const c of s.ctes as Sel['ctes']) m.set(lc(c.n), this.cte(c)); }
     switch (s.k) {
       case 'select': { const r = this.select(s as Sel); return res(r.cols, r.rows); }
       case 'explain': { this.run(s.q); const p = this.plan; return { cols: ['detail'], rows: p.map(x => [x]), kind: 'explain', n: 0, looked: 0, plan: p }; }

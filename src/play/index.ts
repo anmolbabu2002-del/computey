@@ -195,6 +195,13 @@ import { Timewiz } from './w09/timewiz';
 import { Cinema } from './w09/cinema';
 import { Ribbon } from './w09/ribbon';
 import { Paddock } from './w09/paddock';
+import { Tidy } from './w03/tidy';
+import { Chip8 } from './w03/chip';
+import { Ambulance } from './w03/ambulance';
+import { Drawers } from './w03/drawers';
+import { Matchmaker } from './w03/matchmaker';
+import { Mole } from './w03/tunnel';
+import { Kitchen } from './w03/kitchen';
 
 export const PLAY: Record<string, PlayDef> = {
   'boot/exact-steps': { bg: '#FFE3A8', dark: false, bar: '#E8702A', el: Toast },
@@ -258,6 +265,13 @@ export const PLAY: Record<string, PlayDef> = {
   'code/branches-and-teams': { bg: '#FFE14D', dark: false, bar: '#E8334F', el: Comic },
   'code/a-box-for-every-project': { bg: '#E8CFA0', dark: false, bar: '#2F8FE8', el: Aquarium },
   'code/clean-code-tests-debugging': { bg: '#C9EDF2', dark: false, bar: '#0E7D94', el: Bath },
+  'code/tidier-python': { bg: '#E9D7F7', dark: false, bar: '#C2388E', el: Tidy },
+  'code/numbers-inside-a-chip': { bg: '#0B3D35', dark: true, bar: '#5BE7E0', el: Chip8 },
+  'code/the-quickest-way-home': { bg: '#1B2747', dark: true, bar: '#FFD84A', el: Ambulance },
+  'code/ask-a-database': { bg: '#F2C48A', dark: false, bar: '#C4551C', el: Drawers },
+  'code/tables-hold-hands': { bg: '#FFC9DF', dark: false, bar: '#D62E7A', el: Matchmaker },
+  'code/a-computer-far-away': { bg: '#7A4A28', dark: true, bar: '#6DF08F', el: Mole },
+  'code/two-cooks-one-kitchen': { bg: '#CDE9DD', dark: false, bar: '#D63B2F', el: Kitchen },
   'linalg/what-is-a-vector': { bg: '#1F4D36', dark: true, bar: '#FFD84A', el: Archer },
   'linalg/add-subtract-stretch': { bg: '#1B7FAE', dark: true, bar: '#FFD84A', el: Sail },
   'linalg/how-long-is-an-arrow': { bg: '#E3ECCB', dark: false, bar: '#C2272D', el: Taxi },

@@ -10,7 +10,7 @@ import { TerminalView, useTerm } from './Terminal';
 import { Shell } from './shell';
 import type { TermTask, Typed } from './task';
 
-export const shellFor = (k: TermTask) => { const sh = new Shell({ files: { ...k.files }, dirs: k.dirs, git: {} }); if (k.cwd) sh.cwd = k.cwd; k.before?.forEach(c => sh.run(c)); sh.hist = []; sh.last = ''; return sh; };
+export const shellFor = (k: TermTask) => { const sh = new Shell({ files: { ...k.files }, dirs: k.dirs, git: {} }); if (k.cwd) sh.cwd = k.cwd; sh.hosts = k.hosts ?? {}; k.before?.forEach(c => sh.run(c)); sh.hist = []; sh.last = ''; return sh; };
 type Pic = (p: { sh: Shell; w: number; h: number; seen: Typed[] }) => React.ReactNode;
 export function TermLab({ g, W, H, task: k, dark, pic: Pic }: { g: Game; W: number; H: number; task: TermTask; dark: boolean; pic?: Pic }) {
   const root = useRef<React.ComponentRef<typeof View>>(null), kb = useKeyboard(root), [low, setLow] = useState(90), q = useGuide<Typed>(g, k.c, k.steps, 'term'), sh = useMemo(() => shellFor(k), [k]), [open, setOpen] = useState<string | null>(null), given = useRef([0, 0]), seen = useRef<Typed[]>([]), ph = !Pic ? 0 : kb ? (H - kb - low > 350 ? 104 : 0) : Math.round(Math.max(104, Math.min(176, H * .21)));

@@ -1,4 +1,4 @@
-// bench.js <prefix> <w> <h> <lesson,lesson,...> [keyboard height]   solves notebook and terminal lessons by typing, like a person would
+// bench.js <prefix> <w> <h> <lesson,lesson,...> [keyboard height]   solves notebook, terminal and database lessons by typing, like a person would
 const { start } = require('./lib.js'), fs = require('fs'); const [, , pre, w = 390, h = 844, ids = '', kbh = 0] = process.argv, D = __dirname + '/g/'; fs.mkdirSync(D, { recursive: true });
 const BENCH = JSON.parse(fs.readFileSync(__dirname + '/bench.json', 'utf8')), q = t => `[data-testid="${t}"]`;
 (async () => {
@@ -10,10 +10,11 @@ const BENCH = JSON.parse(fs.readFileSync(__dirname + '/bench.json', 'utf8')), q 
   for (const id of ids.split(',')) {
     const t = BENCH[id], n = id.split('/')[1], shot = k => p.screenshot({ path: `${D}${pre}-${n}-${k}.png` }), t0 = Date.now(); let step = 0; void at;
     try {
-      await p.evaluate(i => __computey.nav.navigate('Player', { kind: 'lesson', id: i }), id); await p.waitForSelector(q('board')); await T(700); await p.evaluate(() => __end()); await p.waitForSelector(q(t.kind === 'nb' ? 'nblab' : 'termlab')); await T(800); await shot(0);
+      await p.evaluate(i => __computey.nav.navigate('Player', { kind: 'lesson', id: i }), id); await p.waitForSelector(q('board')); await T(700); await p.evaluate(() => __end()); await p.waitForSelector(q({ nb: 'nblab', term: 'termlab', sql: 'sqllab' }[t.kind])); await T(800); await shot(0);
       for (step = 1; step <= t.steps.length; step++) {
         const x = t.steps[step - 1];
-        if (t.kind === 'nb') {
+        if (t.kind === 'sql') { await p.locator(q('sqled')).click({ force: true }); await T(120); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await write(x.sol); await T(120); await shot(step + 'a'); await p.locator(q('run')).first().click(); await T(500); }
+        else if (t.kind === 'nb') {
           if (x.restart) { await p.locator(q('kb-restart')).click(); await T(300); }
           if (x.all) { await p.locator(q('run-all')).click(); await T(1500); } else if (x.cell !== undefined) { await p.locator(q('cell-run')).nth(x.cell).click(); await T(700); }
           else { let last = p.locator('[data-testid^="cell-c"]').last(); if ((await last.inputValue()).trim()) { await p.locator(q('end-code')).click(); await T(250); last = p.locator('[data-testid^="cell-c"]').last(); } await last.scrollIntoViewIfNeeded(); await last.click({ force: true }); await T(200); await write(x.sol); await T(120); await shot(step + 'a'); const got = await last.inputValue(); if (got.trimEnd() !== x.sol) throw new Error('typed text differs:\n' + got + '\n--- wanted\n' + x.sol); const cells = p.locator(q('cell-run')); await cells.nth(await p.evaluate(() => { const a = document.activeElement, all = [...document.querySelectorAll('[data-testid^="cell-c"]')]; return all.indexOf(a); })).click(); await T(800); }

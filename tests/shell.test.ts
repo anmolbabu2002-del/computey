@@ -7,7 +7,7 @@ import { Shell, strip } from '../src/shell/shell';
 import { TERMS } from '../src/shell/tasks';
 import type { TermTask, Typed } from '../src/shell/task';
 
-const start = (k: TermTask) => { const sh = new Shell({ files: { ...k.files }, dirs: k.dirs, git: {} }); if (k.cwd) sh.cwd = k.cwd; k.before?.forEach(c => sh.run(c)); sh.hist = []; return sh; };
+const start = (k: TermTask) => { const sh = new Shell({ files: { ...k.files }, dirs: k.dirs, git: {} }); if (k.cwd) sh.cwd = k.cwd; sh.hosts = k.hosts ?? {}; k.before?.forEach(c => sh.run(c)); sh.hist = []; return sh; };
 test('every terminal lesson can be solved with its own hints, and no step passes by itself', () => {
   for (const [id, k] of Object.entries(TERMS)) {
     const l = LESSON_BY_ID[id]; assert.ok(l, `${id} is not a lesson`); const sh = start(k), say = (s: string) => assert.ok(s.length <= 235, `${id}: too long: ${s}`); let last: Typed = { cmd: '', out: '', code: 0, sh };

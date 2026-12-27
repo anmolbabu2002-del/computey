@@ -1,13 +1,6 @@
 boot/the-long-road
 boot/practice-and-exam
 nums/the-fair-share
-code/tidier-python
-code/ask-a-database
-code/tables-hold-hands
-code/a-computer-far-away
-code/numbers-inside-a-chip
-code/the-quickest-way-home
-code/two-cooks-one-kitchen
 linalg/stand-up-straight
 linalg/every-pair-at-once
 calc/slices-sheets-and-stretches

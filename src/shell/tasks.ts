@@ -27,7 +27,37 @@ print("lr", args.lr, "loss", round(loss, 3))
 `;
 const lossOf = (s: string) => { const m = /loss (-?[\d.e+-]+)/.exec(s); return m ? Number(m[1]) : NaN; };
 
+const NIGHT = `import os, time
+
+key = os.environ.get("API_KEY")
+if not key:
+    print("No API_KEY! I can't download the photos.")
+    raise SystemExit(1)
+
+print("photos downloaded", flush=True)
+for epoch in range(1, 7):
+    time.sleep(3600)
+    print(f"epoch {epoch} of 6  loss {1.8 / epoch:.2f}", flush=True)
+open("model.pt", "w").write("a very smart model")
+print("finished! saved model.pt")
+`;
+export const FAR = { 'gpu-box': { user: 'ana', gpu: 'RTX 4090', files: { 'train.py': NIGHT, 'photos/readme.txt': '80,000 photos of cats\n' } } };
+const runs = (v: { sh: { work: { state: string; cmd: string; safe: boolean }[] } }) => v.sh.work.find(x => x.state === 'Running' && /train/.test(x.cmd));
+
 export const TERMS: Record<string, TermTask> = {
+  'code/a-computer-far-away': {
+    c: 'ssh', name: 'your laptop', files: { 'notes.txt': 'The strong computer is called gpu-box. My name there: ana\n' }, hosts: FAR, hello: 'Your laptop. No graphics card inside.\n',
+    steps: [
+      { say: 'A strong computer waits in the cellar of your lab. Dig a tunnel to it: `ssh ana@gpu-box`', hint: ['`ssh`, a space, then name@computer', '`ssh ana@gpu-box`'], sol: ['ssh ana@gpu-box'], test: v => (v.sh.far === 'gpu-box' ? null : 'You’re still on your laptop.'), good: 'You’re in! Look at the new prompt.' },
+      { say: 'Everything you type now happens **over there**. Look around with `ls`, then look at its graphics card with `nvidia-smi`.', hint: ['`ls` first', '`nvidia-smi`'], sol: ['ls', 'nvidia-smi'], test: v => (v.sh.far && used(v, /^nvidia-smi/) ? null : used(v, /^ls/) ? 'Good. And now the graphics card: nvidia-smi' : 'Try ls, then nvidia-smi.'), good: 'A graphics card, cool and bored.' },
+      { c: 'environment-variable', say: 'Try the training: `python train.py`. It will complain! It needs a secret key.', hint: ['`python train.py`'], sol: ['python train.py'], test: v => (v.sh.far && /No API_KEY/.test(v.out) ? null : 'Run train.py on the far computer.'), good: 'The secret isn’t in the code. Very good!' },
+      { c: 'environment-variable', say: 'Give it the secret, **outside** the code: `export API_KEY=sesame`', hint: ['No spaces around the `=`', '`export API_KEY=sesame`'], sol: ['export API_KEY=sesame'], test: v => (v.sh.far && v.sh.env.API_KEY ? null : 'There is no API_KEY yet. Check it with: env'), good: 'The key is set, and no file knows it.' },
+      { c: 'background-job', say: 'Training takes **six hours**. Start it so that it survives when you leave: `nohup python train.py > log.txt &`', hint: ['`nohup` = keep going when I’m gone. `&` = in the background.', '`nohup python train.py > log.txt &`'], sol: ['nohup python train.py > log.txt &'], test: v => { const j = runs(v); return j ? (j.safe ? null : 'It runs, but it would die when you leave. Kill it with kill %1, and start it with nohup in front.') : /&\s*$/.test(v.cmd) ? 'Check the names: train.py, log.txt' : 'The & at the end sends it to the background.'; }, good: 'It works, and you can keep typing.' },
+      { c: 'background-job', say: 'Peek at what it wrote so far: `tail log.txt`', hint: ['`tail log.txt`'], sol: ['tail log.txt'], test: v => (used(v, /^(tail|cat|head)\b.*log\.txt/) && v.code === 0 ? null : 'The log is a file: tail log.txt'), good: 'It has only just begun.' },
+      { say: 'Go home: `exit`. Then close your eyes for eight hours: `sleep 8h`', hint: ['First `exit`', 'Then `sleep 8h`'], sol: ['exit', 'sleep 8h'], test: v => (!v.sh.far && used(v, /^sleep/) ? null : v.sh.far ? 'You’re still on gpu-box. exit brings you home.' : 'Good night! sleep 8h'), good: 'Good morning! Did it survive?' },
+      { c: 'background-job', say: 'Log in again and read `log.txt`. Did your model learn while you slept?', hint: ['`ssh ana@gpu-box`', '`tail log.txt`'], sol: ['ssh ana@gpu-box', 'tail log.txt'], test: v => (/finished!/.test(v.out) ? null : v.sh.far ? 'Now look into the log: tail log.txt' : 'First the tunnel: ssh ana@gpu-box'), good: 'Six epochs, while you were dreaming!' },
+    ], done: 'You trained on a big machine **while you slept**. That’s how researchers work, every single night.',
+  },
   'code/the-terminal': {
     c: 'terminal', name: 'me@laptop', files: { 'todo.txt': 'find the cat data\ntrain the model\n', 'downloads/cats.csv': CATS, 'downloads/song.mp3': '~~~', 'project/train.py': TRAIN },
     steps: [

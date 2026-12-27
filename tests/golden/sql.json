@@ -4490,6 +4490,122 @@ null
 "Leo"
 ]
 ]
+},
+{
+"q": "CREATE TABLE z (a, b); WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 9) INSERT INTO z (a, b) SELECT i, i * i FROM n; SELECT * FROM z",
+"cols": [
+"a",
+"b"
+],
+"rows": [
+[
+{
+"i": "1"
+},
+{
+"i": "1"
+}
+],
+[
+{
+"i": "2"
+},
+{
+"i": "4"
+}
+],
+[
+{
+"i": "3"
+},
+{
+"i": "9"
+}
+],
+[
+{
+"i": "4"
+},
+{
+"i": "16"
+}
+],
+[
+{
+"i": "5"
+},
+{
+"i": "25"
+}
+],
+[
+{
+"i": "6"
+},
+{
+"i": "36"
+}
+],
+[
+{
+"i": "7"
+},
+{
+"i": "49"
+}
+],
+[
+{
+"i": "8"
+},
+{
+"i": "64"
+}
+],
+[
+{
+"i": "9"
+},
+{
+"i": "81"
+}
+]
+]
+},
+{
+"q": "CREATE TABLE z (a); INSERT INTO z VALUES (1), (2), (3); WITH big AS (SELECT 2 AS q) DELETE FROM z WHERE a >= (SELECT q FROM big); SELECT * FROM z",
+"cols": [
+"a"
+],
+"rows": [
+[
+{
+"i": "1"
+}
+]
+]
+},
+{
+"q": "CREATE TABLE z (a); INSERT INTO z VALUES (1), (2); WITH k(v) AS (VALUES (10)) UPDATE z SET a = a + (SELECT v FROM k); SELECT * FROM z",
+"cols": [
+"a"
+],
+"rows": [
+[
+{
+"i": "11"
+}
+],
+[
+{
+"i": "12"
+}
+]
+]
+},
+{
+"q": "WITH x AS (SELECT 1) INSERT",
+"err": "incomplete input"
 }
 ]
 }

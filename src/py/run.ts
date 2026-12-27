@@ -16,7 +16,8 @@ const BRK = { brk: 1 }, CNT = { cnt: 1 }; const TREES: Record<string, ReturnType
 
 export class Py {
   /** Seconds that were slept, but never waited for. */
-  skew = 0;
+  /** Seconds the program slept. Sleeping costs no real time; `marks` remembers what had been printed before each nap. */
+  marks: [number, number][] = []; private naps = 0; get skew() { return this.naps; } set skew(v: number) { if (v > this.naps) this.marks.push([v, this.len]); this.naps = v; }
   cpu() { return (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; }
   out: string[] = []; len = 0; n = 0; line = 0; depth = 0; stack: [string, number][] = []; steps: Step[] = []; top = new Scope(null, null); t0 = Date.now(); mods = new Map<string, PyModule>(); libs = new Map<string, Map<string, V>>(); inp: string[]; figs: Fig[] = []; limit: number; files: Record<string, string>; dirs: Set<string>; cwd: string; argv: string[]; env: Record<string, string>;
   /** Where each block of 100,000 line numbers comes from: the program, a cell, or one of your own modules. */
